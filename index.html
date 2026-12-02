@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=755" />
+  <link rel="stylesheet" href="styles.css?v=756" />
 </head>
 <body>
 
@@ -242,10 +242,6 @@
                 <li><a class="nav__item nav__sub-item" href="#" data-page="archive" data-title="Archive" data-icon="i-archive"><span>Archive</span></a></li>
               </ul></div>
             </li>
-            <!-- Tafels reserveren hoort bij wat er vandaag binnenkomt, dus direct
-                 onder de bestellingen. -->
-            <li><a class="nav__item" href="#" data-page="reservations" data-title="Reservations" data-icon="i-calendar">
-              <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Reservations</span></a></li>
             <!-- Menu klapt uit naar drie subpagina's. De ouder is een knop, geen
                  link: hij navigeert niet zelf maar opent de groep en zet
                  Products aan (app.js §2). -->
@@ -2200,188 +2196,6 @@
               <button class="btn btn--primary" type="button" data-created="Discount created">Create discount</button>
             </div>
           </section>
-          <!-- ---------- VIEW: tafelreserveringen ----------
-               Bovenaan de schakelaar voor het geheel: uit is uit, dan kan niemand
-               een tafel boeken en doet de rest van de pagina niet mee. Daaronder
-               per dag of er geboekt kan worden en tussen welke tijden, met
-               desnoods een tweede blok (lunch en diner), en de regels voor een
-               boeking. Alles wijzigt via de savebar, net als de rest. -->
-          <section class="view" data-view="reservations" hidden>
-            <div class="card">
-              <div class="card__headrow">
-                <div>
-                  <h2 class="card__title">Table reservations</h2>
-                  <p class="card__sub" id="res-state">Guests can book a table through your online store.</p>
-                </div>
-                <label class="switch"><input type="checkbox" checked id="res-on" aria-label="Take table reservations" /><span class="switch__track" aria-hidden="true"></span></label>
-              </div>
-            </div>
-
-            <div class="resbody" id="res-body">
-              <div class="card">
-                <h2 class="card__title">Reservation hours</h2>
-                <p class="card__sub">The days and times guests can book a table.</p>
-                <div class="resweek">
-                <div class="resday is-off">
-                  <span class="resday__name">Monday</span>
-                  <label class="switch"><input type="checkbox" data-res-day aria-label="Take reservations on Monday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="17:00" aria-label="Monday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Monday until" />
-                    </div>
-                    <div class="shift" data-res-second hidden>
-                      <input class="input time" type="time" value="17:00" aria-label="Monday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Monday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" data-res-two /><span>Add second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Tuesday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Tuesday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="17:00" aria-label="Tuesday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Tuesday until" />
-                    </div>
-                    <div class="shift" data-res-second hidden>
-                      <input class="input time" type="time" value="17:00" aria-label="Tuesday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Tuesday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" data-res-two /><span>Add second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Wednesday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Wednesday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="17:00" aria-label="Wednesday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Wednesday until" />
-                    </div>
-                    <div class="shift" data-res-second hidden>
-                      <input class="input time" type="time" value="17:00" aria-label="Wednesday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Wednesday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" data-res-two /><span>Add second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Thursday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Thursday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="17:00" aria-label="Thursday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Thursday until" />
-                    </div>
-                    <div class="shift" data-res-second hidden>
-                      <input class="input time" type="time" value="17:00" aria-label="Thursday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Thursday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" data-res-two /><span>Add second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Friday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Friday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="12:00" aria-label="Friday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="15:00" aria-label="Friday until" />
-                    </div>
-                    <div class="shift" data-res-second>
-                      <input class="input time" type="time" value="17:00" aria-label="Friday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="23:00" aria-label="Friday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" checked data-res-two /><span>Remove second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Saturday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Saturday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="12:00" aria-label="Saturday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="15:00" aria-label="Saturday until" />
-                    </div>
-                    <div class="shift" data-res-second>
-                      <input class="input time" type="time" value="17:00" aria-label="Saturday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="23:00" aria-label="Saturday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" checked data-res-two /><span>Remove second slot</span></label>
-                  </div>
-                </div>
-                <div class="resday">
-                  <span class="resday__name">Sunday</span>
-                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Sunday" /><span class="switch__track" aria-hidden="true"></span></label>
-                  <span class="resday__closed">Closed</span>
-                  <div class="resday__times">
-                    <div class="shift">
-                      <input class="input time" type="time" value="12:00" aria-label="Sunday from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="21:00" aria-label="Sunday until" />
-                    </div>
-                    <div class="shift" data-res-second hidden>
-                      <input class="input time" type="time" value="17:00" aria-label="Sunday second slot from" />
-                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
-                      <input class="input time" type="time" value="22:00" aria-label="Sunday second slot until" />
-                    </div>
-                    <label class="resday__more"><input class="sr-only" type="checkbox" data-res-two /><span>Add second slot</span></label>
-                  </div>
-                </div>
-                </div>
-              </div>
-
-              <div class="card">
-                <h2 class="card__title">Booking rules</h2>
-                <p class="card__sub">What a guest can choose when booking.</p>
-                <div class="field-row">
-                  <div class="field">
-                    <label class="label" for="res-slot">Booking slots</label>
-                    <select class="input" id="res-slot"><optgroup label="Fixed slots"><option value="90">1.5 hours</option><option value="120" selected>2 hours</option><option value="150">2.5 hours</option><option value="180">3 hours</option></optgroup><optgroup label="Any start time, every"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></optgroup></select>
-                    <p class="hint" id="res-slot-hint">Guests book one of the slots shown under each day.</p>
-                  </div>
-                  <div class="field">
-                    <label class="label" for="res-party">Largest party</label>
-                    <select class="input" id="res-party"><option value="2">2 guests</option><option value="4">4 guests</option><option value="6">6 guests</option><option value="8" selected>8 guests</option><option value="10">10 guests</option><option value="12">12 guests</option><option value="15">15 guests</option><option value="20">20 guests</option></select>
-                    <p class="hint">Bigger groups are asked to call you.</p>
-                  </div>
-                </div>
-                <div class="field-row">
-                  <div class="field">
-                    <label class="label" for="res-ahead">Book up to</label>
-                    <select class="input" id="res-ahead"><option value="7">1 week</option><option value="14">2 weeks</option><option value="30" selected>1 month</option><option value="60">2 months</option></select>
-                    <p class="hint">How far ahead a table can be booked.</p>
-                  </div>
-                  <div class="field">
-                    <label class="label" for="res-notice">Minimum notice</label>
-                    <select class="input" id="res-notice"><option value="0">No minimum</option><option value="60">1 hour</option><option value="120" selected>2 hours</option><option value="1440">1 day</option></select>
-                    <p class="hint">How long before the time a booking must come in.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
           <!-- ---------- VIEW: email campaigns ---------- -->
           <section class="view" data-view="email-campaigns" hidden>
             <div class="panel">
@@ -3619,6 +3433,8 @@
             <svg class="icon" aria-hidden="true"><use href="#i-store"/></svg><span>General</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="hours" data-title="Opening Hours" data-icon="i-clock">
             <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Opening Hours</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="nav__item" href="#" data-set="reservations" data-title="Reservations" data-icon="i-calendar">
+            <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Reservations</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="zones" data-title="Delivery zones" data-icon="i-pin">
             <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Delivery zones</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="payments" data-title="Payments" data-icon="i-card">
@@ -5374,6 +5190,336 @@
                 </button>
               </div>
               <div id="day-dialog-body"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ---------- Reservations ----------
+             Bovenaan kiest de eigenaar hoe er geboekt wordt, met dezelfde rijen
+             als bij loyalty. Daaronder staat alleen wat bij die keuze hoort:
+             niets als het uit staat, eigen tijdvakken per dag, of per dag een
+             tijdvak waarin elke begintijd per kwartier kan. -->
+        <section class="view" data-set-view="reservations" hidden>
+          <div class="card">
+            <h3 class="card__title">Table reservations</h3>
+            <p class="card__sub">How guests can book a table through your online store.</p>
+            <div class="rows">
+              <label class="pick">
+                <input type="radio" name="res-mode" value="off" />
+                <span class="pick__text"><span class="pick__name">Turned off</span><span class="pick__desc">Guests can't book a table.</span></span>
+                <span class="pick__meta">Current</span>
+              </label>
+              <label class="pick">
+                <input type="radio" name="res-mode" value="slots" checked />
+                <span class="pick__text"><span class="pick__name">Fixed time slots</span><span class="pick__desc">Guests book one of the slots you set, like 17:30&ndash;19:30.</span></span>
+                <span class="pick__meta">Current</span>
+              </label>
+              <label class="pick">
+                <input type="radio" name="res-mode" value="any" />
+                <span class="pick__text"><span class="pick__name">Any start time</span><span class="pick__desc">Guests pick a time within your hours, in steps of 15 min.</span></span>
+                <span class="pick__meta">Current</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="card" data-res-modes="slots">
+            <h3 class="card__title">Time slots</h3>
+            <p class="card__sub">The slots guests can book on each day. Add or remove them as you like.</p>
+            <div class="resweek">
+                <div class="resday is-off">
+                  <span class="resday__name">Monday</span>
+                  <label class="switch"><input type="checkbox" data-res-day aria-label="Take reservations on Monday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Monday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Monday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Monday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Monday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Monday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Monday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Tuesday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Tuesday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Tuesday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Tuesday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Tuesday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Tuesday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Tuesday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Tuesday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Wednesday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Wednesday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Wednesday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Wednesday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Wednesday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Wednesday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Wednesday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Wednesday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Thursday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Thursday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Thursday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Thursday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Thursday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Thursday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Thursday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Thursday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Friday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Friday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="12:00" aria-label="Friday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="14:00" aria-label="Friday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Friday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Friday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Friday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Friday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Friday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Friday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Friday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Saturday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Saturday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="12:00" aria-label="Saturday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="14:00" aria-label="Saturday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Saturday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Saturday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Saturday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Saturday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Saturday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Saturday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Saturday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Sunday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Sunday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="resslots">
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="12:00" aria-label="Sunday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="14:00" aria-label="Sunday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Sunday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="17:30" aria-label="Sunday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="19:30" aria-label="Sunday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Sunday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                      <div class="shift resslot">
+                        <input class="input time" type="time" value="19:30" aria-label="Sunday slot start" />
+                        <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                        <input class="input time" type="time" value="22:00" aria-label="Sunday slot end" />
+                        <button class="icon-btn resslot__del" type="button" aria-label="Remove this Sunday slot"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
+                      </div>
+                    </div>
+                    <p class="resslots__empty">No slots yet.</p>
+                    <button class="shift__toggle" type="button" data-res-add>Add slot</button>
+                  </div>
+                </div>
+            </div>
+          </div>
+
+          <div class="card" data-res-modes="any" hidden>
+            <h3 class="card__title">Reservation hours</h3>
+            <p class="card__sub">Guests can pick any start time within these hours, every 15 minutes.</p>
+            <div class="resweek">
+                <div class="resday is-off">
+                  <span class="resday__name">Monday</span>
+                  <label class="switch"><input type="checkbox" data-res-day aria-label="Take reservations on Monday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="17:00" step="900" aria-label="Monday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="22:00" step="900" aria-label="Monday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Tuesday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Tuesday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="17:00" step="900" aria-label="Tuesday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="22:00" step="900" aria-label="Tuesday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Wednesday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Wednesday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="17:00" step="900" aria-label="Wednesday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="22:00" step="900" aria-label="Wednesday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Thursday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Thursday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="17:00" step="900" aria-label="Thursday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="22:00" step="900" aria-label="Thursday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Friday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Friday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="12:00" step="900" aria-label="Friday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="23:00" step="900" aria-label="Friday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Saturday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Saturday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="12:00" step="900" aria-label="Saturday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="23:00" step="900" aria-label="Saturday until" />
+                    </div>
+                  </div>
+                </div>
+                <div class="resday">
+                  <span class="resday__name">Sunday</span>
+                  <label class="switch"><input type="checkbox" checked data-res-day aria-label="Take reservations on Sunday" /><span class="switch__track" aria-hidden="true"></span></label>
+                  <span class="resday__closed">Closed</span>
+                  <div class="resday__times">
+                    <div class="shift">
+                      <input class="input time" type="time" value="12:00" step="900" aria-label="Sunday from" />
+                      <span class="shift__dash" aria-hidden="true">&ndash;</span>
+                      <input class="input time" type="time" value="21:00" step="900" aria-label="Sunday until" />
+                    </div>
+                  </div>
+                </div>
+            </div>
+          </div>
+
+          <div class="card" data-res-modes="slots any">
+            <h3 class="card__title">Booking rules</h3>
+            <p class="card__sub">What a guest can choose when booking.</p>
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="res-party">Largest party</label>
+                <select class="input" id="res-party"><option value="2">2 guests</option><option value="4">4 guests</option><option value="6">6 guests</option><option value="8" selected>8 guests</option><option value="10">10 guests</option><option value="12">12 guests</option><option value="15">15 guests</option><option value="20">20 guests</option></select>
+                <p class="hint">Bigger groups are asked to call you.</p>
+              </div>
+              <div class="field">
+                <label class="label" for="res-ahead">Book up to</label>
+                <select class="input" id="res-ahead"><option value="7">1 week</option><option value="14">2 weeks</option><option value="30" selected>1 month</option><option value="60">2 months</option></select>
+                <p class="hint">How far ahead a table can be booked.</p>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="label" for="res-notice">Minimum notice</label>
+                <select class="input" id="res-notice"><option value="0">No minimum</option><option value="60">1 hour</option><option value="120" selected>2 hours</option><option value="1440">1 day</option></select>
+                <p class="hint">How long before the time a booking must come in.</p>
+              </div>
             </div>
           </div>
         </section>
@@ -8310,6 +8456,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=755"></script>
+  <script src="app.js?v=756"></script>
 </body>
 </html>

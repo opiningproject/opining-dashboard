@@ -5081,42 +5081,32 @@
     saveZin = "";
   });
 
-  /* ---- Tafelreserveringen -------------------------------------------------
-     De schakelaar bovenaan zet reserveren aan of uit; uit dimt de rest van de
-     pagina. Per dag zet een schakelaar die dag aan of uit, en Add second
-     slot laat een tweede blok tijden zien. Elke wijziging vraagt via de
-     savebar om bewaren. Discard zet alles terug zoals het bij het laatste
-     bewaren stond; daarvoor houdt deze pagina zijn eigen momentopname bij,
-     want die van de settings kijkt alleen in het settingsvenster. */
-  var resView = document.querySelector('[data-view="reservations"]');
+  /* ---- Tafelreserveringen (settings) --------------------------------------
+     Drie standen: uit, vaste tijdvakken, of elke begintijd per kwartier.
+     Alleen de kaarten waarvan data-res-modes de gekozen stand noemt zijn te
+     zien. De savebar en Discard komen van de settings zelf; alleen de
+     tijdvakken die je toevoegt of weghaalt moet deze pagina zelf terugzetten,
+     want die momentopname kent alleen velden die er al waren. */
+  var resView = document.querySelector('[data-set-view="reservations"]');
 
   if (resView) {
-    var resAan = document.getElementById("res-on");
-    var resBody = document.getElementById("res-body");
-    var resStand = document.getElementById("res-state");
-    var resVast = new Map();
-    var resHerstelt = false;
+    var resKaarten = resView.querySelectorAll("[data-res-modes]");
+    var resVakDagen = resView.querySelectorAll(".resslots");
+    var resVakVast = [];
 
-    function resBesturingen() { return resView.querySelectorAll("input, select"); }
-    function resLegVast() {
-      resVast.clear();
-      resBesturingen().forEach(function (el) {
-        resVast.set(el, el.type === "checkbox" ? el.checked : el.value);
-      });
+    function resStand() {
+      var gekozen = resView.querySelector('input[name="res-mode"]:checked');
+      return gekozen ? gekozen.value : "off";
     }
-
-    function zetResAan() {
-      resBody.classList.toggle("is-off", !resAan.checked);
-      resStand.textContent = resAan.checked
-        ? "Guests can book a table through your online store."
-        : "Reservations are off. Nobody can book a table.";
+    function zetResStand() {
+      var stand = resStand();
+      resKaarten.forEach(function (k) {
+        k.hidden = k.dataset.resModes.split(" ").indexOf(stand) < 0;
+      });
     }
 
     function zetResDag(dag) {
       dag.classList.toggle("is-off", !dag.querySelector("[data-res-day]").checked);
-      var twee = dag.querySelector("[data-res-two]");
-      dag.querySelector("[data-res-second]").hidden = !twee.checked;
-      twee.nextElementSibling.textContent = twee.checked ? "Remove second slot" : "Add second slot";
     }
 
     /* Tot moet na vanaf liggen; tijden zijn "HH:MM", dus tekst vergelijken
@@ -5128,93 +5118,92 @@
       if (fout) v[1].setAttribute("aria-invalid", "true"); else v[1].removeAttribute("aria-invalid");
     }
 
-    /* Vaste tijdvakken (90 min of langer): elk blok wordt in stukken van die
-       lengte geknipt. Een restje dat korter is dan een vak gaat bij het
-       laatste vak, zoals 17:00-19:00 en 19:00-22:00 bij twee uur. Bij korte
-       stappen kiest de gast zelf een begintijd en is er niets te tonen. */
-    var resSlot = document.getElementById("res-slot");
-    var resSlotHint = document.getElementById("res-slot-hint");
     function resMin(t) { var d = t.split(":"); return +d[0] * 60 + +d[1]; }
     function resTijd(m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
-    function zetResVakken(dag) {
-      var lijst = dag.querySelector(".resday__slots");
-      if (!lijst) {
-        lijst = document.createElement("div");
-        lijst.className = "resday__slots";
-        dag.querySelector(".resday__times").appendChild(lijst);
-      }
-      var lengte = +resSlot.value;
-      lijst.hidden = lengte < 90;
-      if (lijst.hidden) return;
-      var vakken = [];
-      dag.querySelectorAll(".shift").forEach(function (s) {
-        if (s.hidden) return;
-        var v = s.querySelectorAll(".time");
-        if (!v[0].value || !v[1].value) return;
-        var van = resMin(v[0].value), tot = resMin(v[1].value);
-        var aantal = Math.floor((tot - van) / lengte);
-        for (var i = 0; i < aantal; i++) {
-          var b = van + i * lengte;
-          vakken.push([b, i === aantal - 1 ? tot : b + lengte]);
-        }
-      });
-      lijst.innerHTML = "";
-      if (!vakken.length) {
-        var leeg = document.createElement("span");
-        leeg.className = "resday__slotsnone";
-        leeg.textContent = "Too short for a " + resSlot.options[resSlot.selectedIndex].text + " slot";
-        lijst.appendChild(leeg);
-        return;
-      }
-      vakken.forEach(function (vak) {
-        var b = document.createElement("span");
-        b.className = "badge badge--muted";
-        b.textContent = resTijd(vak[0]) + "–" + resTijd(vak[1]);
-        lijst.appendChild(b);
-      });
-    }
-    function zetResSlotHint() {
-      resSlotHint.textContent = +resSlot.value >= 90
-        ? "Guests book one of the slots shown under each day."
-        : "Guests pick any start time in steps of this size.";
+
+    /* Een nieuw tijdvak: naam van de dag uit de rij, de rest uit een sjabloon. */
+    function maakResVak(dag, van, tot) {
+      var naam = dag.querySelector(".resday__name").textContent;
+      var rij = document.createElement("div");
+      rij.className = "shift resslot";
+      rij.innerHTML =
+        '<input class="input time" type="time" aria-label="' + naam + ' slot start" />' +
+        '<span class="shift__dash" aria-hidden="true">&ndash;</span>' +
+        '<input class="input time" type="time" aria-label="' + naam + ' slot end" />' +
+        '<button class="icon-btn resslot__del" type="button" aria-label="Remove this ' + naam + ' slot">' +
+        '<svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>';
+      var v = rij.querySelectorAll(".time");
+      v[0].value = van; v[1].value = tot;
+      zetResTijd(rij);
+      return rij;
     }
 
-    resView.addEventListener("change", function (e) {
-      if (e.target === resAan) zetResAan();
-      if (e.target === resSlot) {
-        zetResSlotHint();
-        resView.querySelectorAll(".resday").forEach(zetResVakken);
+    function resVakkenVast() {
+      resVakVast = [];
+      resVakDagen.forEach(function (lijst) {
+        resVakVast.push([].map.call(lijst.querySelectorAll(".resslot"), function (r) {
+          var v = r.querySelectorAll(".time");
+          return [v[0].value, v[1].value];
+        }));
+      });
+    }
+    function resVakkenTerug() {
+      resVakDagen.forEach(function (lijst, i) {
+        var dag = lijst.closest(".resday");
+        lijst.textContent = "";
+        resVakVast[i].forEach(function (vak) { lijst.appendChild(maakResVak(dag, vak[0], vak[1])); });
+      });
+    }
+
+    /* Toevoegen begint waar het laatste vak ophoudt, twee uur lang, en niet
+       voorbij middernacht. De wijziging loopt via een change-event, zodat de
+       savebar van de settings hem net zo oppikt als elke andere. */
+    resView.addEventListener("click", function (e) {
+      var plus = e.target.closest("[data-res-add]");
+      var weg = e.target.closest(".resslot__del");
+      if (plus) {
+        var dag = plus.closest(".resday");
+        var lijst = dag.querySelector(".resslots");
+        var laatste = lijst.querySelector(".resslot:last-child .time:last-of-type");
+        var van = laatste && laatste.value ? resMin(laatste.value) : 17 * 60;
+        if (van > 22 * 60) van = 22 * 60;
+        var rij = maakResVak(dag, resTijd(van), resTijd(Math.min(van + 120, 23 * 60 + 59)));
+        lijst.appendChild(rij);
+        rij.querySelector(".time").focus();
+        rij.querySelector(".time").dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (weg) {
+        var vakLijst = weg.closest(".resslots");
+        var volgende = weg.closest(".resday").querySelector("[data-res-add]");
+        weg.closest(".resslot").remove();
+        /* Leeg is echt leeg, zodat :empty de regel No slots yet laat zien. */
+        if (!vakLijst.querySelector(".resslot")) vakLijst.textContent = "";
+        volgende.focus();
+        volgende.dispatchEvent(new Event("change", { bubbles: true }));
       }
+    });
+
+    resView.addEventListener("change", function (e) {
+      if (e.target.name === "res-mode") zetResStand();
       var dag = e.target.closest(".resday");
-      if (dag) { zetResDag(dag); zetResVakken(dag); }
-      if (!resHerstelt) markUnsaved("Reservations");
+      if (dag) zetResDag(dag);
     });
     resView.addEventListener("input", function (e) {
       var shift = e.target.closest(".shift");
-      if (shift) { zetResTijd(shift); zetResVakken(shift.closest(".resday")); }
-      if (!resHerstelt) markUnsaved("Reservations");
+      if (shift) zetResTijd(shift);
     });
 
+    /* Draait na de savebar van de settings: die zet de velden terug, deze
+       daarna de lijst met tijdvakken. */
     savebar.addEventListener("click", function (e) {
       var actie = e.target.closest("[data-save]");
       if (!actie || resView.hidden) return;
-      if (actie.dataset.save === "save") { resLegVast(); return; }
-      resHerstelt = true;
-      resVast.forEach(function (waarde, el) {
-        var vink = el.type === "checkbox";
-        if (vink ? el.checked === waarde : el.value === waarde) return;
-        if (vink) el.checked = waarde; else el.value = waarde;
-        el.dispatchEvent(new Event(vink || el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
-      });
-      resHerstelt = false;
+      if (actie.dataset.save === "save") resVakkenVast(); else resVakkenTerug();
     });
 
     resView.querySelectorAll(".resday").forEach(zetResDag);
     resView.querySelectorAll(".shift").forEach(zetResTijd);
-    resView.querySelectorAll(".resday").forEach(zetResVakken);
-    zetResSlotHint();
-    zetResAan();
-    resLegVast();
+    zetResStand();
+    resVakkenVast();
   }
 
   /* ---- Open voor bestellingen --------------------------------------------
