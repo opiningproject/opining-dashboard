@@ -5099,3 +5099,10 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
   .resday { grid-template-columns: minmax(0, 1fr) auto; }
   .resday__closed, .resday__times { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* De vaste tijdvakken die gasten zien, per dag. Niet klikbaar, dus de
+   grijze badge en niet de blauwe chip. */
+.resday__slots { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.resday__slots[hidden] { display: none; }
+.resday__slots .badge { font-variant-numeric: tabular-nums; }
+.resday__slotsnone { font-size: var(--fs-sm); color: var(--text-muted); }

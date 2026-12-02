@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=754" />
+  <link rel="stylesheet" href="styles.css?v=755" />
 </head>
 <body>
 
@@ -2356,9 +2356,9 @@
                 <p class="card__sub">What a guest can choose when booking.</p>
                 <div class="field-row">
                   <div class="field">
-                    <label class="label" for="res-slot">Time slots</label>
-                    <select class="input" id="res-slot"><option value="15">15 min</option><option value="30" selected>30 min</option><option value="60">60 min</option></select>
-                    <p class="hint">Guests pick a time in steps of this size.</p>
+                    <label class="label" for="res-slot">Booking slots</label>
+                    <select class="input" id="res-slot"><optgroup label="Fixed slots"><option value="90">1.5 hours</option><option value="120" selected>2 hours</option><option value="150">2.5 hours</option><option value="180">3 hours</option></optgroup><optgroup label="Any start time, every"><option value="15">15 min</option><option value="30">30 min</option><option value="60">60 min</option></optgroup></select>
+                    <p class="hint" id="res-slot-hint">Guests book one of the slots shown under each day.</p>
                   </div>
                   <div class="field">
                     <label class="label" for="res-party">Largest party</label>
@@ -8310,6 +8310,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=754"></script>
+  <script src="app.js?v=755"></script>
 </body>
 </html>

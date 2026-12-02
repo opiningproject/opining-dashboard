@@ -5128,15 +5128,70 @@
       if (fout) v[1].setAttribute("aria-invalid", "true"); else v[1].removeAttribute("aria-invalid");
     }
 
+    /* Vaste tijdvakken (90 min of langer): elk blok wordt in stukken van die
+       lengte geknipt. Een restje dat korter is dan een vak gaat bij het
+       laatste vak, zoals 17:00-19:00 en 19:00-22:00 bij twee uur. Bij korte
+       stappen kiest de gast zelf een begintijd en is er niets te tonen. */
+    var resSlot = document.getElementById("res-slot");
+    var resSlotHint = document.getElementById("res-slot-hint");
+    function resMin(t) { var d = t.split(":"); return +d[0] * 60 + +d[1]; }
+    function resTijd(m) { return ("0" + Math.floor(m / 60)).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+    function zetResVakken(dag) {
+      var lijst = dag.querySelector(".resday__slots");
+      if (!lijst) {
+        lijst = document.createElement("div");
+        lijst.className = "resday__slots";
+        dag.querySelector(".resday__times").appendChild(lijst);
+      }
+      var lengte = +resSlot.value;
+      lijst.hidden = lengte < 90;
+      if (lijst.hidden) return;
+      var vakken = [];
+      dag.querySelectorAll(".shift").forEach(function (s) {
+        if (s.hidden) return;
+        var v = s.querySelectorAll(".time");
+        if (!v[0].value || !v[1].value) return;
+        var van = resMin(v[0].value), tot = resMin(v[1].value);
+        var aantal = Math.floor((tot - van) / lengte);
+        for (var i = 0; i < aantal; i++) {
+          var b = van + i * lengte;
+          vakken.push([b, i === aantal - 1 ? tot : b + lengte]);
+        }
+      });
+      lijst.innerHTML = "";
+      if (!vakken.length) {
+        var leeg = document.createElement("span");
+        leeg.className = "resday__slotsnone";
+        leeg.textContent = "Too short for a " + resSlot.options[resSlot.selectedIndex].text + " slot";
+        lijst.appendChild(leeg);
+        return;
+      }
+      vakken.forEach(function (vak) {
+        var b = document.createElement("span");
+        b.className = "badge badge--muted";
+        b.textContent = resTijd(vak[0]) + "–" + resTijd(vak[1]);
+        lijst.appendChild(b);
+      });
+    }
+    function zetResSlotHint() {
+      resSlotHint.textContent = +resSlot.value >= 90
+        ? "Guests book one of the slots shown under each day."
+        : "Guests pick any start time in steps of this size.";
+    }
+
     resView.addEventListener("change", function (e) {
       if (e.target === resAan) zetResAan();
+      if (e.target === resSlot) {
+        zetResSlotHint();
+        resView.querySelectorAll(".resday").forEach(zetResVakken);
+      }
       var dag = e.target.closest(".resday");
-      if (dag) zetResDag(dag);
+      if (dag) { zetResDag(dag); zetResVakken(dag); }
       if (!resHerstelt) markUnsaved("Reservations");
     });
     resView.addEventListener("input", function (e) {
       var shift = e.target.closest(".shift");
-      if (shift) zetResTijd(shift);
+      if (shift) { zetResTijd(shift); zetResVakken(shift.closest(".resday")); }
       if (!resHerstelt) markUnsaved("Reservations");
     });
 
@@ -5156,6 +5211,8 @@
 
     resView.querySelectorAll(".resday").forEach(zetResDag);
     resView.querySelectorAll(".shift").forEach(zetResTijd);
+    resView.querySelectorAll(".resday").forEach(zetResVakken);
+    zetResSlotHint();
     zetResAan();
     resLegVast();
   }
