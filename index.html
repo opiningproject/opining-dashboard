@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=757" />
+  <link rel="stylesheet" href="styles.css?v=758" />
 </head>
 <body>
 
@@ -5222,6 +5222,13 @@
             </div>
           </div>
 
+          <!-- Gasten komen alleen bij het boeken via de knop op de homepage; die
+               zet je zelf aan in de Online Store. -->
+          <p class="note" data-res-modes="slots any">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <span>Guests can only book through a button on your homepage. Add one in <b>Online Store</b> and set its link to <b>Reserve table</b>.</span>
+          </p>
+
           <div class="card" data-res-modes="slots">
             <h3 class="card__title">Time slots</h3>
             <p class="card__sub">The slots guests can book on each day. Add or remove them as you like.</p>
@@ -8456,6 +8463,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=757"></script>
+  <script src="app.js?v=758"></script>
 </body>
 </html>
