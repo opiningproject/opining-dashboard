@@ -5081,6 +5081,85 @@
     saveZin = "";
   });
 
+  /* ---- Tafelreserveringen -------------------------------------------------
+     De schakelaar bovenaan zet reserveren aan of uit; uit dimt de rest van de
+     pagina. Per dag zet een schakelaar die dag aan of uit, en Add second
+     slot laat een tweede blok tijden zien. Elke wijziging vraagt via de
+     savebar om bewaren. Discard zet alles terug zoals het bij het laatste
+     bewaren stond; daarvoor houdt deze pagina zijn eigen momentopname bij,
+     want die van de settings kijkt alleen in het settingsvenster. */
+  var resView = document.querySelector('[data-view="reservations"]');
+
+  if (resView) {
+    var resAan = document.getElementById("res-on");
+    var resBody = document.getElementById("res-body");
+    var resStand = document.getElementById("res-state");
+    var resVast = new Map();
+    var resHerstelt = false;
+
+    function resBesturingen() { return resView.querySelectorAll("input, select"); }
+    function resLegVast() {
+      resVast.clear();
+      resBesturingen().forEach(function (el) {
+        resVast.set(el, el.type === "checkbox" ? el.checked : el.value);
+      });
+    }
+
+    function zetResAan() {
+      resBody.classList.toggle("is-off", !resAan.checked);
+      resStand.textContent = resAan.checked
+        ? "Guests can book a table through your online store."
+        : "Reservations are off. Nobody can book a table.";
+    }
+
+    function zetResDag(dag) {
+      dag.classList.toggle("is-off", !dag.querySelector("[data-res-day]").checked);
+      var twee = dag.querySelector("[data-res-two]");
+      dag.querySelector("[data-res-second]").hidden = !twee.checked;
+      twee.nextElementSibling.textContent = twee.checked ? "Remove second slot" : "Add second slot";
+    }
+
+    /* Tot moet na vanaf liggen; tijden zijn "HH:MM", dus tekst vergelijken
+       is chronologisch. Het rode veld zegt dat er iets niet klopt. */
+    function zetResTijd(shift) {
+      var v = shift.querySelectorAll(".time");
+      var fout = v[0].value && v[1].value && v[1].value <= v[0].value;
+      v[1].classList.toggle("time--error", !!fout);
+      if (fout) v[1].setAttribute("aria-invalid", "true"); else v[1].removeAttribute("aria-invalid");
+    }
+
+    resView.addEventListener("change", function (e) {
+      if (e.target === resAan) zetResAan();
+      var dag = e.target.closest(".resday");
+      if (dag) zetResDag(dag);
+      if (!resHerstelt) markUnsaved("Reservations");
+    });
+    resView.addEventListener("input", function (e) {
+      var shift = e.target.closest(".shift");
+      if (shift) zetResTijd(shift);
+      if (!resHerstelt) markUnsaved("Reservations");
+    });
+
+    savebar.addEventListener("click", function (e) {
+      var actie = e.target.closest("[data-save]");
+      if (!actie || resView.hidden) return;
+      if (actie.dataset.save === "save") { resLegVast(); return; }
+      resHerstelt = true;
+      resVast.forEach(function (waarde, el) {
+        var vink = el.type === "checkbox";
+        if (vink ? el.checked === waarde : el.value === waarde) return;
+        if (vink) el.checked = waarde; else el.value = waarde;
+        el.dispatchEvent(new Event(vink || el.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
+      });
+      resHerstelt = false;
+    });
+
+    resView.querySelectorAll(".resday").forEach(zetResDag);
+    resView.querySelectorAll(".shift").forEach(zetResTijd);
+    zetResAan();
+    resLegVast();
+  }
+
   /* ---- Open voor bestellingen --------------------------------------------
      De schakelaar bovenaan het dashboard. Hij zegt in woorden wat hij doet:
      de kleur alleen is geen boodschap, en groen tegen grijs is op een
