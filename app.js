@@ -5859,6 +5859,102 @@
     if (knop) showToast(knop.dataset.toast);
   });
 
+  /* ---- Eigen meldingen: ontvangers ---------------------------------------
+     Toevoegen en bewerken gaan door hetzelfde venster; huidig is de rij die
+     je bewerkt, of null bij een nieuwe. Weghalen vraagt eerst. Het werkt
+     meteen, zonder savebar, net als de bezorggebieden. */
+  var recipLijst = document.getElementById("recip-list");
+  var recipVenster = document.getElementById("recip-dialog");
+
+  if (recipLijst && recipVenster) {
+    var recipVeld = document.getElementById("recip-email");
+    var recipFout = document.getElementById("recip-email-error");
+    var recipSoort = document.getElementById("recip-scope");
+    var recipKnop = document.getElementById("recip-save");
+    var recipKop = document.getElementById("recip-dialog-title");
+    var recipNu = null;
+
+    function openRecip(rij) {
+      recipNu = rij;
+      recipKop.textContent = rij ? "Edit recipient" : "Add recipient";
+      recipKnop.textContent = rij ? "Save" : "Add";
+      recipVeld.value = rij ? rij.querySelector("[data-recip-email]").textContent : "";
+      recipSoort.value = rij ? rij.querySelector("[data-recip-scope]").dataset.recipScope : "all";
+      recipFout.hidden = true;
+      recipVeld.classList.remove("input--error");
+      recipVenster.hidden = false;
+      recipVeld.focus();
+    }
+
+    function vulRecip(rij, mail, soort) {
+      rij.querySelector("[data-recip-email]").textContent = mail;
+      var meta = rij.querySelector("[data-recip-scope]");
+      meta.dataset.recipScope = soort;
+      meta.textContent = recipSoort.querySelector('option[value="' + soort + '"]').textContent;
+      rij.querySelector(".sort__btn").setAttribute("aria-label", "Actions for " + mail);
+    }
+
+    document.getElementById("recip-add").addEventListener("click", function () { openRecip(null); });
+
+    recipKnop.addEventListener("click", function () {
+      var mail = recipVeld.value.trim();
+      var goed = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail);
+      var dubbel = [].some.call(recipLijst.querySelectorAll("[data-recip-email]"), function (el) {
+        return el.textContent.toLowerCase() === mail.toLowerCase() && el.closest(".recip") !== recipNu;
+      });
+      if (!goed || dubbel) {
+        recipFout.querySelector("span").textContent = dubbel
+          ? "This email is already a recipient."
+          : "Enter an email like name@restaurantname.nl.";
+        recipFout.hidden = false;
+        recipVeld.classList.add("input--error");
+        recipVeld.focus();
+        return;
+      }
+      var rij = recipNu;
+      if (!rij) {
+        rij = recipLijst.querySelector(".recip") ? recipLijst.querySelector(".recip").cloneNode(true) : null;
+        if (!rij) { rij = recipSjabloon.cloneNode(true); }
+        recipLijst.appendChild(rij);
+      }
+      vulRecip(rij, mail, recipSoort.value);
+      recipVenster.hidden = true;
+      showToast(recipNu ? "Recipient updated" : "Recipient added");
+      recipNu = null;
+    });
+
+    recipVeld.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") recipKnop.click();
+    });
+    recipVeld.addEventListener("input", function () {
+      recipFout.hidden = true;
+      recipVeld.classList.remove("input--error");
+    });
+
+    /* Een kopie van de eerste rij, voor als alle rijen weg zijn. */
+    var recipSjabloon = recipLijst.querySelector(".recip").cloneNode(true);
+
+    recipLijst.addEventListener("click", function (e) {
+      var rij = e.target.closest(".recip");
+      if (!rij) return;
+      if (e.target.closest("[data-recip-edit]")) { openRecip(rij); return; }
+      if (e.target.closest("[data-recip-del]")) {
+        var mail = rij.querySelector("[data-recip-email]").textContent;
+        vraag({
+          titel: "Remove recipient?",
+          tekst: mail + " will no longer get these emails.",
+          knop: "Remove",
+          actie: function () {
+            rij.remove();
+            /* Leeg is echt leeg, zodat :empty de regel eronder laat zien. */
+            if (!recipLijst.querySelector(".recip")) recipLijst.textContent = "";
+            showToast("Recipient removed");
+          }
+        });
+      }
+    });
+  }
+
   /* ---- Domein verhuizen ---------------------------------------------------
      Eerst het venster met de vraag welk domein, dan de pagina met de stappen
      bij de huidige aanbieder. De prijs is een jaar verlenging tegen hetzelfde

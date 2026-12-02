@@ -5105,3 +5105,12 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
   .resday { grid-template-columns: minmax(0, 1fr) auto; }
   .resday__closed, .resday__times { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---- Eigen meldingen: ontvangers ----------------------------------------
+   Een rij per adres, het menu met drie puntjes rechts. Zonder ontvangers
+   staat er in woorden dat niemand de mails krijgt. */
+.recips { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--r-md); }
+.recips:empty { display: none; }
+.recip__menu { margin-left: auto; }
+.recips__empty { display: none; margin-top: 14px; font-size: var(--fs-md); color: var(--text-muted); }
+.recips:empty + .recips__empty { display: block; }

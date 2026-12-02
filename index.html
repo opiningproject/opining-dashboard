@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=760" />
+  <link rel="stylesheet" href="styles.css?v=761" />
 </head>
 <body>
 
@@ -3722,6 +3722,102 @@
           </div>
         </section>
 
+        <!-- ---------- SETTINGS SUB: your notifications ----------
+             Welke mails de eigenaar zelf krijgt, per stuk aan of uit, en naar
+             welke adressen. De schakelaars gaan via de savebar; ontvangers
+             toevoegen of weghalen gebeurt meteen, net als elders in een venster. -->
+        <section class="view" data-set-sub="owner-notifications" hidden>
+          <div class="card">
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Daily summary</span>
+                  <span class="row__meta">Sent every day after closing, with your orders and sales of that day</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Send the daily summary</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Orders</h3>
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">New order</span>
+                  <span class="row__meta">Sent when a customer places an order</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about new orders</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Order cancelled</span>
+                  <span class="row__meta">Sent when an order is cancelled by the customer or by you</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about cancelled orders</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Chargeback updates</span>
+                  <span class="row__meta">Sent when a chargeback is opened, won or lost, and when evidence is due</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about chargebacks</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">Reservations</h3>
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">New reservation</span>
+                  <span class="row__meta">Sent when a guest books a table</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about new reservations</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Reservation cancelled</span>
+                  <span class="row__meta">Sent when a guest cancels a booking</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about cancelled reservations</span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card__headrow">
+              <div>
+                <h3 class="card__title">Recipients</h3>
+                <p class="card__sub">Who gets these emails.</p>
+              </div>
+              <button class="btn btn--ghost" type="button" id="recip-add">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Recipient
+              </button>
+            </div>
+            <div class="rows recips" id="recip-list">
+              <div class="row row--static recip">
+                <svg class="icon row__icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                <span class="row__text">
+                  <span class="row__title" data-recip-email>info@restaurantname.nl</span>
+                  <span class="row__meta" data-recip-scope="all">All notifications</span>
+                </span>
+                <span class="sort recip__menu">
+                  <button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Actions for info@restaurantname.nl">
+                    <svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg>
+                  </button>
+                  <div class="sort__menu sort__menu--kort" role="menu" hidden>
+                    <button class="sort__item" type="button" role="menuitem" data-recip-edit>Edit</button>
+                    <button class="sort__item sort__item--danger" type="button" role="menuitem" data-recip-del>Remove</button>
+                  </div>
+                </span>
+              </div>
+            </div>
+            <p class="recips__empty">No recipients yet. Nobody gets these emails.</p>
+          </div>
+        </section>
+
         <!-- ---------- SETTINGS SUB: online payments onboarding ---------- -->
         <section class="view" data-set-sub="payments-setup" hidden>
           <div class="wiz" id="pay-wiz">
@@ -5938,7 +6034,7 @@
                 <span class="row__text"><span class="row__title">Customer notifications</span><span class="row__meta">Notify customers about order and account events</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
-              <button class="row" type="button">
+              <button class="row" type="button" data-sub="owner-notifications" data-sub-title="Your notifications">
                 <svg class="icon row__icon" aria-hidden="true"><use href="#i-store"/></svg>
                 <span class="row__text"><span class="row__title">Your notifications</span><span class="row__meta">Emails to you about new orders, reservations and your store</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
@@ -8020,6 +8116,35 @@
     </div>
   </div>
 
+  <!-- Een ontvanger van de eigen meldingen: een adres en welke mails. -->
+  <div class="dialog" id="recip-dialog" hidden>
+    <div class="dialog__scrim" data-dialog-close></div>
+    <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="recip-dialog-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="recip-dialog-title">Add recipient</h2>
+      </div>
+      <div class="field">
+        <label class="label" for="recip-email">Email</label>
+        <input class="input" id="recip-email" type="email" placeholder="name@restaurantname.nl" autocomplete="off" aria-describedby="recip-email-error" />
+        <p class="field__error" id="recip-email-error" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg><span>Enter an email like name@restaurantname.nl.</span>
+        </p>
+      </div>
+      <div class="field">
+        <label class="label" for="recip-scope">Notifications</label>
+        <select class="input" id="recip-scope">
+          <option value="all">All notifications</option>
+          <option value="orders">Orders only</option>
+          <option value="reservations">Reservations only</option>
+        </select>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary" type="button" id="recip-save">Add</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Verhuizen begint met de vraag welk domein; prijs en stappen hangen daarvan af. -->
   <div class="dialog" id="transfer-dialog" hidden>
     <div class="dialog__scrim" data-dialog-close></div>
@@ -8463,6 +8588,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=760"></script>
+  <script src="app.js?v=761"></script>
 </body>
 </html>
