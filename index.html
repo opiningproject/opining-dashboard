@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=765" />
+  <link rel="stylesheet" href="styles.css?v=767" />
 </head>
 <body>
 
@@ -3742,28 +3742,28 @@
                   <span class="row__title">Order confirmed</span>
                   <span class="row__meta">Sent when you accept the order, with the time it will be ready</span>
                 </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is confirmed</span></label>
+                <label class="switch row__switch"><input type="checkbox" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is confirmed</span></label>
               </div>
               <div class="row row--static">
                 <span class="row__text">
                   <span class="row__title">In the kitchen</span>
                   <span class="row__meta">Sent when the kitchen starts preparing the order</span>
                 </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is being prepared</span></label>
+                <label class="switch row__switch"><input type="checkbox" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is being prepared</span></label>
               </div>
               <div class="row row--static">
                 <span class="row__text">
                   <span class="row__title">Ready for takeaway</span>
                   <span class="row__meta">Sent when a collection order is ready to pick up</span>
                 </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their takeaway order is ready</span></label>
+                <label class="switch row__switch"><input type="checkbox" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their takeaway order is ready</span></label>
               </div>
               <div class="row row--static">
                 <span class="row__text">
                   <span class="row__title">Out for delivery</span>
                   <span class="row__meta">Sent when a deliverer leaves with the order</span>
                 </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is on its way</span></label>
+                <label class="switch row__switch"><input type="checkbox" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is on its way</span></label>
               </div>
             </div>
           </div>
@@ -6023,6 +6023,11 @@
           <div class="card">
             <h3 class="card__title">Sender email</h3>
             <p class="card__sub">The email your store uses to send and receive messages with your customers.</p>
+            <p class="alert alert--info" id="sender-note" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+              <span>Public mailboxes can&rsquo;t send under their own name. Guests will see your email as
+                <b id="sender-alias">store+8842@opiningmail.com</b>. Guests recognise you sooner from an address at your own domain.</span>
+            </p>
             <div class="field">
               <label class="sr-only" for="sender-email">Sender email</label>
               <span class="tfield tfield--badge">
@@ -8580,6 +8585,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=765"></script>
+  <script src="app.js?v=767"></script>
 </body>
 </html>

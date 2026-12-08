@@ -2254,7 +2254,39 @@
       });
     });
 
-    /* ---- Een afbeelding kiezen -------------------------------------------
+    /* ---- Afzenderadres: een gratis mailbox verstuurt niet op eigen naam ----
+     Gmail en de andere grote diensten laten een ander hun adres niet
+     gebruiken, dus komt de mail aan vanaf een adres van ons. Dat is niet
+     fout, maar de gast herkent het niet, en dat hoort hij te weten voordat
+     hij het zo laat staan. Bij een eigen domein speelt het niet, dus dan
+     staat de melding er ook niet. */
+  var afzender = document.getElementById("sender-email");
+
+  if (afzender) {
+    var afzenderNote = document.getElementById("sender-note");
+    var afzenderAlias = document.getElementById("sender-alias");
+    var GRATIS = ["gmail.com", "googlemail.com", "outlook.com", "hotmail.com",
+                  "live.com", "msn.com", "yahoo.com", "icloud.com", "me.com",
+                  "aol.com", "ziggo.nl", "kpnmail.nl", "telfort.nl", "home.nl"];
+
+    function toonAfzenderNote() {
+      var adres = afzender.value.trim().toLowerCase();
+      var apenstaart = adres.lastIndexOf("@");
+      var domein = apenstaart < 0 ? "" : adres.slice(apenstaart + 1);
+      var gratis = GRATIS.indexOf(domein) !== -1;
+      afzenderNote.hidden = !gratis;
+      if (!gratis) return;
+      /* Het adres dat de gast ziet is afgeleid van het zijne, zodat je
+         herkent dat het om jouw mailbox gaat. */
+      var naam = adres.slice(0, apenstaart).replace(/[^a-z0-9]+/g, "");
+      afzenderAlias.textContent = "store+" + (naam.slice(0, 12) || "store") + "@opiningmail.com";
+    }
+
+    afzender.addEventListener("input", toonAfzenderNote);
+    toonAfzenderNote();
+  }
+
+  /* ---- Een afbeelding kiezen -------------------------------------------
        Kiezen of erin slepen; het beeld blijft in de browser, want een
        prototype heeft geen plek om het heen te sturen. Daarom leest hij het
        bestand uit en zet hij het beeld er zelf in: zo zie je meteen wat je

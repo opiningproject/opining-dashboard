@@ -2671,9 +2671,16 @@ select.input {
 .card__action { margin-top: 18px; }
 
 /* Statuslabel in een invoerveld, rechts uitgelijnd. */
-.tfield--badge { display: flex; align-items: center; width: 100%; }
-.tfield--badge .input { padding-right: 108px; }
-.tfield__badge { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); }
+/* Een veld met een stand erin: het merkje ligt binnen de rand van het veld
+   en loopt dus met dat veld mee, hoe breed de kolom ook wordt. De ruimte
+   rechts in het veld is er zodat de tekst er niet onder schuift. */
+.tfield--badge { display: flex; align-items: center; width: 100%; min-width: 0; }
+.tfield--badge .input { width: 100%; min-width: 0; padding-right: 108px; }
+.tfield__badge {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  max-width: calc(100% - 24px);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
 
 /* Link die een knop is: zelfde uiterlijk, maar wel bedienbaar met toetsenbord
    en niet aanklikbaar als navigatie. */
