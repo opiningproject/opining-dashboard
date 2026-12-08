@@ -2671,14 +2671,21 @@ select.input {
 .card__action { margin-top: 18px; }
 
 /* Statuslabel in een invoerveld, rechts uitgelijnd. */
-/* Een veld met een stand erin: het merkje ligt binnen de rand van het veld
-   en loopt dus met dat veld mee, hoe breed de kolom ook wordt. De ruimte
-   rechts in het veld is er zodat de tekst er niet onder schuift. */
-.tfield--badge { display: flex; align-items: center; width: 100%; min-width: 0; }
+/* Een veld met een stand erin. Het merkje ligt overal even diep in het veld
+   -- rechts, boven en onder dezelfde marge -- en haalt zijn hoogte dus uit
+   het veld zelf. De ronding volgt die van het veld: een vorm die in een
+   andere ligt moet met dezelfde afstand meebuigen, dus de marge eraf. De
+   ruimte rechts in het veld is er zodat de tekst niet onder het merkje
+   schuift. */
+.tfield--badge { --merk-marge: 5px; display: flex; align-items: center; width: 100%; min-width: 0; }
 .tfield--badge .input { width: 100%; min-width: 0; padding-right: 108px; }
 .tfield__badge {
-  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-  max-width: calc(100% - 24px);
+  position: absolute;
+  right: var(--merk-marge); top: var(--merk-marge); bottom: var(--merk-marge);
+  display: flex; align-items: center;
+  max-width: calc(100% - var(--merk-marge) * 2 - 16px);
+  padding: 0 9px;
+  border-radius: calc(var(--r-md) - var(--merk-marge));
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
