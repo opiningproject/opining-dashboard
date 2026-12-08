@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=764" />
+  <link rel="stylesheet" href="styles.css?v=765" />
 </head>
 <body>
 
@@ -3722,6 +3722,52 @@
           </div>
         </section>
 
+        <!-- ---------- SETTINGS SUB: customer notifications ----------
+             Wat de gast per mail hoort, in de volgorde waarin zijn
+             bestelling loopt. De laatste twee gaan over elkaar uitsluitende
+             gevallen: wie laat bezorgen krijgt de ene, wie afhaalt de
+             andere. -->
+        <section class="view" data-set-sub="customer-notifications" hidden>
+          <div class="card">
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Order placed</span>
+                  <span class="row__meta">Sent the moment a guest places an order</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when they place an order</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Order confirmed</span>
+                  <span class="row__meta">Sent when you accept the order, with the time it will be ready</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is confirmed</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">In the kitchen</span>
+                  <span class="row__meta">Sent when the kitchen starts preparing the order</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is being prepared</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Ready for takeaway</span>
+                  <span class="row__meta">Sent when a collection order is ready to pick up</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their takeaway order is ready</span></label>
+              </div>
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Out for delivery</span>
+                  <span class="row__meta">Sent when a deliverer leaves with the order</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email guests when their order is on its way</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
         <!-- ---------- SETTINGS SUB: your notifications ----------
              Welke mails de eigenaar zelf krijgt, per stuk aan of uit, en naar
              welke adressen. De schakelaars gaan via de savebar; ontvangers
@@ -5989,7 +6035,7 @@
 
           <div class="card">
             <div class="rows">
-              <button class="row" type="button">
+              <button class="row" type="button" data-sub="customer-notifications" data-sub-title="Customer notifications">
                 <svg class="icon row__icon" aria-hidden="true"><use href="#i-customers"/></svg>
                 <span class="row__text"><span class="row__title">Customer notifications</span><span class="row__meta">Notify customers about order and account events</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
@@ -8534,6 +8580,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=764"></script>
+  <script src="app.js?v=765"></script>
 </body>
 </html>
