@@ -591,7 +591,7 @@
   function zetMenuVast(knop, menu, naarLinks) {
     menu.classList.remove("sort__menu--vast");
     menu.style.top = menu.style.left = "";
-    if (!menu.closest(".table-wrap, .paybox, .gmore, .panel--scroll")) return;
+    if (!menu.closest(".table-wrap, .paybox, .gmore, .panel--scroll, .rows")) return;
 
     /* Eerst losmaken, dan meten: zolang hij in de cel hangt knijpt de tabel
        hem smal, en dan klopt de berekende plek niet. */

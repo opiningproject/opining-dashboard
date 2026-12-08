@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=761" />
+  <link rel="stylesheet" href="styles.css?v=764" />
 </head>
 <body>
 
@@ -3731,19 +3731,6 @@
             <div class="rows">
               <div class="row row--static">
                 <span class="row__text">
-                  <span class="row__title">Daily summary</span>
-                  <span class="row__meta">Sent every day after closing, with your orders and sales of that day</span>
-                </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Send the daily summary</span></label>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card__title">Orders</h3>
-            <div class="rows">
-              <div class="row row--static">
-                <span class="row__text">
                   <span class="row__title">New order</span>
                   <span class="row__meta">Sent when a customer places an order</span>
                 </span>
@@ -3751,37 +3738,10 @@
               </div>
               <div class="row row--static">
                 <span class="row__text">
-                  <span class="row__title">Order cancelled</span>
-                  <span class="row__meta">Sent when an order is cancelled by the customer or by you</span>
-                </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about cancelled orders</span></label>
-              </div>
-              <div class="row row--static">
-                <span class="row__text">
-                  <span class="row__title">Chargeback updates</span>
-                  <span class="row__meta">Sent when a chargeback is opened, won or lost, and when evidence is due</span>
-                </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about chargebacks</span></label>
-              </div>
-            </div>
-          </div>
-
-          <div class="card">
-            <h3 class="card__title">Reservations</h3>
-            <div class="rows">
-              <div class="row row--static">
-                <span class="row__text">
                   <span class="row__title">New reservation</span>
                   <span class="row__meta">Sent when a guest books a table</span>
                 </span>
                 <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about new reservations</span></label>
-              </div>
-              <div class="row row--static">
-                <span class="row__text">
-                  <span class="row__title">Reservation cancelled</span>
-                  <span class="row__meta">Sent when a guest cancels a booking</span>
-                </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Email me about cancelled reservations</span></label>
               </div>
             </div>
           </div>
@@ -6039,23 +5999,9 @@
                 <span class="row__text"><span class="row__title">Your notifications</span><span class="row__meta">Emails to you about new orders, reservations and your store</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
-              <button class="row" type="button">
-                <svg class="icon row__icon" aria-hidden="true"><use href="#i-deliverers"/></svg>
-                <span class="row__text"><span class="row__title">Delivery notifications</span><span class="row__meta">Notify your deliverers when an order is ready to go out</span></span>
-                <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-              </button>
             </div>
           </div>
 
-          <div class="card">
-            <div class="rows">
-              <button class="row" type="button">
-                <svg class="icon row__icon" aria-hidden="true"><use href="#i-code"/></svg>
-                <span class="row__text"><span class="row__title">Webhooks</span><span class="row__meta">Send JSON notifications about store events to a URL</span></span>
-                <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
-              </button>
-            </div>
-          </div>
         </section>
 
         <!-- ---------- SETTINGS: policies ---------- -->
@@ -8588,6 +8534,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=761"></script>
+  <script src="app.js?v=764"></script>
 </body>
 </html>
