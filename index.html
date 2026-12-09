@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=768" />
+  <link rel="stylesheet" href="styles.css?v=769" />
 </head>
 <body>
 
@@ -99,6 +99,18 @@
     <!-- Een cadeautje: koop er een paar, krijg er een bij. -->
     <symbol id="i-gift" viewBox="0 0 24 24"><rect x="2.4" y="7.6" width="19.2" height="4.6" rx="1.1"/><path d="M4.1 12.2v7.3a1.7 1.7 0 0 0 1.7 1.7h12.4a1.7 1.7 0 0 0 1.7-1.7v-7.3"/><path d="M12 7.6v13.6"/><path d="M12 7.6C10.4 3.9 6.6 3.3 6.6 5.6c0 1.7 2.7 2 5.4 2Z"/><path d="M12 7.6c1.6-3.7 5.4-4.3 5.4-2 0 1.7-2.7 2-5.4 2Z"/></symbol>
     <!-- Een poppetje met filterstreepjes: een klantsegment. -->
+    <symbol id="i-staff" viewBox="0 190 20 20">
+      <g stroke="var(--icon-halo, #fff)" stroke-width="2.6">
+        <circle cx="14.2" cy="195.1" r="2.9"/>
+        <path d="M9.4 206.6c0-3 2.2-5.1 4.8-5.1 2.6 0 4.8 2.1 4.8 5.1"/>
+      </g>
+      <circle cx="14.2" cy="195.1" r="2.9"/>
+      <path d="M9.4 206.6c0-3 2.2-5.1 4.8-5.1 2.6 0 4.8 2.1 4.8 5.1"/>
+      <g stroke="var(--icon-halo, #fff)" stroke-width="2.6">
+        <use href="#i-customers" x="-3.4" y="190" width="20" height="20"/>
+      </g>
+      <use href="#i-customers" x="-3.4" y="190" width="20" height="20"/>
+    </symbol>
     <symbol id="i-segment" viewBox="0 190 20 20">
       <use href="#i-customers" x="0" y="190" width="20" height="20"/>
       <g stroke="var(--icon-halo, #fff)" stroke-width="3.6">
@@ -3768,8 +3780,8 @@
             </div>
           </div>
         </section>
-        <!-- ---------- SETTINGS SUB: your notifications ----------
-             Welke mails de eigenaar zelf krijgt, per stuk aan of uit, en naar
+        <!-- ---------- SETTINGS SUB: staff notifications ----------
+             Welke mails de zaak zelf krijgt, per stuk aan of uit, en naar
              welke adressen. De schakelaars gaan via de savebar; ontvangers
              toevoegen of weghalen gebeurt meteen, net als elders in een venster. -->
         <section class="view" data-set-sub="owner-notifications" hidden>
@@ -6045,9 +6057,9 @@
                 <span class="row__text"><span class="row__title">Customer notifications</span><span class="row__meta">Notify customers about order and account events</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
-              <button class="row" type="button" data-sub="owner-notifications" data-sub-title="Your notifications">
-                <svg class="icon row__icon" aria-hidden="true"><use href="#i-store"/></svg>
-                <span class="row__text"><span class="row__title">Your notifications</span><span class="row__meta">Emails to you about new orders, reservations and your store</span></span>
+              <button class="row" type="button" data-sub="owner-notifications" data-sub-title="Staff notifications">
+                <svg class="icon row__icon" aria-hidden="true"><use href="#i-staff"/></svg>
+                <span class="row__text"><span class="row__title">Staff notifications</span><span class="row__meta">Emails about new orders and reservations to the people who run the store</span></span>
                 <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
               </button>
             </div>
@@ -8585,6 +8597,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=768"></script>
+  <script src="app.js?v=769"></script>
 </body>
 </html>
