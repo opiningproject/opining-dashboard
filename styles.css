@@ -5128,3 +5128,11 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 .recip__menu { margin-left: auto; }
 .recips__empty { display: none; margin-top: 14px; font-size: var(--fs-md); color: var(--text-muted); }
 .recips:empty + .recips__empty { display: block; }
+
+/* Gekozen producten en categorieen bij een korting: de naam, bij een
+   categorie het aantal producten eronder, en het kruisje helemaal rechts. */
+.picked__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.picked__meta { font-size: var(--fs-sm); color: var(--text-muted); }
+.picked__del { margin-left: auto; }
+/* Ruimte tussen de kaarttitel en de keuzerondjes eronder. */
+.card__title + .choices { margin-top: 14px; }

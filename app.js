@@ -1817,20 +1817,27 @@
         if (!li.querySelector("input").checked) return;
         if (discGekozen.querySelector('[data-naam="' + li.dataset.naam.replace(/"/g, "") + '"]')) return;
         var rij = pickRegel({ naam: li.dataset.naam, meta: li.dataset.meta }, "picked__row");
+        /* Een product staat er met alleen zijn naam; een categorie met het
+           aantal producten eronder, zodat je ziet hoeveel de korting raakt. */
+        var tekst = document.createElement("span");
+        tekst.className = "picked__text";
         var titel = document.createElement("span");
         titel.className = "pickrow__name";
         titel.textContent = li.dataset.naam;
-        var meta = document.createElement("span");
-        meta.className = "pickrow__meta";
-        meta.textContent = li.dataset.meta;
+        tekst.appendChild(titel);
+        if (pickCategorie()) {
+          var meta = document.createElement("span");
+          meta.className = "picked__meta";
+          meta.textContent = li.dataset.meta;
+          tekst.appendChild(meta);
+        }
         var weg = document.createElement("button");
         weg.className = "icon-btn picked__del";
         weg.type = "button";
         weg.setAttribute("aria-label", "Remove " + li.dataset.naam);
         weg.appendChild(pickTeken("i-close"));
         rij.appendChild(pickDuim("pickrow__thumb"));
-        rij.appendChild(titel);
-        rij.appendChild(meta);
+        rij.appendChild(tekst);
         rij.appendChild(weg);
         discGekozen.appendChild(rij);
       });
