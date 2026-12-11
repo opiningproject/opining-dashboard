@@ -5136,3 +5136,17 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 .picked__del { margin-left: auto; }
 /* Ruimte tussen de kaarttitel en de keuzerondjes eronder. */
 .card__title + .choices { margin-top: 14px; }
+
+/* Korting: code of titel, met de kop als label. Een kopje per groep in het
+   venster waarin je de soort kiest: vanzelf, of met een code. */
+[data-disc-method="code"] .discname[data-when-method="code"],
+[data-disc-method="auto"] .discname[data-when-method="auto"] { display: block; }
+.discname .card__title label { cursor: inherit; }
+.discname .field { margin-top: 14px; }
+.picklist__group {
+  padding: 14px 22px 6px;
+  font-size: var(--fs-sm); font-weight: 500;
+  color: var(--text-muted);
+}
+.picklist__group:not(:first-child) { margin-top: 10px; }
+.picklist__group + .row::before { display: none; }
