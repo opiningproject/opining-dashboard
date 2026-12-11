@@ -1668,6 +1668,8 @@
       if (soort === "products") {
         var wie = document.getElementById("disc-who");
         if (wie.selectedIndex !== 0) { wie.selectedIndex = 0; wie.dispatchEvent(new Event("change", { bubbles: true })); }
+        var geen = discView.querySelector('input[name="disc-min"][value="none"]');
+        if (!geen.checked) { geen.checked = true; geen.dispatchEvent(new Event("change", { bubbles: true })); }
       }
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";

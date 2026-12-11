@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=777" />
+  <link rel="stylesheet" href="styles.css?v=778" />
 </head>
 <body>
 
@@ -2083,7 +2083,9 @@
               </div>
             </div>
 
-            <div class="card">
+            <!-- Ook geen drempel bij een productkorting: de menukaart moet de
+                 lagere prijs meteen kunnen tonen, los van wat er in de mand zit. -->
+            <div class="card disc-minimum">
               <h2 class="card__title">Minimum purchase requirements</h2>
               <fieldset class="choices">
                 <legend class="sr-only">Minimum purchase requirements</legend>
@@ -8604,6 +8606,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=777"></script>
+  <script src="app.js?v=778"></script>
 </body>
 </html>
