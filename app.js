@@ -1646,10 +1646,15 @@
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
-      /* De soort bepaalt de manier: producten en Buy X get Y gelden vanzelf
-         en staan op de menukaart, een code geldt voor de hele bestelling. */
-      discView.dataset.discMethod = soort === "products" || soort === "bxgy" ? "auto" : "code";
       discValueT.textContent = DISC_KOPPEN[soort];
+    }
+
+    /* Code of vanzelf, met de strook bovenin die meewijst. */
+    function zetDiscMethode(stand) {
+      discView.dataset.discMethod = stand;
+      discView.querySelectorAll("[data-method]").forEach(function (knop) {
+        knop.classList.toggle("is-active", knop.dataset.method === stand);
+      });
     }
 
     document.addEventListener("click", function (e) {
@@ -1657,6 +1662,8 @@
       if (!keuze) return;
       var soort = keuze.dataset.discType;
       zetDiscSoort(soort);
+      /* Producten en categorieen gaan altijd vanzelf; de rest begint met een code. */
+      zetDiscMethode(soort === "products" ? "auto" : "code");
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";
       discRij = null;
@@ -1667,6 +1674,11 @@
       var nu = new Date();
       document.getElementById("disc-start").value =
         nu.getFullYear() + "-" + ("0" + (nu.getMonth() + 1)).slice(-2) + "-" + ("0" + nu.getDate()).slice(-2);
+    });
+
+    discView.addEventListener("click", function (e) {
+      var knop = e.target.closest("[data-method]");
+      if (knop) discView.dataset.discMethod = knop.dataset.method;
     });
 
     /* ---- Kiezen waarop de korting slaat --------------------------------
@@ -2097,14 +2109,16 @@
 
       discRij = rij;
       var titel = rij.cells[0].textContent.trim();
+      var methode = rij.cells[2].textContent.trim().toLowerCase();
       var soort = DISC_SOORTEN[rij.cells[4].textContent.trim().toLowerCase()] || "products";
 
       zetDiscSoort(soort);
+      var stand = methode === "code" && soort !== "products" ? "code" : "auto";
+      zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het
          andere veld leegmaken, anders blijft de vorige korting erin staan. */
-      var metCode = discView.dataset.discMethod === "code";
-      discCode.value = metCode ? titel : "";
-      discTitel.value = metCode ? "" : titel;
+      discCode.value = methode === "code" ? titel : "";
+      discTitel.value = methode === "code" ? "" : titel;
 
       /* Bewerken maakt niets aan, dus de knop zegt wat hij doet. */
       discBewaar.textContent = "Save discount";

@@ -1956,26 +1956,27 @@
                vanaf welk bedrag, hoe vaak en wanneer -- staat er altijd; wat
                per soort verschilt staat in de kaarten met data-disc-card. -->
           <section class="view" data-view="discount-new" data-disc-type="products" data-disc-method="code" data-disc-min="none" data-disc-cap="off" data-disc-end="off" hidden>
-            <!-- Elke soort hoort bij een manier: korting op producten en Buy X get
-                 Y gelden vanzelf en staan op de menukaart; een code geldt altijd
-                 voor de hele bestelling (of de bezorging). Geen keuzestrook dus. -->
             <div class="card">
-              <div class="discname" data-when-method="code">
-                <div class="card__headrow">
-                  <h2 class="card__title"><label for="disc-code">Discount code</label></h2>
-                  <button class="linkbtn" type="button" id="disc-generate">Generate random code</button>
-                </div>
-                <div class="field">
-                  <input class="input mono" id="disc-code" type="text" value="SUMMER10" />
-                  <p class="hint">Customers enter this code at checkout. It applies to the whole order.</p>
-                </div>
+              <!-- Korting op producten of categorieen geldt altijd vanzelf en staat
+                 op de menukaart; een code is er voor de hele bestelling. Bij die
+                 soort valt er dus niets te kiezen en blijft de strook weg. -->
+              <h2 class="card__title discmethod">Method</h2>
+              <div class="tabs seg discmethod">
+                <button class="tab is-active" type="button" data-method="code">Discount code</button>
+                <button class="tab" type="button" data-method="auto">Automatic discount</button>
               </div>
-              <div class="discname" data-when-method="auto">
-                <h2 class="card__title"><label for="disc-title">Title</label></h2>
-                <div class="field">
-                  <input class="input" id="disc-title" type="text" placeholder="e.g. Autumn deal" />
-                  <p class="hint">Applies automatically. Customers see it on your menu next to the discounted price.</p>
-                </div>
+              <div class="field" data-when-method="code">
+                <span class="label-row">
+                  <label class="label" for="disc-code">Discount code</label>
+                  <button class="linkbtn" type="button" id="disc-generate">Generate random code</button>
+                </span>
+                <input class="input mono" id="disc-code" type="text" value="SUMMER10" />
+                <p class="hint">Customers must enter this code at checkout.</p>
+              </div>
+              <div class="field" data-when-method="auto">
+                <label class="label" for="disc-title">Title</label>
+                <input class="input" id="disc-title" type="text" placeholder="e.g. Autumn deal" />
+                <p class="hint">Customers see this on your menu and in their cart.</p>
               </div>
             </div>
 
@@ -7443,7 +7444,6 @@
         <h2 class="dialog__title" id="disctype-title">Select discount type</h2>
       </div>
       <div class="dialog__body picklist">
-        <p class="picklist__group">Automatic &middot; shown on your menu</p>
         <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Amount off products" data-disc-type="products">
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-menu-item"/></svg>
           <span class="row__text">
@@ -7460,7 +7460,6 @@
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
-        <p class="picklist__group">With a discount code &middot; for the whole order</p>
         <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Amount off order" data-disc-type="order">
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-orders"/></svg>
           <span class="row__text">
