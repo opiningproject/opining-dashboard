@@ -1797,6 +1797,10 @@
     function wisGekozen() {
       discGekozen.textContent = "";
       discGekozen.hidden = true;
+      /* Het zoekveld zegt waar je in zoekt. */
+      discZoek.placeholder = "Search " + pickWoord();
+      var zoekLabel = document.querySelector('label[for="disc-search"]');
+      if (zoekLabel) zoekLabel.textContent = "Search " + pickWoord();
     }
 
     /* De eerste letter is genoeg: het venster neemt het over. */
