@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=779" />
+  <link rel="stylesheet" href="styles.css?v=780" />
 </head>
 <body>
 
@@ -2103,7 +2103,9 @@
               </div>
             </div>
 
-            <div class="card">
+            <!-- Een productkorting staat gewoon op de menukaart: geen maximum aantal
+                 keer, en hij gaat samen met elke andere korting. -->
+            <div class="card disc-uses">
               <h2 class="card__title">Maximum discount uses</h2>
               <label class="choice choice--plain"><input type="checkbox" id="disc-cap" /><span>Limit number of times this discount can be used in total</span></label>
               <div class="field" data-when-cap>
@@ -2113,7 +2115,7 @@
               <label class="choice choice--plain"><input type="checkbox" id="disc-once" /><span>Limit to one use per customer</span></label>
             </div>
 
-            <div class="card" data-combos="none">
+            <div class="card disc-combos" data-combos="none">
               <div class="card__headrow">
                 <h2 class="card__title">Combinations</h2>
                 <span class="sort">
@@ -2196,7 +2198,7 @@
                 </div>
                 <div class="field">
                   <label class="label" for="disc-starttime">Start time</label>
-                  <input class="input" id="disc-starttime" type="time" value="19:00" />
+                  <input class="input" id="disc-starttime" type="time" />
                 </div>
               </div>
               <label class="choice choice--plain"><input type="checkbox" id="disc-hasend" /><span>Set an end date</span></label>
@@ -8606,6 +8608,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=779"></script>
+  <script src="app.js?v=780"></script>
 </body>
 </html>

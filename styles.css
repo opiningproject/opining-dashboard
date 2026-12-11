@@ -5140,4 +5140,6 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 /* Korting op producten of categorieen kent geen code: geen keuzestrook. */
 [data-disc-type="products"] .discmethod { display: none; }
 [data-disc-type="products"] .disc-elig,
-[data-disc-type="products"] .disc-minimum { display: none; }
+[data-disc-type="products"] .disc-minimum,
+[data-disc-type="products"] .disc-uses,
+[data-disc-type="products"] .disc-combos { display: none; }

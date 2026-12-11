@@ -1670,17 +1670,23 @@
         if (wie.selectedIndex !== 0) { wie.selectedIndex = 0; wie.dispatchEvent(new Event("change", { bubbles: true })); }
         var geen = discView.querySelector('input[name="disc-min"][value="none"]');
         if (!geen.checked) { geen.checked = true; geen.dispatchEvent(new Event("change", { bubbles: true })); }
+        ["disc-cap", "disc-once"].forEach(function (id) {
+          var vink = document.getElementById(id);
+          if (vink.checked) { vink.checked = false; vink.dispatchEvent(new Event("change", { bubbles: true })); }
+        });
       }
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";
       discRij = null;
       discTitel.value = "";
       discCode.value = "";
-      /* Een korting gaat in vanaf vandaag tenzij je iets anders kiest; een leeg
+      /* Een korting gaat in vanaf nu tenzij je iets anders kiest; een leeg
          datumveld zegt niet wanneer hij begint. */
       var nu = new Date();
+      var twee = function (n) { return ("0" + n).slice(-2); };
       document.getElementById("disc-start").value =
-        nu.getFullYear() + "-" + ("0" + (nu.getMonth() + 1)).slice(-2) + "-" + ("0" + nu.getDate()).slice(-2);
+        nu.getFullYear() + "-" + twee(nu.getMonth() + 1) + "-" + twee(nu.getDate());
+      document.getElementById("disc-starttime").value = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
     });
 
     discView.addEventListener("click", function (e) {
