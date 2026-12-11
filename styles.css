@@ -3710,8 +3710,8 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 8px 22px;
   border-block: 1px solid var(--border);
-  background: var(--gray-25);
-  font-size: var(--fs-sm); color: var(--text-muted);
+  background: var(--gray-50);
+  font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted);
 }
 .pickrow { display: flex; align-items: center; gap: 14px; padding: 10px 22px; cursor: pointer; }
 .pickrow + .pickrow { border-top: 1px solid var(--border); }
