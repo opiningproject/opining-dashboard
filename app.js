@@ -1664,6 +1664,11 @@
       zetDiscSoort(soort);
       /* Producten en categorieen gaan altijd vanzelf; de rest begint met een code. */
       zetDiscMethode(soort === "products" ? "auto" : "code");
+      /* Op de menukaart geldt een productkorting voor iedereen. */
+      if (soort === "products") {
+        var wie = document.getElementById("disc-who");
+        if (wie.selectedIndex !== 0) { wie.selectedIndex = 0; wie.dispatchEvent(new Event("change", { bubbles: true })); }
+      }
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";
       discRij = null;

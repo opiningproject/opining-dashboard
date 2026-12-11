@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=776" />
+  <link rel="stylesheet" href="styles.css?v=777" />
 </head>
 <body>
 
@@ -1907,7 +1907,7 @@
                       <td><span class="cell"><span class="cell__title">Drinks</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td>Automatic</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>Returning</span></td>
+                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
                       <td>Amount off products</td>
                       <td class="num">96</td>
                     </tr>
@@ -2055,7 +2055,9 @@
               </div>
             </div>
 
-            <div class="card">
+            <!-- Een korting op producten staat voor iedereen op de menukaart, dus
+                 voor wie hij geldt valt er niet te kiezen. -->
+            <div class="card disc-elig">
               <h2 class="card__title">Eligibility</h2>
               <div class="field">
                 <label class="label sr-only" for="disc-who">Who can use it</label>
@@ -8602,6 +8604,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=776"></script>
+  <script src="app.js?v=777"></script>
 </body>
 </html>
