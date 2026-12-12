@@ -2739,7 +2739,7 @@ select.input {
 /* Kortingen: Gebruikt staat rechts. */
 .table--disc .cell { flex-direction: column; align-items: flex-start; gap: 2px; }
 .table--disc td:first-child { min-width: 200px; }
-.table--disc td:nth-child(5) { white-space: normal; min-width: 110px; }
+.table--disc td:nth-child(3) { width: 1%; white-space: nowrap; }
 .table--disc .num { text-align: right; font-variant-numeric: tabular-nums; }
 /* Een segment heeft een naam die te lang is voor deze kolom; er staat
    alleen Segment met het teken ervoor, de naam zit in de tooltip. */
@@ -2752,7 +2752,7 @@ select.input {
 .table--disc th:first-child, .table--disc td:first-child { padding-left: 20px; }
 .table--disc th:last-child, .table--disc td:last-child { padding-right: 20px; }
 @media (max-width: 900px) {
-  .table--disc td, .table--disc .cell__meta, .table--disc td:nth-child(5) { white-space: nowrap; }
+  .table--disc td, .table--disc .cell__meta { white-space: nowrap; }
 }
 
 .formfoot { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
@@ -5167,3 +5167,11 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
    Een uitzondering per plek zet --sw, niet stroke-width, zodat ook die op
    beide rasters gelijk uitkomt. */
 symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
+
+/* Kortingen: de soort is alleen een teken (bord, categorie, cadeau, bon).
+   Een bon voor een deel van de klanten krijgt het segmentteken ernaast;
+   de naam staat in de tooltip. Voor wie hij geldt kies je alleen bij een
+   bon, dus bij Buy X get Y valt die kaart weg. */
+.dtype { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.dtype .icon { width: 20px; height: 20px; color: var(--text); }
+[data-disc-type="bxgy"] .disc-elig { display: none; }

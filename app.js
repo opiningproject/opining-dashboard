@@ -1669,9 +1669,12 @@
          code; Buy X get Y begint met een code maar kan allebei. */
       zetDiscMethode(soort === "products" ? "auto" : "code");
       /* Op de menukaart geldt een productkorting voor iedereen. */
-      if (soort === "products") {
+      /* Voor wie hij geldt kies je alleen bij een voucher. */
+      if (soort !== "order") {
         var wie = document.getElementById("disc-who");
         if (wie.selectedIndex !== 0) { wie.selectedIndex = 0; wie.dispatchEvent(new Event("change", { bubbles: true })); }
+      }
+      if (soort === "products") {
         var geen = discView.querySelector('input[name="disc-min"][value="none"]');
         if (!geen.checked) { geen.checked = true; geen.dispatchEvent(new Event("change", { bubbles: true })); }
         ["disc-cap", "disc-once"].forEach(function (id) {
@@ -2098,17 +2101,6 @@
        Hetzelfde scherm als bij aanmaken, maar gevuld met wat er al staat.
        De soort en de methode leest hij uit de rij; de titel staat in het
        kruimelpad en de knop onderaan bewaart in plaats van aan te maken. */
-    var DISC_SOORTEN = {
-      "amount off products": "products",
-      /* Een productkorting noemt in de lijst wat hij raakt. */
-      "product": "products",
-      "products": "products",
-      "category": "products",
-      "categories": "products",
-      "buy x get y": "bxgy",
-      "voucher code": "order"
-    };
-
     var discBewaar = discView.querySelector("[data-created]");
     var discTitel = document.getElementById("disc-title");
     var discCode = document.getElementById("disc-code");
@@ -2160,9 +2152,15 @@
         var namen = [].map.call(discGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
         if (!namen.length) return;
         if (discRij) zetDiscDoel(discRij.cells[0], namen, pickCategorie());
-        if (discRij) discRij.cells[4].textContent = pickCategorie()
-          ? (namen.length > 1 ? "Categories" : "Category")
-          : (namen.length > 1 ? "Products" : "Product");
+        /* Het soortteken volgt de keuze: een bord voor producten, het
+           categorieteken voor categorieen. */
+        if (discRij) {
+          var cat = pickCategorie();
+          var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
+                          : (namen.length > 1 ? "Products" : "Product");
+          discRij.cells[2].innerHTML = '<span class="dtype"><svg class="icon" role="img" aria-label="' + woord +
+            '"><title>' + woord + '</title><use href="#' + (cat ? "i-categories" : "i-menu-item") + '"/></svg></span>';
+        }
         discBewaar.dataset.created = "Discount " + (discRij ? "updated" : "created");
         return;
       }
@@ -2180,8 +2178,9 @@
 
       discRij = rij;
       var titel = rij.querySelector(".cell__title").textContent.trim();
-      var methode = rij.cells[2].textContent.trim().toLowerCase();
-      var soort = DISC_SOORTEN[rij.cells[4].textContent.trim().toLowerCase()] || "products";
+      /* Soort en methode staan op de rij zelf: de lijst toont alleen tekens. */
+      var methode = rij.dataset.method === "code" ? "code" : "automatic";
+      var soort = rij.dataset.kind || "products";
 
       zetDiscSoort(soort);
       /* Bij een productkorting zijn de producten of categorieen de naam: die

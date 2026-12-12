@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=788" />
+  <link rel="stylesheet" href="styles.css?v=789" />
 </head>
 <body>
 
@@ -1853,15 +1853,15 @@
               <div class="panel__head">
                 <div class="tabs">
                   <button class="tab is-active" type="button">All <span class="tab__count">6</span></button>
-                  <button class="tab" type="button">Active <span class="tab__count">4</span></button>
-                  <button class="tab" type="button">Scheduled <span class="tab__count">1</span></button>
-                  <button class="tab" type="button">Expired <span class="tab__count">1</span></button>
+                  <button class="tab" type="button">Products <span class="tab__count">3</span></button>
+                  <button class="tab" type="button">Free gifts <span class="tab__count">1</span></button>
+                  <button class="tab" type="button">Vouchers <span class="tab__count">2</span></button>
                 </div>
                 <button class="icon-btn panel__tool" type="button" aria-label="Search and filter discounts">
                   <svg class="icon icon--wide" aria-hidden="true"><use href="#i-search-filter"/></svg>
                 </button>
                 <!-- Zoekstand: vervangt de tabs zolang hij openstaat. -->
-                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method:Code|Automatic;Type:Product|Category|Buy X get Y|Voucher code;Eligibility:All|Returning|Segment|Specific">
+                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Type:Products|Free gifts|Vouchers">
                   <div class="psearch__top">
                     <span class="psearch__field">
                       <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -1884,55 +1884,43 @@
               <div class="table-wrap">
                 <table class="table table--disc">
                   <thead>
-                    <tr><th>Discount</th><th>Status</th><th>Method</th><th>Eligibility</th><th>Type</th><th class="num">Used</th></tr>
+                    <tr><th>Discount</th><th>Status</th><th>Type</th><th class="num">Used</th></tr>
                   </thead>
                   <tbody>
-                    <tr>
+                    <tr data-kind="products" data-method="auto" data-filter="Products">
                       <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="products">Mozzarella Sandwich with Pesto</span><button class="codes__more" type="button" aria-expanded="false" aria-label="Show all 3 products" data-used="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich" data-pop-title="Products" data-pop-icon="i-menu-item">+2</button></span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td>Automatic</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Products</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Products"><title>Products</title><use href="#i-menu-item"/></svg></span></td>
                       <td class="num">214</td>
                     </tr>
-                    <tr>
+                    <tr data-kind="order" data-method="code" data-filter="Vouchers">
                       <td><span class="cell"><span class="cell__title">PIZZA2</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td>Code</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Voucher code</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg></span></td>
                       <td class="num">168</td>
                     </tr>
-                    <tr>
+                    <tr data-kind="products" data-method="auto" data-filter="Products">
                       <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="categories">Hot Coffee</span><button class="codes__more" type="button" aria-expanded="false" aria-label="Show all 2 categories" data-used="Hot Coffee;Cold Coffee" data-pop-title="Categories" data-pop-icon="i-categories">+1</button></span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td>Automatic</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Categories</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
                       <td class="num">96</td>
                     </tr>
-                    <tr>
+                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts">
                       <td><span class="cell"><span class="cell__title">Family bucket</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td>Automatic</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Buy X get Y</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
                       <td class="num">71</td>
                     </tr>
-                    <tr>
+                    <tr data-kind="order" data-method="code" data-filter="Vouchers">
                       <td><span class="cell"><span class="cell__title">WELCOME5</span></span></td>
                       <td><span class="badge badge--sched">Scheduled</span></td>
-                      <td>Code</td>
-                      <td><span class="dseg" title="Customer segment: Customers who haven't purchased"><svg class="icon" aria-hidden="true"><use href="#i-segment"/></svg>Segment</span></td>
-                      <td>Voucher code</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg><svg class="icon" role="img" aria-label="Customer segment: Customers who haven't purchased"><title>Customer segment: Customers who haven't purchased</title><use href="#i-segment"/></svg></span></td>
                       <td class="num">0</td>
                     </tr>
-                    <tr>
+                    <tr data-kind="products" data-method="auto" data-filter="Products">
                       <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="products">Cold Brew</span></span></span></td>
                       <td><span class="badge badge--muted">Expired</span></td>
-                      <td>Automatic</td>
-                      <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Product</td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Product"><title>Product</title><use href="#i-menu-item"/></svg></span></td>
                       <td class="num">302</td>
                     </tr>
 
@@ -8575,6 +8563,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=788"></script>
+  <script src="app.js?v=789"></script>
 </body>
 </html>
