@@ -2143,6 +2143,13 @@
       var omhulsel = document.createElement("span");
       omhulsel.className = "cell";
       omhulsel.appendChild(vak);
+      /* Eronder wat het zijn, zodat je bij het lezen al weet of het om
+         producten of categorieen gaat. */
+      var soortRegel = document.createElement("span");
+      soortRegel.className = "cell__meta";
+      soortRegel.textContent = namen.length + " " + (cat ? (namen.length > 1 ? "categories" : "category")
+                                                         : (namen.length > 1 ? "products" : "product"));
+      omhulsel.appendChild(soortRegel);
       cel.textContent = "";
       cel.appendChild(omhulsel);
     }
