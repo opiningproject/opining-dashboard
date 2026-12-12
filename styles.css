@@ -3646,9 +3646,10 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 }
 .picklist .row__meta { overflow: visible; white-space: normal; }
 
-/* Vier soorten korting, gekozen bij Create discount. Het meeste van het
-   scherm is voor alle vier gelijk; alleen de kaarten hieronder wisselen.
-   Gratis bezorging is zelf de korting en heeft dus geen bedrag. */
+/* Drie soorten korting, gekozen bij Create discount. Het meeste van het
+   scherm is voor alle drie gelijk; alleen de kaarten hieronder wisselen.
+   Gratis bezorging staat niet bij de kortingen: dat regel je per postcode
+   bij de bezorggebieden. */
 [data-disc-card] { display: none; }
 [data-disc-type="products"] [data-disc-card="value"],
 [data-disc-type="bxgy"] [data-disc-card="buys"],

@@ -1638,8 +1638,7 @@
     var DISC_KOPPEN = {
       products: "Discount value",
       bxgy:     "Discounted value",
-      order:    "Discount value",
-      delivery: "Discount value"
+      order:    "Discount value"
     };
 
     /* Welke soort het is staat in de kaarten die erbij horen en in de kop
@@ -2091,8 +2090,7 @@
     var DISC_SOORTEN = {
       "amount off products": "products",
       "buy x get y": "bxgy",
-      "amount off order": "order",
-      "free delivery": "delivery"
+      "amount off order": "order"
     };
 
     var discBewaar = discView.querySelector("[data-created]");
