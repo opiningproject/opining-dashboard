@@ -5146,3 +5146,11 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 [data-disc-type="products"] .disc-minimum,
 [data-disc-type="products"] .disc-uses,
 [data-disc-type="products"] .disc-combos { display: none; }
+
+/* Een productkorting heeft geen eigen titel: hij heet naar wat hij raakt.
+   In de lijst het eerste product of de eerste categorie, met een teller voor
+   de rest (zoals de adressen bij een klant); een lange naam krijgt puntjes. */
+[data-disc-type="products"] [data-disc-name] { display: none; }
+.disc-target { max-width: 100%; min-width: 0; }
+.disc-target .cell__title { display: block; min-width: 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.disc-target .codes__more { flex: 0 0 auto; }

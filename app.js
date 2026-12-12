@@ -1843,34 +1843,40 @@
     pickZoek.addEventListener("input", pickVul);
     pickLijst.addEventListener("change", zetPickTel);
 
+    /* Een gekozen product of categorie onder het zoekveld zetten. Ook gebruikt
+       als je een bestaande korting opent. */
+    function voegGekozen(naam, meta) {
+      if (discGekozen.querySelector('[data-naam="' + naam.replace(/"/g, "") + '"]')) return;
+      var rij = pickRegel({ naam: naam, meta: meta || "" }, "picked__row");
+      /* Een product staat er met alleen zijn naam; een categorie met het
+         aantal producten eronder, zodat je ziet hoeveel de korting raakt. */
+      var tekst = document.createElement("span");
+      tekst.className = "picked__text";
+      var titel = document.createElement("span");
+      titel.className = "pickrow__name";
+      titel.textContent = naam;
+      tekst.appendChild(titel);
+      if (pickCategorie() && meta) {
+        var metaVak = document.createElement("span");
+        metaVak.className = "picked__meta";
+        metaVak.textContent = meta;
+        tekst.appendChild(metaVak);
+      }
+      var weg = document.createElement("button");
+      weg.className = "icon-btn picked__del";
+      weg.type = "button";
+      weg.setAttribute("aria-label", "Remove " + naam);
+      weg.appendChild(pickTeken("i-close"));
+      rij.appendChild(pickDuim("pickrow__thumb"));
+      rij.appendChild(tekst);
+      rij.appendChild(weg);
+      discGekozen.appendChild(rij);
+      discGekozen.hidden = false;
+    }
+
     pickAdd.addEventListener("click", function () {
       [].forEach.call(pickLijst.querySelectorAll(".pickrow"), function (li) {
-        if (!li.querySelector("input").checked) return;
-        if (discGekozen.querySelector('[data-naam="' + li.dataset.naam.replace(/"/g, "") + '"]')) return;
-        var rij = pickRegel({ naam: li.dataset.naam, meta: li.dataset.meta }, "picked__row");
-        /* Een product staat er met alleen zijn naam; een categorie met het
-           aantal producten eronder, zodat je ziet hoeveel de korting raakt. */
-        var tekst = document.createElement("span");
-        tekst.className = "picked__text";
-        var titel = document.createElement("span");
-        titel.className = "pickrow__name";
-        titel.textContent = li.dataset.naam;
-        tekst.appendChild(titel);
-        if (pickCategorie()) {
-          var meta = document.createElement("span");
-          meta.className = "picked__meta";
-          meta.textContent = li.dataset.meta;
-          tekst.appendChild(meta);
-        }
-        var weg = document.createElement("button");
-        weg.className = "icon-btn picked__del";
-        weg.type = "button";
-        weg.setAttribute("aria-label", "Remove " + li.dataset.naam);
-        weg.appendChild(pickTeken("i-close"));
-        rij.appendChild(pickDuim("pickrow__thumb"));
-        rij.appendChild(tekst);
-        rij.appendChild(weg);
-        discGekozen.appendChild(rij);
+        if (li.querySelector("input").checked) voegGekozen(li.dataset.naam, li.dataset.meta);
       });
       discGekozen.hidden = !discGekozen.children.length;
       discZoek.value = "";
@@ -2112,7 +2118,46 @@
       return veld.value.trim();
     }
 
+    /* Een korting op producten heeft geen eigen naam: de lijst toont het
+       eerste product of de eerste categorie, met een teller voor de rest,
+       net als de adressen bij een klant. Een te lange naam krijgt puntjes. */
+    function zetDiscDoel(cel, namen, cat) {
+      var woord = cat ? "categories" : "products";
+      var vak = document.createElement("span");
+      vak.className = "codes disc-target";
+      var eerste = document.createElement("span");
+      eerste.className = "cell__title";
+      eerste.dataset.discItems = woord;
+      eerste.textContent = namen[0];
+      eerste.title = namen[0];
+      vak.appendChild(eerste);
+      if (namen.length > 1) {
+        var meer = document.createElement("button");
+        meer.className = "codes__more";
+        meer.type = "button";
+        meer.setAttribute("aria-expanded", "false");
+        meer.setAttribute("aria-label", "Show all " + namen.length + " " + woord);
+        meer.dataset.used = namen.join(";");
+        meer.dataset.popTitle = cat ? "Categories" : "Products";
+        meer.dataset.popIcon = cat ? "i-categories" : "i-menu-item";
+        meer.textContent = "+" + (namen.length - 1);
+        vak.appendChild(meer);
+      }
+      var omhulsel = document.createElement("span");
+      omhulsel.className = "cell";
+      omhulsel.appendChild(vak);
+      cel.textContent = "";
+      cel.appendChild(omhulsel);
+    }
+
     discBewaar.addEventListener("click", function () {
+      if (discView.dataset.discType === "products") {
+        var namen = [].map.call(discGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
+        if (!namen.length) return;
+        if (discRij) zetDiscDoel(discRij.cells[0], namen, pickCategorie());
+        discBewaar.dataset.created = "Discount " + (discRij ? "updated" : "created");
+        return;
+      }
       var naam = discNaam();
       if (!naam) return;
       if (discRij) discRij.querySelector(".cell__title").textContent = naam;
@@ -2122,13 +2167,30 @@
     document.addEventListener("click", function (e) {
       var rij = e.target.closest('[data-view="discounts"] tbody tr');
       if (!rij) return;
+      /* De teller opent zijn eigen lijstje, niet de korting. */
+      if (e.target.closest(".codes__more")) return;
 
       discRij = rij;
-      var titel = rij.cells[0].textContent.trim();
+      var titel = rij.querySelector(".cell__title").textContent.trim();
       var methode = rij.cells[2].textContent.trim().toLowerCase();
       var soort = DISC_SOORTEN[rij.cells[4].textContent.trim().toLowerCase()] || "products";
 
       zetDiscSoort(soort);
+      /* Bij een productkorting zijn de producten of categorieen de naam: die
+         komen weer onder het zoekveld te staan. */
+      var doel = rij.querySelector("[data-disc-items]");
+      if (soort === "products" && doel) {
+        discApplies.value = doel.dataset.discItems === "categories" ? "Specific categories" : "Specific products";
+        discApplies.dispatchEvent(new Event("change", { bubbles: true }));
+        var meer = rij.querySelector(".codes__more");
+        var namen = meer ? meer.dataset.used.split(";") : [titel];
+        namen.forEach(function (naam) {
+          var bron = pickCategorie() ? PICK_CATEGORIEEN : PICK_PRODUCTEN;
+          var gevonden = bron.filter(function (r) { return r.naam === naam; })[0];
+          voegGekozen(naam, gevonden ? gevonden.meta : "");
+        });
+        titel = "Amount off products";
+      }
       var stand = soort === "products" ? "auto"
                 : soort === "order" ? "code"
                 : methode === "code" ? "code" : "auto";
@@ -6566,7 +6628,7 @@
     /* Dezelfde teller draagt postcodes, adressen of een notitie; het woord
        staat erbij. */
     var woord = knop.dataset.notepop ? "customer note"
-      : knop.dataset.used ? "products"
+      : knop.dataset.used ? (knop.dataset.popTitle || "products").toLowerCase()
       : (knop.dataset.codesNoun || "postal codes");
     pop.setAttribute("aria-label", woord.charAt(0).toUpperCase() + woord.slice(1));
     if (knop.dataset.notepop) {
@@ -6587,12 +6649,13 @@
       pop.className = "codepop codepop--lijst";
       var usekop = document.createElement("p");
       usekop.className = "codepop__head";
-      usekop.textContent = "Used by";
+      usekop.textContent = knop.dataset.popTitle || "Used by";
+      var useteken = knop.dataset.popIcon || "i-menu-item";
       pop.appendChild(usekop);
       knop.dataset.used.split(";").forEach(function (naam) {
         var regel = document.createElement("span");
         regel.className = "codepop__regel";
-        regel.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-menu-item"/></svg><span></span>';
+        regel.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#' + useteken + '"/></svg><span></span>';
         regel.querySelector("span").textContent = naam.trim();
         pop.appendChild(regel);
       });

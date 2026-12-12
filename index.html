@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=783" />
+  <link rel="stylesheet" href="styles.css?v=784" />
 </head>
 <body>
 
@@ -1884,11 +1884,11 @@
               <div class="table-wrap">
                 <table class="table table--disc">
                   <thead>
-                    <tr><th>Title</th><th>Status</th><th>Method</th><th>Eligibility</th><th>Type</th><th class="num">Used</th></tr>
+                    <tr><th>Discount</th><th>Status</th><th>Method</th><th>Eligibility</th><th>Type</th><th class="num">Used</th></tr>
                   </thead>
                   <tbody>
                     <tr>
-                      <td><span class="cell"><span class="cell__title">French fries</span></span></td>
+                      <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="products">Mozzarella Sandwich with Pesto</span><button class="codes__more" type="button" aria-expanded="false" aria-label="Show all 3 products" data-used="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich" data-pop-title="Products" data-pop-icon="i-menu-item">+2</button></span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td>Automatic</td>
                       <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
@@ -1904,7 +1904,7 @@
                       <td class="num">168</td>
                     </tr>
                     <tr>
-                      <td><span class="cell"><span class="cell__title">Drinks</span></span></td>
+                      <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="categories">Hot Coffee</span><button class="codes__more" type="button" aria-expanded="false" aria-label="Show all 2 categories" data-used="Hot Coffee;Cold Coffee" data-pop-title="Categories" data-pop-icon="i-categories">+1</button></span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td>Automatic</td>
                       <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
@@ -1928,7 +1928,7 @@
                       <td class="num">0</td>
                     </tr>
                     <tr>
-                      <td><span class="cell"><span class="cell__title">Cola 1,5L</span></span></td>
+                      <td><span class="cell"><span class="codes disc-target"><span class="cell__title" data-disc-items="products">Cold Brew</span></span></span></td>
                       <td><span class="badge badge--muted">Expired</span></td>
                       <td>Automatic</td>
                       <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
@@ -1948,7 +1948,7 @@
                vanaf welk bedrag, hoe vaak en wanneer -- staat er altijd; wat
                per soort verschilt staat in de kaarten met data-disc-card. -->
           <section class="view" data-view="discount-new" data-disc-type="products" data-disc-method="code" data-disc-min="none" data-disc-cap="off" data-disc-end="off" hidden>
-            <div class="card">
+            <div class="card" data-disc-name>
               <!-- Korting op producten of categorieen geldt altijd vanzelf en staat
                  op de menukaart; een code is er voor de hele bestelling. Bij die
                  soort valt er dus niets te kiezen en blijft de strook weg. -->
@@ -8574,6 +8574,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=783"></script>
+  <script src="app.js?v=784"></script>
 </body>
 </html>
