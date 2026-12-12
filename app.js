@@ -1646,6 +1646,9 @@
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
       document.querySelector('label[for="disc-code"]').textContent = soort === "order" ? "Voucher code" : "Discount code";
+      document.getElementById("disc-code-hint").textContent = soort === "order"
+        ? "Customers enter this code at checkout. It takes money off their whole order."
+        : "Customers must enter this code at checkout.";
       discValueT.textContent = DISC_KOPPEN[soort];
     }
 
