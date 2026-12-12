@@ -2100,6 +2100,11 @@
        kruimelpad en de knop onderaan bewaart in plaats van aan te maken. */
     var DISC_SOORTEN = {
       "amount off products": "products",
+      /* Een productkorting noemt in de lijst wat hij raakt. */
+      "product": "products",
+      "products": "products",
+      "category": "products",
+      "categories": "products",
       "buy x get y": "bxgy",
       "voucher code": "order"
     };
@@ -2155,6 +2160,9 @@
         var namen = [].map.call(discGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
         if (!namen.length) return;
         if (discRij) zetDiscDoel(discRij.cells[0], namen, pickCategorie());
+        if (discRij) discRij.cells[4].textContent = pickCategorie()
+          ? (namen.length > 1 ? "Categories" : "Category")
+          : (namen.length > 1 ? "Products" : "Product");
         discBewaar.dataset.created = "Discount " + (discRij ? "updated" : "created");
         return;
       }
