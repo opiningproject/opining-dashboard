@@ -139,7 +139,7 @@ legend { padding: 0; }
   flex: 0 0 auto;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.72;
+  --sw: 1.72; stroke-width: var(--sw);
   stroke-linecap: round;
   stroke-linejoin: round;
   /* Knockout-kleur voor iconen die vormen over elkaar leggen (i-marketing).
@@ -148,7 +148,7 @@ legend { padding: 0; }
 }
 /* Een vlag heeft eigen kleuren en een dun randje; de lijnbreedte van een
    gewoon icoon is daarvoor te zwaar. */
-.icon--flag { stroke-width: 1; }
+.icon--flag { --sw: 1; }
 .sprite { display: none; }
 
 .sr-only {
@@ -360,7 +360,7 @@ legend { padding: 0; }
 /* Titel met een vraagteken ernaast. */
 .card__title--info { display: flex; align-items: center; gap: 8px; }
 .card--empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 24px; text-align: center; }
-.empty__icon { width: 30px; height: 30px; stroke-width: 1.147; color: var(--text-muted); margin-bottom: 4px; }
+.empty__icon { width: 30px; height: 30px; --sw: 1.147; color: var(--text-muted); margin-bottom: 4px; }
 /* Een pagina die nog op zijn ontwerp wacht. De rest van het dashboard doet
    het gewoon; alleen hier staat een leeg vak, even hoog als de lijst die er
    komt, zodat de pagina niet in elkaar zakt. */
@@ -382,7 +382,7 @@ legend { padding: 0; }
 .step:not(.is-open):hover { background: var(--gray-25); }
 .step__dot { width: 20px; height: 20px; flex: 0 0 auto; margin-top: 1px; border: 1.6px dashed var(--border-strong); border-radius: var(--r-full); }
 .step__dot--done { display: grid; place-items: center; border: 0; background: var(--accent); color: #fff; }
-.step__dot--done .icon { width: 12px; height: 12px; stroke-width: 3; }
+.step__dot--done .icon { width: 12px; height: 12px; --sw: 3; }
 .step__title { padding: 0; text-align: left; font-size: var(--fs-md); font-weight: 500; color: var(--text-strong); }
 /* De titelknop rekt zijn klikvlak op tot de hele rij, zodat je overal kunt
    klikken zonder de <li> zelf interactief te hoeven maken. */
@@ -458,7 +458,7 @@ legend { padding: 0; }
    het teken bij de tekst hoort in plaats van ernaast te schreeuwen. */
 /* Bij een melding van twee regels hoort het teken bij de eerste regel; de
    halve pixel eronder zet hem optisch midden op die regel. */
-.alert .icon { width: 20px; height: 20px; stroke-width: 1.6; flex: 0 0 auto; margin-top: 1px; }
+.alert .icon { width: 20px; height: 20px; --sw: 1.6; flex: 0 0 auto; margin-top: 1px; }
 /* Staat de melding los in een kolom die zelf al ruimte tussen de blokken
    houdt, dan hoeft hij geen eigen marge: die komt er bovenop. Binnen een
    kaart blijft de marge staan, want daar scheidt hij niets anders. */
@@ -560,7 +560,7 @@ input[type="date"], input[type="time"] {
 /* Een vraagteken van 16px op een raster van 24 wordt mager; de lijn mag hier
    dikker. En een cirkel naast kleine letters staat optisch te hoog als je hem
    wiskundig centreert: de tekst heeft zijn gewicht onder het midden. */
-.explain__icon .icon { position: relative; top: 1px; width: 16px; height: 16px; stroke-width: 2.3; }
+.explain__icon .icon { position: relative; top: 1px; width: 16px; height: 16px; --sw: 2.3; }
 .explain__icon:hover { color: var(--text); }
 .explain__icon:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-full); }
 
@@ -813,7 +813,7 @@ select.input {
   font-size: var(--fs-sm); color: var(--text);
 }
 /* 16px-grid met eigen lijndikte; de globale 1.72 is voor de 24px-set. */
-.savebar__text .icon { width: 16px; height: 16px; stroke-width: 1.2; color: var(--text-muted); }
+.savebar__text .icon { width: 16px; height: 16px; --sw: 1.2; color: var(--text-muted); }
 .savebar__actions { display: flex; gap: 4px; margin-left: auto; flex: 0 0 auto; }
 /* 36 balk min 2x4 padding laat exact 28 over; de radius loopt concentrisch
    mee met de balk (10 buiten, 4 padding, dus 6 binnen) in plaats van rond. */
@@ -1715,7 +1715,7 @@ select.input {
 }
 .sfilter__btn:hover { background: var(--bg-hover); }
 /* Kleine glyph op een 24-grid: zonder extra lijndikte valt hij weg. */
-.sfilter__caret { width: 18px; height: 18px; stroke-width: 2.2; color: var(--text-muted); }
+.sfilter__caret { width: 18px; height: 18px; --sw: 2.2; color: var(--text-muted); }
 .sfilter__menu {
   position: absolute; top: calc(100% + 6px); left: 0;
   z-index: 20;
@@ -3021,7 +3021,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 }
 .delta--up   { color: var(--success); background: var(--success-soft); }
 .delta--down { color: var(--danger);  background: var(--danger-soft); }
-.delta__icon { width: 14px; height: 14px; stroke-width: 2.4; }
+.delta__icon { width: 14px; height: 14px; --sw: 2.4; }
 
 .chart__range {
   display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -5160,3 +5160,10 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
    om van te scheiden. */
 .picklist > .dialog__lead { padding: 0 22px; margin: 0 0 8px; }
 .picklist .row:first-of-type::before { display: none; }
+
+/* Iconen komen van twee rasters: 20 eenheden (nav, de meeste) en 24 (trash,
+   sluiten, chevrons, ...). Dezelfde stroke-width oogt op een 24-raster een
+   zesde dunner, dus daar rekenen we hem terug naar dezelfde dikte in pixels.
+   Een uitzondering per plek zet --sw, niet stroke-width, zodat ook die op
+   beide rasters gelijk uitkomt. */
+symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
