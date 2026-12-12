@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=781" />
+  <link rel="stylesheet" href="styles.css?v=782" />
 </head>
 <body>
 
@@ -1861,7 +1861,7 @@
                   <svg class="icon icon--wide" aria-hidden="true"><use href="#i-search-filter"/></svg>
                 </button>
                 <!-- Zoekstand: vervangt de tabs zolang hij openstaat. -->
-                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method:Code|Automatic;Type:Amount off products|Buy X get Y|Amount off order;Eligibility:All|Returning|Segment|Specific">
+                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method:Code|Automatic;Type:Amount off products|Buy X get Y|Voucher code;Eligibility:All|Returning|Segment|Specific">
                   <div class="psearch__top">
                     <span class="psearch__field">
                       <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -1900,7 +1900,7 @@
                       <td><span class="badge badge--active">Active</span></td>
                       <td>Code</td>
                       <td><span class="dseg"><svg class="icon" aria-hidden="true"><use href="#i-customers"/></svg>All</span></td>
-                      <td>Amount off order</td>
+                      <td>Voucher code</td>
                       <td class="num">168</td>
                     </tr>
                     <tr>
@@ -1924,7 +1924,7 @@
                       <td><span class="badge badge--sched">Scheduled</span></td>
                       <td>Code</td>
                       <td><span class="dseg" title="Customer segment: Customers who haven't purchased"><svg class="icon" aria-hidden="true"><use href="#i-segment"/></svg>Segment</span></td>
-                      <td>Amount off order</td>
+                      <td>Voucher code</td>
                       <td class="num">0</td>
                     </tr>
                     <tr>
@@ -2126,7 +2126,7 @@
           <label class="choice choice--plain combo__opt">
             <input type="checkbox" data-combo="order" />
             <span>
-              <b>Order discounts</b>
+              <b>Voucher codes</b>
               <span>Multiple can apply per order</span>
             </span>
           </label>
@@ -2134,7 +2134,7 @@
                 </span>
               </div>
               <div class="combo__box">
-                <p class="combo__lead" data-combo-lead="none">This discount won&rsquo;t combine with other product or order discounts in the same cart.</p>
+                <p class="combo__lead" data-combo-lead="none">This discount won&rsquo;t combine with other product discounts or voucher codes in the same cart.</p>
                 <p class="combo__lead" data-combo-lead="some">This discount can be combined with the following discounts in the same cart:</p>
                 <ul class="combo__list">
                 <li class="combo__row" data-combo-row="product" hidden>
@@ -2151,11 +2151,11 @@
                 <li class="combo__row" data-combo-row="order" hidden>
                   <svg class="icon combo__icon" aria-hidden="true"><use href="#i-bag"/></svg>
                   <span class="combo__text">
-                    <b>Order discounts</b>
+                    <b>Voucher codes</b>
                     <span>Multiple can apply per order</span>
                   </span>
                   <span class="badge badge--muted combo__count">2</span>
-                  <button class="icon-btn combo__del" type="button" data-combo-off="order" aria-label="Do not combine with order discounts">
+                  <button class="icon-btn combo__del" type="button" data-combo-off="order" aria-label="Do not combine with voucher codes">
                     <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
                   </button>
                 </li>
@@ -7440,11 +7440,11 @@
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
-        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Amount off order" data-disc-type="order">
-          <svg class="icon row__icon" aria-hidden="true"><use href="#i-orders"/></svg>
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Voucher code" data-disc-type="order">
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-ticket"/></svg>
           <span class="row__text">
-            <span class="row__title">Amount off order</span>
-            <span class="row__meta">Discount the total order amount</span>
+            <span class="row__title">Voucher code</span>
+            <span class="row__meta">A code customers enter at checkout for money off their whole order</span>
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
@@ -8574,6 +8574,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=781"></script>
+  <script src="app.js?v=782"></script>
 </body>
 </html>

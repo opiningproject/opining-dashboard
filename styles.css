@@ -5139,7 +5139,9 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 .card__title + .choices { margin-top: 14px; }
 
 /* Korting op producten of categorieen kent geen code: geen keuzestrook. */
-[data-disc-type="products"] .discmethod { display: none; }
+/* Een voucher is altijd een code: ook daar geen keuzestrook. */
+[data-disc-type="products"] .discmethod,
+[data-disc-type="order"] .discmethod { display: none; }
 [data-disc-type="products"] .disc-elig,
 [data-disc-type="products"] .disc-minimum,
 [data-disc-type="products"] .disc-uses,

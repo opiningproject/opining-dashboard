@@ -1645,6 +1645,7 @@
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
+      document.querySelector('label[for="disc-code"]').textContent = soort === "order" ? "Voucher code" : "Discount code";
       discValueT.textContent = DISC_KOPPEN[soort];
     }
 
@@ -1661,7 +1662,8 @@
       if (!keuze) return;
       var soort = keuze.dataset.discType;
       zetDiscSoort(soort);
-      /* Producten en categorieen gaan altijd vanzelf; de rest begint met een code. */
+      /* Producten en categorieen gaan altijd vanzelf, een voucher altijd met een
+         code; Buy X get Y begint met een code maar kan allebei. */
       zetDiscMethode(soort === "products" ? "auto" : "code");
       /* Op de menukaart geldt een productkorting voor iedereen. */
       if (soort === "products") {
@@ -2090,7 +2092,7 @@
     var DISC_SOORTEN = {
       "amount off products": "products",
       "buy x get y": "bxgy",
-      "amount off order": "order"
+      "voucher code": "order"
     };
 
     var discBewaar = discView.querySelector("[data-created]");
@@ -2124,7 +2126,9 @@
       var soort = DISC_SOORTEN[rij.cells[4].textContent.trim().toLowerCase()] || "products";
 
       zetDiscSoort(soort);
-      var stand = methode === "code" && soort !== "products" ? "code" : "auto";
+      var stand = soort === "products" ? "auto"
+                : soort === "order" ? "code"
+                : methode === "code" ? "code" : "auto";
       zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het
          andere veld leegmaken, anders blijft de vorige korting erin staan. */
