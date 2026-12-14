@@ -2231,9 +2231,6 @@ select.input {
   transition: background var(--dur) var(--ease);
 }
 button.codes__more:hover, .codes__more[aria-expanded="true"] { background: var(--gray-200); color: var(--text-strong); }
-/* Hetzelfde merkje, maar er valt niets open te klappen: bij een enkel item
-   staat de naam er al. */
-.codes__more--vast { cursor: default; }
 
 /* De volledige reeks postcodes bij de teller. Staat los in de body en is
    position: fixed, want binnen de tabel zou hij worden afgeknipt door het
