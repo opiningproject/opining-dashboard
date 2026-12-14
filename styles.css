@@ -3655,6 +3655,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="bxgy"] [data-disc-card="buys"],
 [data-disc-type="bxgy"] [data-disc-card="gets"],
 [data-disc-type="bxgy"] [data-disc-card="value"],
+[data-disc-type="cart"] [data-disc-card="value"],
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
 /* Kiezen waarop de korting slaat hoort bij losse producten; bij een hele
    bestelling of de bezorging valt er niets te kiezen. */
@@ -5179,11 +5180,10 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 [data-disc-type="products"] .disc-uses,
 [data-disc-type="products"] .disc-combos { display: none; }
 
-/* Een productkorting en een Buy X get Y hebben geen eigen titel: ze heten
-   naar wat ze doen. In de lijst staat die zin, dus valt er bovenin niets in
-   te vullen en gaat de hele kaart weg. */
-[data-disc-type="products"] [data-disc-name],
-[data-disc-type="bxgy"] [data-disc-name] { display: none; }
+/* Alleen een voucher heeft een eigen naam om in te vullen: zijn code. De
+   rest heet naar wat hij doet -- die zin staat al in de lijst -- en gaat
+   bovendien vanzelf, dus daar valt niets te kiezen en gaat de kaart weg. */
+[data-disc-type]:not([data-disc-type="order"]) [data-disc-name] { display: none; }
 .disc-target { max-width: 100%; min-width: 0; }
 .disc-target .cell__title { display: block; min-width: 0; max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .disc-target .codes__more { flex: 0 0 auto; }
@@ -5223,6 +5223,13 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 [data-disc-type="bxgy"] .disc-minimum,
 [data-disc-type="bxgy"] .disc-uses,
 [data-disc-type="bxgy"] .disc-combos { display: none; }
+
+/* Korting op de hele bestelling zonder code geldt voor iedereen die genoeg
+   besteld heeft: een drempelbedrag hoort erbij, kiezen voor wie niet. En
+   een limiet op het aantal keer hoort bij een code, niet bij iets dat
+   vanzelf in het mandje staat. */
+[data-disc-type="cart"] .disc-elig,
+[data-disc-type="cart"] .disc-uses { display: none; }
 
 /* Kortingen: de soort is alleen een teken (bord, categorie, cadeau, bon).
    Een bon voor een deel van de klanten krijgt het segmentteken ernaast;

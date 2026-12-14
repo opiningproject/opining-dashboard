@@ -2278,11 +2278,24 @@
       return veld.value.trim();
     }
 
+    function bewaarWaarde(rij) {
+      rij.dataset.val = document.getElementById("disc-value").value;
+      rij.dataset.valkind = document.getElementById("disc-kind").value;
+    }
+
+    function herstelWaarde(rij) {
+      if (!rij.dataset.val) return;
+      document.getElementById("disc-value").value = rij.dataset.val;
+      var soort = document.getElementById("disc-kind");
+      soort.value = rij.dataset.valkind || "pct";
+      soort.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     /* Hoeveel er af gaat, in woorden. Dat is wat er in de lijst staat. */
     function discWaarde(achtervoegsel) {
       var getal = Number(document.getElementById("disc-value").value) || 0;
       var pct = document.getElementById("disc-kind").value === "pct";
-      var bedrag = pct ? getal + "%" : "\u20AC " + String(getal).replace(".", ",");
+      var bedrag = pct ? getal + "%" : "\u20AC " + getal.toFixed(2).replace(".", ",");
       return bedrag + " " + achtervoegsel;
     }
 
@@ -2297,7 +2310,7 @@
       var getal = Number(document.getElementById("disc-value").value) || 0;
       var pct = document.getElementById("disc-kind").value === "pct";
       var eraf = pct && getal >= 100 ? "free"
-               : "at " + (pct ? getal + "%" : "\u20AC " + String(getal).replace(".", ",")) + " off";
+               : "at " + (pct ? getal + "%" : "\u20AC " + getal.toFixed(2).replace(".", ",")) + " off";
       return "Buy " + stuks("disc-buyqty") + ", get " + stuks("disc-getqty") + " " + eraf;
     }
 
@@ -2339,6 +2352,16 @@
       /* Bij Buy X get Y staat de afspraak in de lijst, dus valt er geen naam
          te bewaren; wel wat de klant koopt en wat hij krijgt, allebei op de
          rij, zodat je ze bij het openen terugziet. */
+      /* Zonder code en zonder eigen naam: hij heet naar wat hij afhaalt. */
+      if (discView.dataset.discType === "cart") {
+        var afgehaald = discWaarde("off") + " subtotal";
+        if (discRij) {
+          zetDiscCel(discRij, afgehaald, null);
+          bewaarWaarde(discRij);
+        }
+        discBewaar.dataset.created = afgehaald + (discRij ? " updated" : " created");
+        return;
+      }
       if (discView.dataset.discType === "bxgy") {
         var koopt = pickNamen(PICKVAKKEN.buys);
         var krijgt = pickNamen(PICKVAKKEN.gets);
@@ -2349,8 +2372,7 @@
           discRij.dataset.items = krijgt.join(";");
           discRij.dataset.buyqty = document.getElementById("disc-buyqty").value;
           discRij.dataset.getqty = document.getElementById("disc-getqty").value;
-          discRij.dataset.val = document.getElementById("disc-value").value;
-          discRij.dataset.valkind = document.getElementById("disc-kind").value;
+          bewaarWaarde(discRij);
           zetDiscCel(discRij, afspraak, null);
         }
         discBewaar.dataset.created = afspraak + (discRij ? " updated" : " created");
@@ -2360,7 +2382,10 @@
         var doelvak = PICKVAKKEN.target;
         var namen = pickNamen(doelvak);
         if (!namen.length) return;
-        if (discRij) zetDiscCel(discRij, discWaarde("off") + " " + discBereik(namen), namen);
+        if (discRij) {
+          zetDiscCel(discRij, discWaarde("off") + " " + discBereik(namen), namen);
+          bewaarWaarde(discRij);
+        }
         /* Het soortteken volgt de keuze: een bord voor producten, het
            categorieteken voor categorieen. */
         if (discRij) {
@@ -2382,6 +2407,7 @@
         if (discRij.dataset.method === "code") {
           discRij.dataset.code = naam;
           zetDiscCel(discRij, discWaarde("off") + " subtotal", null);
+          bewaarWaarde(discRij);
         } else {
           zetDiscCel(discRij, naam, null);
         }
@@ -2428,13 +2454,9 @@
         vulVak(PICKVAKKEN.gets, rij.dataset.items);
         document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
         document.getElementById("disc-getqty").value = rij.dataset.getqty || 1;
-        if (rij.dataset.val) {
-          document.getElementById("disc-value").value = rij.dataset.val;
-          var soortWaarde = document.getElementById("disc-kind");
-          soortWaarde.value = rij.dataset.valkind || "pct";
-          soortWaarde.dispatchEvent(new Event("change", { bubbles: true }));
-        }
       }
+      if (soort === "cart") titel = "Amount off order";
+      herstelWaarde(rij);
       var stand = soort === "order" ? "code" : "auto";
       zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het

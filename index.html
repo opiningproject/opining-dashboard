@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=804" />
+  <link rel="stylesheet" href="styles.css?v=806" />
 </head>
 <body>
 
@@ -1852,14 +1852,14 @@
             <div class="panel">
               <div class="panel__head">
                 <div class="tabs" data-filter-name="Method">
-                  <button class="tab is-active" type="button">Automatic <span class="tab__count">4</span></button>
+                  <button class="tab is-active" type="button">Automatic <span class="tab__count">5</span></button>
                   <button class="tab" type="button">Code <span class="tab__count">2</span></button>
                 </div>
                 <button class="icon-btn panel__tool" type="button" aria-label="Search and filter discounts">
                   <svg class="icon icon--wide" aria-hidden="true"><use href="#i-search-filter"/></svg>
                 </button>
                 <!-- Zoekstand: vervangt de tabs zolang hij openstaat. -->
-                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method=Automatic|Code;Type:Products|Free gifts|Vouchers">
+                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method=Automatic|Code;Type:Products|Order totals|Free gifts|Vouchers">
                   <div class="psearch__top">
                     <span class="psearch__field">
                       <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -1910,10 +1910,16 @@
                       <td class="num">71</td>
                     </tr>
                     <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="WELCOME5">
-                      <td><span class="cell"><span class="cell__title">&euro; 5 off subtotal</span></span></td>
+                      <td><span class="cell"><span class="cell__title">&euro; 5,00 off subtotal</span></span></td>
                       <td><span class="badge badge--sched">Scheduled</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg><svg class="icon" role="img" aria-label="Customer segment: Customers who haven&apos;t purchased"><title>Customer segment: Customers who haven&apos;t purchased</title><use href="#i-segment"/></svg></span></td>
                       <td class="num">0</td>
+                    </tr>
+                    <tr data-kind="cart" data-method="auto" data-filter="Order totals" data-val="10" data-valkind="pct">
+                      <td><span class="cell"><span class="cell__title">10% off subtotal</span></span></td>
+                      <td><span class="badge badge--active">Active</span></td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Order total"><title>Order total</title><use href="#i-bag"/></svg></span></td>
+                      <td class="num">142</td>
                     </tr>
                     <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Cold Brew">
                       <td><span class="cell"><span class="cell__title">10% off Cold Brew</span></span></td>
@@ -7448,6 +7454,14 @@
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Amount off order" data-disc-type="cart">
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-bag"/></svg>
+          <span class="row__text">
+            <span class="row__title">Amount off order</span>
+            <span class="row__meta">Discount the total order amount</span>
+          </span>
+          <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
         <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Voucher code" data-disc-type="order">
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-ticket"/></svg>
           <span class="row__text">
@@ -8582,6 +8596,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=804"></script>
+  <script src="app.js?v=806"></script>
 </body>
 </html>
