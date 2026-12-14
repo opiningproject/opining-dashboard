@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=791" />
+  <link rel="stylesheet" href="styles.css?v=792" />
 </head>
 <body>
 
@@ -1851,17 +1851,15 @@
 
             <div class="panel">
               <div class="panel__head">
-                <div class="tabs">
-                  <button class="tab is-active" type="button">All <span class="tab__count">6</span></button>
-                  <button class="tab" type="button">Products <span class="tab__count">3</span></button>
-                  <button class="tab" type="button">Free gifts <span class="tab__count">1</span></button>
-                  <button class="tab" type="button">Vouchers <span class="tab__count">2</span></button>
+                <div class="tabs" data-filter-name="Method">
+                  <button class="tab is-active" type="button">Automatic <span class="tab__count">4</span></button>
+                  <button class="tab" type="button">Code <span class="tab__count">2</span></button>
                 </div>
                 <button class="icon-btn panel__tool" type="button" aria-label="Search and filter discounts">
                   <svg class="icon icon--wide" aria-hidden="true"><use href="#i-search-filter"/></svg>
                 </button>
                 <!-- Zoekstand: vervangt de tabs zolang hij openstaat. -->
-                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Type:Products|Free gifts|Vouchers">
+                <div class="psearch" data-filters="Status:Active|Scheduled|Expired;Method=Automatic|Code;Type:Products|Free gifts|Vouchers">
                   <div class="psearch__top">
                     <span class="psearch__field">
                       <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
@@ -8563,6 +8561,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=791"></script>
+  <script src="app.js?v=792"></script>
 </body>
 </html>

@@ -927,6 +927,13 @@
       var contant = (rij.dataset.method || "").toLowerCase() === "cash";
       return waarde.indexOf("cash") !== -1 ? contant : !contant;
     },
+    /* Hoe een korting bij de gast terechtkomt: vanzelf, of doordat hij een
+       code intypt. Dat staat op de rij en niet in de tekst, dus de tab kan
+       er niet naar zoeken. */
+    Method: function (rij, waarde) {
+      var code = rij.dataset.method === "code";
+      return waarde.indexOf("code") !== -1 ? code : !code;
+    },
     "Order type": function (rij, waarde) {
       var afhalen = rij.cells[2].textContent.trim() === "Takeaway";
       return waarde.indexOf("takeaway") === 0 ? afhalen : !afhalen;
@@ -1078,6 +1085,13 @@
   }
 
   /* Tikken in het veld, vinkjes zetten en van tab wisselen werken meteen door. */
+  /* Een lijst waarvan de eerste tab geen "All" is staat bij het laden al
+     ingeperkt; zonder deze ronde zie je alles terwijl de tab iets anders
+     zegt. Bij een lijst die wel met All begint doet hij niets. */
+  document.querySelectorAll(".panel__head [data-filter-name]").forEach(function (tabs) {
+    pasPaneelFilter(tabs.closest(".panel__head"));
+  });
+
   document.addEventListener("input", function (e) {
     var veld = e.target.closest(".psearch input[type='search']");
     if (!veld) return;
