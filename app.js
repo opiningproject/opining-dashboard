@@ -2137,6 +2137,21 @@
       return bedrag + " " + achtervoegsel;
     }
 
+    /* De afspraak bij Buy X get Y, uitgeschreven: hoeveel je koopt, hoeveel
+       je krijgt en hoeveel daar vanaf gaat. Honderd procent is geen korting
+       meer maar weggeven, dus dan staat er gewoon free. */
+    function discRuil() {
+      function stuks(veld) {
+        var n = Math.max(1, Number(document.getElementById(veld).value) || 1);
+        return n + (n === 1 ? " item" : " items");
+      }
+      var getal = Number(document.getElementById("disc-value").value) || 0;
+      var pct = document.getElementById("disc-kind").value === "pct";
+      var eraf = pct && getal >= 100 ? "free"
+               : "at " + (pct ? getal + "%" : "\u20AC " + String(getal).replace(".", ",")) + " off";
+      return "Buy " + stuks("disc-buyqty") + ", get " + stuks("disc-getqty") + " " + eraf;
+    }
+
     /* Waar een korting vanaf gaat, in een paar woorden: de naam zelf als het
        er een is, anders hoeveel het er zijn. */
     function discBereik(namen, cat) {
@@ -2183,16 +2198,20 @@
       var naam = discNaam();
       if (!naam) return;
       /* Een voucher haalt zijn bedrag van de hele bestelling af; de code
-         waarmee de gast hem invoert staat in het scherm erachter. Een korting
-         met een eigen naam -- Buy X get Y -- houdt die naam. */
+         waarmee de gast hem invoert staat in het scherm erachter. Bij Buy X
+         get Y staat de afspraak zelf in de lijst. */
       if (discRij) {
         if (discRij.dataset.method === "code") {
           discRij.dataset.code = naam;
           zetDiscCel(discRij, discWaarde("off") + " subtotal", null, false);
+        } else if (discView.dataset.discType === "bxgy") {
+          naam = discRuil();
+          zetDiscCel(discRij, naam, null, false);
         } else {
           zetDiscCel(discRij, naam, null, false);
         }
       }
+      /* De melding noemt wat er nu staat, niet wat er stond. */
       discBewaar.dataset.created = naam + (discRij ? " updated" : " created");
     });
 
