@@ -3716,13 +3716,19 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Een aantal is een of twee cijfers; een veld over de volle breedte doet
    alsof er een zin in komt. */
 .field--kort .input { max-width: 220px; }
-.pick__by .input { width: 190px; }
-@media (max-width: 560px) { .pick__by .input { width: 130px; } }
+.pick__by .input { width: 190px; height: 34px; }
+/* Op een telefoon moeten het zoekveld en de keuze samen op een regel: de
+   keuze levert breedte in, want een categorienaam mag afbreken en
+   "Search products" niet. */
+@media (max-width: 560px) {
+  .pick__by .input { width: 124px; }
+  .pick__head .psearch__top { gap: 10px; }
+}
 
 /* Categorieen zijn er te weinig om te groeperen. Ze staan wel in een groep,
    anders zoekt de lijst niet mee, maar zonder kop erboven. */
 .group--kaal > .group__head { display: none; }
-.pickbody { padding: 0; }
+.pickbody, .dialog__card .pickbody { padding: 0; }
 .pickhead {
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
@@ -4038,6 +4044,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   .dialog__head { padding: 14px 18px; }
   .dialog__body { padding: 4px 18px 26px; }
   .dialog__foot { padding: 0 18px 18px; }
+  .pick__foot { padding-top: 14px; }
   .dialog__card > .tabs,
   .dialog__card > .tabsbox { padding: 12px 18px 12px; }
   #order-dialog .dialog__head,
