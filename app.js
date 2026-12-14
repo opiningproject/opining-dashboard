@@ -2129,20 +2129,35 @@
       return veld.value.trim();
     }
 
-    /* Een korting op producten heeft geen eigen naam: de lijst toont het
-       eerste product of de eerste categorie, met een teller voor de rest,
-       net als de adressen bij een klant. Een te lange naam krijgt puntjes. */
-    function zetDiscDoel(cel, namen, cat) {
+    /* Hoeveel er af gaat, in woorden. Dat is wat er in de lijst staat. */
+    function discWaarde(achtervoegsel) {
+      var getal = Number(document.getElementById("disc-value").value) || 0;
+      var pct = document.getElementById("disc-kind").value === "pct";
+      var bedrag = pct ? getal + "%" : "\u20AC " + String(getal).replace(".", ",");
+      return bedrag + " " + achtervoegsel;
+    }
+
+    /* De cel van een korting: links wat hij doet, rechts waar hij op slaat.
+       Bij een enkel item staat zijn naam er gewoon; bij meer een aantal dat
+       openklapt. De namen zelf blijven op de rij staan, want in beeld staat
+       straks iets anders en het scherm moet ze toch terug kunnen vinden. */
+    function zetDiscCel(rij, titel, namen, cat) {
       var woord = cat ? "categories" : "products";
       var vak = document.createElement("span");
       vak.className = "codes disc-target";
-      var eerste = document.createElement("span");
-      eerste.className = "cell__title";
-      eerste.dataset.discItems = woord;
-      eerste.textContent = namen[0];
-      eerste.title = namen[0];
-      vak.appendChild(eerste);
-      if (namen.length > 1) {
+
+      var kop = document.createElement("span");
+      kop.className = "cell__title";
+      kop.textContent = titel;
+      vak.appendChild(kop);
+
+      if (namen && namen.length === 1) {
+        var een = document.createElement("span");
+        een.className = "codes__more codes__more--vast";
+        een.textContent = namen[0];
+        een.title = namen[0];
+        vak.appendChild(een);
+      } else if (namen && namen.length > 1) {
         var meer = document.createElement("button");
         meer.className = "codes__more";
         meer.type = "button";
@@ -2151,21 +2166,27 @@
         meer.dataset.used = namen.join(";");
         meer.dataset.popTitle = cat ? "Categories" : "Products";
         meer.dataset.popIcon = cat ? "i-categories" : "i-menu-item";
-        meer.textContent = "+" + (namen.length - 1);
+        meer.textContent = namen.length + " " + woord;
         vak.appendChild(meer);
       }
+
+      if (namen) {
+        rij.dataset.items = namen.join(";");
+        rij.dataset.itemkind = woord;
+      }
+
       var omhulsel = document.createElement("span");
       omhulsel.className = "cell";
       omhulsel.appendChild(vak);
-      cel.textContent = "";
-      cel.appendChild(omhulsel);
+      rij.cells[0].textContent = "";
+      rij.cells[0].appendChild(omhulsel);
     }
 
     discBewaar.addEventListener("click", function () {
       if (discView.dataset.discType === "products") {
         var namen = [].map.call(discGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
         if (!namen.length) return;
-        if (discRij) zetDiscDoel(discRij.cells[0], namen, pickCategorie());
+        if (discRij) zetDiscCel(discRij, discWaarde("discount"), namen, pickCategorie());
         /* Het soortteken volgt de keuze: een bord voor producten, het
            categorieteken voor categorieen. */
         if (discRij) {
@@ -2180,7 +2201,18 @@
       }
       var naam = discNaam();
       if (!naam) return;
-      if (discRij) discRij.querySelector(".cell__title").textContent = naam;
+      /* Een voucher heet naar wat hij afhaalt; de code staat als merkje
+         erachter, want daar herken je hem aan. */
+      if (discRij) {
+        zetDiscCel(discRij, discWaarde("off"), null, false);
+        if (discRij.dataset.method === "code") {
+          discRij.dataset.code = naam;
+          var merkje = document.createElement("span");
+          merkje.className = "codes__more codes__more--vast mono";
+          merkje.textContent = naam;
+          discRij.querySelector(".disc-target").appendChild(merkje);
+        }
+      }
       discBewaar.dataset.created = naam + (discRij ? " updated" : " created");
     });
 
@@ -2191,7 +2223,9 @@
       if (e.target.closest(".codes__more")) return;
 
       discRij = rij;
-      var titel = rij.querySelector(".cell__title").textContent.trim();
+      /* Wat er in de cel staat is de waarde van de korting; waar hij op
+         slaat en hoe hij heet staan als kenmerk op de rij. */
+      var titel = rij.dataset.code || rij.querySelector(".cell__title").textContent.trim();
       /* Soort en methode staan op de rij zelf: de lijst toont alleen tekens. */
       var methode = rij.dataset.method === "code" ? "code" : "automatic";
       var soort = rij.dataset.kind || "products";
@@ -2199,13 +2233,10 @@
       zetDiscSoort(soort);
       /* Bij een productkorting zijn de producten of categorieen de naam: die
          komen weer onder het zoekveld te staan. */
-      var doel = rij.querySelector("[data-disc-items]");
-      if (soort === "products" && doel) {
-        discApplies.value = doel.dataset.discItems === "categories" ? "Specific categories" : "Specific products";
+      if (soort === "products" && rij.dataset.items) {
+        discApplies.value = rij.dataset.itemkind === "categories" ? "Specific categories" : "Specific products";
         discApplies.dispatchEvent(new Event("change", { bubbles: true }));
-        var meer = rij.querySelector(".codes__more");
-        var namen = meer ? meer.dataset.used.split(";") : [titel];
-        namen.forEach(function (naam) {
+        rij.dataset.items.split(";").forEach(function (naam) {
           var bron = pickCategorie() ? PICK_CATEGORIEEN : PICK_PRODUCTEN;
           var gevonden = bron.filter(function (r) { return r.naam === naam; })[0];
           voegGekozen(naam, gevonden ? gevonden.meta : "");
