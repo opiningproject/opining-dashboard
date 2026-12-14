@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=799" />
+  <link rel="stylesheet" href="styles.css?v=801" />
 </head>
 <body>
 
@@ -1885,7 +1885,7 @@
                     <tr><th>Discount</th><th>Status</th><th>Type</th><th class="num">Used</th></tr>
                   </thead>
                   <tbody>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich" data-itemkind="products">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich">
                       <td><span class="cell"><span class="cell__title">40% off 3 products</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Products"><title>Products</title><use href="#i-menu-item"/></svg></span></td>
@@ -1897,13 +1897,13 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg></span></td>
                       <td class="num">168</td>
                     </tr>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Hot Coffee;Cold Coffee" data-itemkind="categories">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Hot Coffee;Cold Coffee">
                       <td><span class="cell"><span class="cell__title">15% off 2 categories</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
                       <td class="num">96</td>
                     </tr>
-                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-buykind="products" data-items="Iced Latte" data-itemkind="products" data-buyqty="1" data-getqty="1" data-val="50" data-valkind="pct">
+                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-items="Iced Latte" data-buyqty="1" data-getqty="1" data-val="50" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at 50% off</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
@@ -1915,7 +1915,7 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg><svg class="icon" role="img" aria-label="Customer segment: Customers who haven&apos;t purchased"><title>Customer segment: Customers who haven&apos;t purchased</title><use href="#i-segment"/></svg></span></td>
                       <td class="num">0</td>
                     </tr>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Cold Brew" data-itemkind="products">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Cold Brew">
                       <td><span class="cell"><span class="cell__title">10% off Cold Brew</span></span></td>
                       <td><span class="badge badge--muted">Expired</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Product"><title>Product</title><use href="#i-menu-item"/></svg></span></td>
@@ -1961,18 +1961,9 @@
               <h2 class="card__title" id="disc-value-title">Discount value</h2>
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
                 <h3 class="subcard__title">Customer buys</h3>
-                <div class="field-row">
-                  <div class="field">
-                    <label class="label" for="disc-buyqty">Quantity</label>
-                    <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
-                  </div>
-                  <div class="field">
-                    <label class="label" for="disc-buyfrom">Any items from</label>
-                    <select class="input" id="disc-buyfrom" data-pick-applies>
-                      <option>Specific products</option>
-                      <option>Specific categories</option>
-                    </select>
-                  </div>
+                <div class="field field--kort">
+                  <label class="label" for="disc-buyqty">Quantity</label>
+                  <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
                 </div>
                 <div class="field">
                   <label class="label sr-only" for="disc-buysearch">Search products</label>
@@ -1993,18 +1984,9 @@
               <div class="subcard" data-disc-card="gets" data-pickset="gets">
                 <h3 class="subcard__title">Customer gets</h3>
                 <p class="subcard__lead">Customers must add this to their cart to get the discount.</p>
-                <div class="field-row">
-                  <div class="field">
-                    <label class="label" for="disc-getqty">Quantity</label>
-                    <input class="input" id="disc-getqty" type="number" value="1" min="1" />
-                  </div>
-                  <div class="field">
-                    <label class="label" for="disc-getfrom">Any items from</label>
-                    <select class="input" id="disc-getfrom" data-pick-applies>
-                      <option>Specific products</option>
-                      <option>Specific categories</option>
-                    </select>
-                  </div>
+                <div class="field field--kort">
+                  <label class="label" for="disc-getqty">Quantity</label>
+                  <input class="input" id="disc-getqty" type="number" value="1" min="1" />
                 </div>
                 <div class="field">
                   <label class="label sr-only" for="disc-getsearch">Search products</label>
@@ -2037,14 +2019,7 @@
                     <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
                   </div>
                 </div>
-                <div class="field" data-disc-applies>
-                  <label class="label" for="disc-applies">Applies to</label>
-                  <select class="input" id="disc-applies" data-pick-applies>
-                    <option>Specific products</option>
-                    <option>Specific categories</option>
-                  </select>
-                </div>
-                <div class="field" data-disc-applies data-disc-search>
+                <div class="field" data-disc-scope>
                   <label class="label sr-only" for="disc-search">Search products</label>
                   <div class="withbtn">
                     <span class="psearch__field">
@@ -7391,6 +7366,14 @@
               <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
               <input id="pick-search" type="search" placeholder="Search products" aria-label="Search products" />
             </span>
+            <label class="pick__by">
+              <span class="sr-only">Search by</span>
+              <select class="input" id="pick-by">
+                <option value="all">Search by All</option>
+                <option value="products">Search by products</option>
+                <option value="categories">Search by categories</option>
+              </select>
+            </label>
           </div>
           <div class="psearch__filters">
             <div class="fadd">
@@ -8601,6 +8584,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=799"></script>
+  <script src="app.js?v=801"></script>
 </body>
 </html>

@@ -3658,7 +3658,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
 /* Kiezen waarop de korting slaat hoort bij losse producten; bij een hele
    bestelling of de bezorging valt er niets te kiezen. */
-[data-disc-type]:not([data-disc-type="products"]) [data-disc-applies] { display: none; }
+[data-disc-type]:not([data-disc-type="products"]) [data-disc-scope] { display: none; }
 
 /* Twee knoppen naast elkaar als één strook: met of zonder code, een
    drempelbedrag of niet. De velden die bij een keuze horen staan er pas
@@ -3709,6 +3709,15 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    hij de inspringing van de kaart eromheen en draagt hij geen streep: die
    zit al onder de kolomkoppen. */
 .pick__head { flex: 0 0 auto; padding: 0 22px 14px; border-bottom: 0; }
+/* Waaruit je kiest staat naast het zoekveld, want het hoort bij het zoeken:
+   het perkt in waar je in zoekt. */
+.pick__by { flex: 0 0 auto; }
+
+/* Een aantal is een of twee cijfers; een veld over de volle breedte doet
+   alsof er een zin in komt. */
+.field--kort .input { max-width: 220px; }
+.pick__by .input { width: 190px; }
+@media (max-width: 560px) { .pick__by .input { width: 130px; } }
 
 /* Categorieen zijn er te weinig om te groeperen. Ze staan wel in een groep,
    anders zoekt de lijst niet mee, maar zonder kop erboven. */
