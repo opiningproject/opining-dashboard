@@ -1645,15 +1645,7 @@
 
   if (discView) {
     var discUnit  = document.getElementById("disc-unit");
-    var discValueT = document.getElementById("disc-value-title");
 
-    /* Bij Buy X get Y gaat de korting over wat de klant erbij krijgt, niet
-       over de hele bestelling; de kop zegt dat dan ook. */
-    var DISC_KOPPEN = {
-      products: "Discount value",
-      bxgy:     "Discounted value",
-      order:    "Discount value"
-    };
 
     /* Welke soort het is staat in de kaarten die erbij horen en in de kop
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
@@ -1663,7 +1655,6 @@
       document.getElementById("disc-code-hint").textContent = soort === "order"
         ? "Customers enter this code at checkout. It takes money off their whole order."
         : "Customers must enter this code at checkout.";
-      discValueT.textContent = DISC_KOPPEN[soort];
     }
 
     /* Code of vanzelf, met de strook bovenin die meewijst. */

@@ -5185,6 +5185,29 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
    beide rasters gelijk uitkomt. */
 symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 
+/* Wat de klant koopt, wat hij krijgt en hoeveel eraf gaat zijn drie stukken
+   van een afspraak, geen drie losse onderwerpen: ze staan in een kaart met
+   een streep ertussen. Bij de andere soorten is er maar een stuk, en dan
+   hoort er ook geen streep of ruimte voor een stuk dat er niet is. */
+.subcard__title { font-size: var(--fs-md); font-weight: 600; color: var(--text-strong); }
+.subcard__lead { margin-top: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
+.subcard__title + .field, .subcard__title + .field-row,
+.subcard__lead + .field, .subcard__lead + .field-row { margin-top: 14px; }
+.card__title + .subcard { margin-top: 14px; }
+.subcard + .subcard { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+[data-disc-type]:not([data-disc-type="bxgy"]) [data-disc-card="value"] > .subcard {
+  margin-top: 14px; padding-top: 0; border-top: 0;
+}
+/* "At a discounted value" zegt alleen iets als er een stuk boven staat. */
+.subcard__title--bxgy { display: none; }
+[data-disc-type="bxgy"] .subcard__title--bxgy { display: block; }
+
+/* Een Buy X get Y is de afspraak en verder niets: geen drempelbedrag, geen
+   gebruikslimiet, geen combinaties. Alleen wanneer hij loopt. */
+[data-disc-type="bxgy"] .disc-minimum,
+[data-disc-type="bxgy"] .disc-uses,
+[data-disc-type="bxgy"] .disc-combos { display: none; }
+
 /* Kortingen: de soort is alleen een teken (bord, categorie, cadeau, bon).
    Een bon voor een deel van de klanten krijgt het segmentteken ernaast;
    de naam staat in de tooltip. Voor wie hij geldt kies je alleen bij een

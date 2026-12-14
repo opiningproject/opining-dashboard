@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=798" />
+  <link rel="stylesheet" href="styles.css?v=799" />
 </head>
 <body>
 
@@ -1957,103 +1957,107 @@
               </div>
             </div>
 
-            <div class="card" data-disc-card="buys" data-pickset="buys">
-              <h2 class="card__title">Customer buys</h2>
-              <div class="field-row">
-                <div class="field">
-                  <label class="label" for="disc-buyqty">Quantity</label>
-                  <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
-                </div>
-                <div class="field">
-                  <label class="label" for="disc-buyfrom">Any items from</label>
-                  <select class="input" id="disc-buyfrom" data-pick-applies>
-                    <option>Specific products</option>
-                    <option>Specific categories</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label class="label sr-only" for="disc-buysearch">Search products</label>
-                <div class="withbtn">
-                  <span class="psearch__field">
-                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                    <input id="disc-buysearch" type="search" placeholder="Search products" data-pick-search />
-                  </span>
-                  <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
-                </div>
-                <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
-                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                </button>
-                <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
-              </div>
-            </div>
-
-            <div class="card" data-disc-card="gets" data-pickset="gets">
-              <h2 class="card__title">Customer gets</h2>
-              <div class="field-row">
-                <div class="field">
-                  <label class="label" for="disc-getqty">Quantity</label>
-                  <input class="input" id="disc-getqty" type="number" value="1" min="1" />
-                </div>
-                <div class="field">
-                  <label class="label" for="disc-getfrom">Any items from</label>
-                  <select class="input" id="disc-getfrom" data-pick-applies>
-                    <option>Specific products</option>
-                    <option>Specific categories</option>
-                  </select>
-                </div>
-              </div>
-              <div class="field">
-                <label class="label sr-only" for="disc-getsearch">Search products</label>
-                <div class="withbtn">
-                  <span class="psearch__field">
-                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                    <input id="disc-getsearch" type="search" placeholder="Search products" data-pick-search />
-                  </span>
-                  <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
-                </div>
-                <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
-                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                </button>
-                <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
-              </div>
-            </div>
-
-            <div class="card" data-disc-card="value" data-pickset="target">
+            <div class="card" data-disc-card="value">
               <h2 class="card__title" id="disc-value-title">Discount value</h2>
-              <div class="field-row">
+              <div class="subcard" data-disc-card="buys" data-pickset="buys">
+                <h3 class="subcard__title">Customer buys</h3>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="label" for="disc-buyqty">Quantity</label>
+                    <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="disc-buyfrom">Any items from</label>
+                    <select class="input" id="disc-buyfrom" data-pick-applies>
+                      <option>Specific products</option>
+                      <option>Specific categories</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="field">
-                  <label class="label sr-only" for="disc-kind">Kind of discount</label>
-                  <select class="input" id="disc-kind">
-                    <option value="pct">Percentage</option>
-                    <option value="fix">Fixed amount</option>
+                  <label class="label sr-only" for="disc-buysearch">Search products</label>
+                  <div class="withbtn">
+                    <span class="psearch__field">
+                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input id="disc-buysearch" type="search" placeholder="Search products" data-pick-search />
+                    </span>
+                    <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                  </div>
+                  <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                  </button>
+                  <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
+                </div>
+              </div>
+
+              <div class="subcard" data-disc-card="gets" data-pickset="gets">
+                <h3 class="subcard__title">Customer gets</h3>
+                <p class="subcard__lead">Customers must add this to their cart to get the discount.</p>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="label" for="disc-getqty">Quantity</label>
+                    <input class="input" id="disc-getqty" type="number" value="1" min="1" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="disc-getfrom">Any items from</label>
+                    <select class="input" id="disc-getfrom" data-pick-applies>
+                      <option>Specific products</option>
+                      <option>Specific categories</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label sr-only" for="disc-getsearch">Search products</label>
+                  <div class="withbtn">
+                    <span class="psearch__field">
+                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input id="disc-getsearch" type="search" placeholder="Search products" data-pick-search />
+                    </span>
+                    <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                  </div>
+                  <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                  </button>
+                  <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
+                </div>
+              </div>
+
+              <div class="subcard" data-pickset="target">
+                <h3 class="subcard__title subcard__title--bxgy">At a discounted value</h3>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="label sr-only" for="disc-kind">Kind of discount</label>
+                    <select class="input" id="disc-kind">
+                      <option value="pct">Percentage</option>
+                      <option value="fix">Fixed amount</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="label sr-only" for="disc-value">Amount off</label>
+                    <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
+                  </div>
+                </div>
+                <div class="field" data-disc-applies>
+                  <label class="label" for="disc-applies">Applies to</label>
+                  <select class="input" id="disc-applies" data-pick-applies>
+                    <option>Specific products</option>
+                    <option>Specific categories</option>
                   </select>
                 </div>
-                <div class="field">
-                  <label class="label sr-only" for="disc-value">Amount off</label>
-                  <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
-                </div>
-              </div>
-              <div class="field" data-disc-applies>
-                <label class="label" for="disc-applies">Applies to</label>
-                <select class="input" id="disc-applies" data-pick-applies>
-                  <option>Specific products</option>
-                  <option>Specific categories</option>
-                </select>
-              </div>
-              <div class="field" data-disc-applies data-disc-search>
-                <label class="label sr-only" for="disc-search">Search products</label>
-                <div class="withbtn">
-                  <span class="psearch__field">
-                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                    <input id="disc-search" type="search" placeholder="Search products" data-pick-search />
-                  </span>
-                  <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
-                </div>
+                <div class="field" data-disc-applies data-disc-search>
+                  <label class="label sr-only" for="disc-search">Search products</label>
+                  <div class="withbtn">
+                    <span class="psearch__field">
+                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input id="disc-search" type="search" placeholder="Search products" data-pick-search />
+                    </span>
+                    <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
+                  </div>
                   <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
-                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                </button>
-              <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                  </button>
+                  <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
+                </div>
               </div>
             </div>
 
@@ -8597,6 +8601,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=798"></script>
+  <script src="app.js?v=799"></script>
 </body>
 </html>
