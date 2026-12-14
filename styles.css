@@ -3717,7 +3717,11 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Een aantal is een of twee cijfers; een veld over de volle breedte doet
    alsof er een zin in komt. */
 .field--kort .input { max-width: 220px; }
-.pick__by .input { width: 190px; height: 34px; }
+/* Even groot als de tekst in het zoekveld ernaast: twee regels naast
+   elkaar in verschillende maten lezen alsof de ene lager staat dan de
+   andere, ook als ze precies even hoog hangen. Zestien is bovendien de
+   ondergrens waaronder iOS inzoomt zodra je het veld aanraakt. */
+.pick__by .input { width: 190px; height: 34px; font-size: 16px; }
 /* Op een telefoon moeten het zoekveld en de keuze samen op een regel: de
    keuze levert breedte in, want een categorienaam mag afbreken en
    "Search products" niet. */

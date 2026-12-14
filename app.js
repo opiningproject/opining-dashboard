@@ -588,10 +588,22 @@
      omlijnde lijst met ronde hoeken — wordt door dat vak afgesneden. Het komt
      daarom los in het venster te hangen, met de rechterkant onder de knop. Valt
      het onderaan buiten beeld, dan klapt het boven de knop open. */
+  /* Hangt er boven dit menu iets dat afknipt? Dat was een lijstje klassen,
+     maar die lijst liep steeds achter: elk paneel knipt af om zijn hoeken
+     rond te houden, en een menu dat net langer is dan de lijst eronder viel
+     er doormidden. Nu kijkt hij gewoon of er iets afknipt, wat het ook is. */
+  function knipperBoven(el) {
+    for (var ouder = el.parentElement; ouder && ouder !== document.body; ouder = ouder.parentElement) {
+      var stand = getComputedStyle(ouder);
+      if (stand.overflowX !== "visible" || stand.overflowY !== "visible") return ouder;
+    }
+    return null;
+  }
+
   function zetMenuVast(knop, menu, naarLinks) {
     menu.classList.remove("sort__menu--vast");
     menu.style.top = menu.style.left = "";
-    if (!menu.closest(".table-wrap, .paybox, .gmore, .panel--scroll, .rows")) return;
+    if (!knipperBoven(menu)) return;
 
     /* Eerst losmaken, dan meten: zolang hij in de cel hangt knijpt de tabel
        hem smal, en dan klopt de berekende plek niet. */
@@ -2348,6 +2360,61 @@
       rij.cells[0].appendChild(omhulsel);
     }
 
+    /* Waar elke soort aan te herkennen is: het teken in de kolom Type en het
+       woord waarop je erop kunt filteren. */
+    var DISC_SOORTEN = {
+      products: { teken: "i-menu-item", naam: "Products",     filter: "Products" },
+      bxgy:     { teken: "i-gift",      naam: "Buy X get Y",  filter: "Free gifts" },
+      cart:     { teken: "i-orders",    naam: "Order total",  filter: "Order totals" },
+      order:    { teken: "i-ticket",    naam: "Voucher code", filter: "Vouchers" }
+    };
+
+    function discTeken(vorm, naam) {
+      return '<span class="dtype"><svg class="icon" role="img" aria-label="' + naam +
+        '"><title>' + naam + '</title><use href="#' + vorm + '"/></svg></span>';
+    }
+
+    /* De tabs tellen wat eronder hangt; maak je er een bij, dan klopt het
+       oude getal niet meer. */
+    function telDiscTabs() {
+      var rijen = [].slice.call(document.querySelectorAll('[data-view="discounts"] .table--disc tbody tr'));
+      document.querySelectorAll('[data-view="discounts"] .panel__head .tab').forEach(function (tab) {
+        var teller = tab.querySelector(".tab__count");
+        if (!teller) return;
+        var code = /code/i.test(tab.textContent);
+        teller.textContent = rijen.filter(function (r) {
+          return (r.dataset.method === "code") === code;
+        }).length;
+      });
+    }
+
+    /* Een nieuwe korting hoort in de lijst te komen staan, niet alleen in
+       een melding. Hij begint leeg: de takken hieronder vullen hem met wat
+       je net hebt ingevuld, dezelfde weg als bij bewerken. */
+    function discDoelRij(soort) {
+      if (discRij) return discRij;
+      var kaart = DISC_SOORTEN[soort];
+      var lijf = document.querySelector('[data-view="discounts"] .table--disc tbody');
+      var rij = document.createElement("tr");
+      rij.dataset.kind = soort;
+      rij.dataset.method = soort === "order" ? "code" : "auto";
+      rij.dataset.filter = kaart.filter;
+      rij.innerHTML = '<td><span class="cell"><span class="cell__title"></span></span></td>' +
+        '<td><span class="badge badge--active">Active</span></td>' +
+        "<td>" + discTeken(kaart.teken, kaart.naam) + "</td>" +
+        '<td class="num">0</td>';
+      lijf.appendChild(rij);
+      discRij = rij;
+      return rij;
+    }
+
+    /* Na het bewaren staat de lijst anders: tellers bijwerken en het filter
+       opnieuw toepassen, anders staat een nieuwe rij onder de verkeerde tab. */
+    function naDiscBewaren() {
+      telDiscTabs();
+      pasPaneelFilter(document.querySelector('[data-view="discounts"] .panel__head'));
+    }
+
     discBewaar.addEventListener("click", function () {
       /* Bij Buy X get Y staat de afspraak in de lijst, dus valt er geen naam
          te bewaren; wel wat de klant koopt en wat hij krijgt, allebei op de
@@ -2355,11 +2422,12 @@
       /* Zonder code en zonder eigen naam: hij heet naar wat hij afhaalt. */
       if (discView.dataset.discType === "cart") {
         var afgehaald = discWaarde("off") + " subtotal";
-        if (discRij) {
-          zetDiscCel(discRij, afgehaald, null);
-          bewaarWaarde(discRij);
-        }
-        discBewaar.dataset.created = afgehaald + (discRij ? " updated" : " created");
+        var nieuw = !discRij;
+        var kortingsrij = discDoelRij("cart");
+        zetDiscCel(kortingsrij, afgehaald, null);
+        bewaarWaarde(kortingsrij);
+        discBewaar.dataset.created = afgehaald + (nieuw ? " created" : " updated");
+        naDiscBewaren();
         return;
       }
       if (discView.dataset.discType === "bxgy") {
@@ -2367,53 +2435,52 @@
         var krijgt = pickNamen(PICKVAKKEN.gets);
         if (!koopt.length || !krijgt.length) return;
         var afspraak = discRuil();
-        if (discRij) {
-          discRij.dataset.buys = koopt.join(";");
-          discRij.dataset.items = krijgt.join(";");
-          discRij.dataset.buyqty = document.getElementById("disc-buyqty").value;
-          discRij.dataset.getqty = document.getElementById("disc-getqty").value;
-          bewaarWaarde(discRij);
-          zetDiscCel(discRij, afspraak, null);
-        }
-        discBewaar.dataset.created = afspraak + (discRij ? " updated" : " created");
+        var nieuwBxgy = !discRij;
+        var ruilrij = discDoelRij("bxgy");
+        ruilrij.dataset.buys = koopt.join(";");
+        ruilrij.dataset.items = krijgt.join(";");
+        ruilrij.dataset.buyqty = document.getElementById("disc-buyqty").value;
+        ruilrij.dataset.getqty = document.getElementById("disc-getqty").value;
+        bewaarWaarde(ruilrij);
+        zetDiscCel(ruilrij, afspraak, null);
+        discBewaar.dataset.created = afspraak + (nieuwBxgy ? " created" : " updated");
+        naDiscBewaren();
         return;
       }
       if (discView.dataset.discType === "products") {
         var doelvak = PICKVAKKEN.target;
         var namen = pickNamen(doelvak);
         if (!namen.length) return;
-        if (discRij) {
-          zetDiscCel(discRij, discWaarde("off") + " " + discBereik(namen), namen);
-          bewaarWaarde(discRij);
-        }
+        var nieuwProd = !discRij;
+        var prodrij = discDoelRij("products");
+        zetDiscCel(prodrij, discWaarde("off") + " " + discBereik(namen), namen);
+        bewaarWaarde(prodrij);
         /* Het soortteken volgt de keuze: een bord voor producten, het
            categorieteken voor categorieen. */
-        if (discRij) {
-          var cat = discAlleenCat(namen);
-          var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
-                          : (namen.length > 1 ? "Products" : "Product");
-          discRij.cells[2].innerHTML = '<span class="dtype"><svg class="icon" role="img" aria-label="' + woord +
-            '"><title>' + woord + '</title><use href="#' + (cat ? "i-categories" : "i-menu-item") + '"/></svg></span>';
-        }
-        discBewaar.dataset.created = "Discount " + (discRij ? "updated" : "created");
+        var cat = discAlleenCat(namen);
+        var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
+                        : (namen.length > 1 ? "Products" : "Product");
+        prodrij.cells[2].innerHTML = discTeken(cat ? "i-categories" : "i-menu-item", woord);
+        discBewaar.dataset.created = "Discount " + (nieuwProd ? "created" : "updated");
+        naDiscBewaren();
         return;
       }
       var naam = discNaam();
       if (!naam) return;
       /* Een voucher haalt zijn bedrag van de hele bestelling af; de code
-         waarmee de gast hem invoert staat in het scherm erachter. Bij Buy X
-         get Y staat de afspraak zelf in de lijst. */
-      if (discRij) {
-        if (discRij.dataset.method === "code") {
-          discRij.dataset.code = naam;
-          zetDiscCel(discRij, discWaarde("off") + " subtotal", null);
-          bewaarWaarde(discRij);
-        } else {
-          zetDiscCel(discRij, naam, null);
-        }
+         waarmee de gast hem invoert staat in het scherm erachter. */
+      var nieuweBon = !discRij;
+      var bonrij = discDoelRij(discView.dataset.discType);
+      if (bonrij.dataset.method === "code") {
+        bonrij.dataset.code = naam;
+        zetDiscCel(bonrij, discWaarde("off") + " subtotal", null);
+        bewaarWaarde(bonrij);
+      } else {
+        zetDiscCel(bonrij, naam, null);
       }
       /* De melding noemt wat er nu staat, niet wat er stond. */
-      discBewaar.dataset.created = naam + (discRij ? " updated" : " created");
+      discBewaar.dataset.created = naam + (nieuweBon ? " created" : " updated");
+      naDiscBewaren();
     });
 
     document.addEventListener("click", function (e) {
