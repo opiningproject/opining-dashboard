@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=796" />
+  <link rel="stylesheet" href="styles.css?v=797" />
 </head>
 <body>
 
@@ -1903,7 +1903,7 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
                       <td class="num">96</td>
                     </tr>
-                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-items="Family bucket" data-itemkind="products">
+                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-buykind="products" data-items="Iced Latte" data-itemkind="products" data-buyqty="1" data-getqty="1" data-val="50" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at 50% off</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
@@ -1957,7 +1957,7 @@
               </div>
             </div>
 
-            <div class="card" data-disc-card="buys">
+            <div class="card" data-disc-card="buys" data-pickset="buys">
               <h2 class="card__title">Customer buys</h2>
               <div class="field-row">
                 <div class="field">
@@ -1965,19 +1965,27 @@
                   <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
                 </div>
                 <div class="field">
-                  <label class="label" for="disc-buyprod">Product</label>
-                  <select class="input" id="disc-buyprod">
-                    <option>French fries &mdash; &euro; 3,50</option>
-                    <option>Margherita pizza &mdash; &euro; 11,50</option>
-                    <option>Tiramisu &mdash; &euro; 6,00</option>
-                    <option>Cola 1,5L &mdash; &euro; 3,20</option>
-                    <option>Family bucket &mdash; &euro; 24,00</option>
+                  <label class="label" for="disc-buyfrom">Any items from</label>
+                  <select class="input" id="disc-buyfrom" data-pick-applies>
+                    <option>Specific products</option>
+                    <option>Specific categories</option>
                   </select>
                 </div>
               </div>
+              <div class="field">
+                <label class="label sr-only" for="disc-buysearch">Search products</label>
+                <div class="withbtn">
+                  <span class="psearch__field">
+                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input id="disc-buysearch" type="search" placeholder="Search products" data-pick-search />
+                  </span>
+                  <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                </div>
+                <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
+              </div>
             </div>
 
-            <div class="card" data-disc-card="gets">
+            <div class="card" data-disc-card="gets" data-pickset="gets">
               <h2 class="card__title">Customer gets</h2>
               <div class="field-row">
                 <div class="field">
@@ -1985,19 +1993,27 @@
                   <input class="input" id="disc-getqty" type="number" value="1" min="1" />
                 </div>
                 <div class="field">
-                  <label class="label" for="disc-gets">Product</label>
-                  <select class="input" id="disc-gets">
-                    <option>French fries &mdash; &euro; 3,50</option>
-                    <option>Margherita pizza &mdash; &euro; 11,50</option>
-                    <option>Tiramisu &mdash; &euro; 6,00</option>
-                    <option>Cola 1,5L &mdash; &euro; 3,20</option>
-                    <option>Family bucket &mdash; &euro; 24,00</option>
+                  <label class="label" for="disc-getfrom">Any items from</label>
+                  <select class="input" id="disc-getfrom" data-pick-applies>
+                    <option>Specific products</option>
+                    <option>Specific categories</option>
                   </select>
                 </div>
               </div>
+              <div class="field">
+                <label class="label sr-only" for="disc-getsearch">Search products</label>
+                <div class="withbtn">
+                  <span class="psearch__field">
+                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input id="disc-getsearch" type="search" placeholder="Search products" data-pick-search />
+                  </span>
+                  <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                </div>
+                <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
+              </div>
             </div>
 
-            <div class="card" data-disc-card="value">
+            <div class="card" data-disc-card="value" data-pickset="target">
               <h2 class="card__title" id="disc-value-title">Discount value</h2>
               <div class="field-row">
                 <div class="field">
@@ -2014,7 +2030,7 @@
               </div>
               <div class="field" data-disc-applies>
                 <label class="label" for="disc-applies">Applies to</label>
-                <select class="input" id="disc-applies">
+                <select class="input" id="disc-applies" data-pick-applies>
                   <option>Specific products</option>
                   <option>Specific categories</option>
                 </select>
@@ -2024,11 +2040,11 @@
                 <div class="withbtn">
                   <span class="psearch__field">
                     <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                    <input id="disc-search" type="search" placeholder="Search products" />
+                    <input id="disc-search" type="search" placeholder="Search products" data-pick-search />
                   </span>
-                  <button class="btn btn--soft btn--sm" type="button" id="disc-browse">Browse</button>
+                  <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
                 </div>
-                <ul class="picked" id="disc-picked" hidden></ul>
+                <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
               </div>
             </div>
 
@@ -8560,6 +8576,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=796"></script>
+  <script src="app.js?v=797"></script>
 </body>
 </html>

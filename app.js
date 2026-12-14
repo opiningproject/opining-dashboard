@@ -1679,9 +1679,10 @@
       if (!keuze) return;
       var soort = keuze.dataset.discType;
       zetDiscSoort(soort);
-      /* Producten en categorieen gaan altijd vanzelf, een voucher altijd met een
-         code; Buy X get Y begint met een code maar kan allebei. */
-      zetDiscMethode(soort === "products" ? "auto" : "code");
+      /* Alleen een voucher werkt met een code; de rest gaat vanzelf. */
+      zetDiscMethode(soort === "order" ? "code" : "auto");
+      /* Een nieuwe korting begint leeg, niet met wat je de vorige keer koos. */
+      wisAlleGekozen();
       /* Op de menukaart geldt een productkorting voor iedereen. */
       /* Voor wie hij geldt kies je alleen bij een voucher. */
       if (soort !== "order") {
@@ -1729,9 +1730,32 @@
     var pickAdd     = document.getElementById("pick-add");
     var pickKop     = document.getElementById("pick-col");
     var pickKop2    = document.getElementById("pick-col2");
-    var discZoek    = document.getElementById("disc-search");
-    var discGekozen = document.getElementById("disc-picked");
-    var discApplies = document.getElementById("disc-applies");
+    /* Het kiesvenster bedient meer dan een plek. Bij een productkorting kies
+       je waar hij op slaat; bij Buy X get Y wat de klant koopt en wat hij
+       daarvoor krijgt. Elke plek is dezelfde drie dingen bij elkaar -- een
+       keuze tussen producten en categorieen, een zoekveld met Browse, en het
+       lijstje eronder -- dus ze lopen alle drie langs dezelfde weg. Het
+       venster onthoudt voor welke het openstaat. */
+    var PICKVAKKEN = {};
+    discView.querySelectorAll("[data-pickset]").forEach(function (vak) {
+      PICKVAKKEN[vak.dataset.pickset] = {
+        naam:    vak.dataset.pickset,
+        applies: vak.querySelector("[data-pick-applies]"),
+        zoek:    vak.querySelector("[data-pick-search]"),
+        lijst:   vak.querySelector("[data-pick-picked]")
+      };
+    });
+    var pickActief = PICKVAKKEN.target;
+
+    function pickVanuit(el) {
+      var vak = el.closest("[data-pickset]");
+      return vak ? PICKVAKKEN[vak.dataset.pickset] : PICKVAKKEN.target;
+    }
+
+    /* De namen die in een vak staan, in de volgorde waarin je ze koos. */
+    function pickNamen(vak) {
+      return [].map.call(vak.lijst.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
+    }
 
     var PICK_PRODUCTEN = [
       { naam: "Pistachio Velvet Latte", meta: "€ 4,50" },
@@ -1756,8 +1780,8 @@
       { naam: "Seasonal specials", meta: "3 products" }
     ];
 
-    function pickCategorie() { return discApplies.value === "Specific categories"; }
-    function pickWoord() { return pickCategorie() ? "categories" : "products"; }
+    function pickCategorie(vak) { return (vak || pickActief).applies.value === "Specific categories"; }
+    function pickWoord(vak) { return pickCategorie(vak) ? "categories" : "products"; }
 
     function pickRegel(r, klas) {
       var li = document.createElement("li");
@@ -1824,7 +1848,8 @@
       pickAdd.disabled = aan === 0;
     }
 
-    function pickOpen(tekst) {
+    function pickOpen(tekst, vak) {
+      pickActief = vak || PICKVAKKEN.target;
       var cat = pickCategorie();
       pickTitel.textContent = cat ? "Add categories" : "Add products";
       pickZoek.placeholder = cat ? "Search categories" : "Search products";
@@ -1838,23 +1863,39 @@
       try { pickZoek.setSelectionRange(n, n); } catch (f) {}
     }
 
-    function wisGekozen() {
-      discGekozen.textContent = "";
-      discGekozen.hidden = true;
+    function wisGekozen(vak) {
+      vak = vak || PICKVAKKEN.target;
+      vak.lijst.textContent = "";
+      vak.lijst.hidden = true;
       /* Het zoekveld zegt waar je in zoekt. */
-      discZoek.placeholder = "Search " + pickWoord();
-      var zoekLabel = document.querySelector('label[for="disc-search"]');
-      if (zoekLabel) zoekLabel.textContent = "Search " + pickWoord();
+      var woord = pickWoord(vak);
+      vak.zoek.placeholder = "Search " + woord;
+      var zoekLabel = document.querySelector('label[for="' + vak.zoek.id + '"]');
+      if (zoekLabel) zoekLabel.textContent = "Search " + woord;
+    }
+
+    function wisAlleGekozen() {
+      Object.keys(PICKVAKKEN).forEach(function (naam) { wisGekozen(PICKVAKKEN[naam]); });
     }
 
     /* De eerste letter is genoeg: het venster neemt het over. */
-    discZoek.addEventListener("input", function () {
-      if (!discZoek.value) return;
-      pickOpen(discZoek.value);
+    discView.addEventListener("input", function (e) {
+      if (!e.target.matches("[data-pick-search]") || !e.target.value) return;
+      pickOpen(e.target.value, pickVanuit(e.target));
     });
 
-    document.getElementById("disc-browse").addEventListener("click", function () {
-      pickOpen(discZoek.value);
+    discView.addEventListener("click", function (e) {
+      var bladeren = e.target.closest("[data-pick-browse]");
+      if (bladeren) {
+        var vak = pickVanuit(bladeren);
+        pickOpen(vak.zoek.value, vak);
+        return;
+      }
+      var weg = e.target.closest(".picked__del");
+      if (!weg) return;
+      var lijst = weg.closest("[data-pick-picked]");
+      weg.closest(".picked__row").remove();
+      lijst.hidden = !lijst.children.length;
     });
 
     pickZoek.addEventListener("input", pickVul);
@@ -1862,8 +1903,9 @@
 
     /* Een gekozen product of categorie onder het zoekveld zetten. Ook gebruikt
        als je een bestaande korting opent. */
-    function voegGekozen(naam, meta) {
-      if (discGekozen.querySelector('[data-naam="' + naam.replace(/"/g, "") + '"]')) return;
+    function voegGekozen(naam, meta, vak) {
+      vak = vak || PICKVAKKEN.target;
+      if (vak.lijst.querySelector('[data-naam="' + naam.replace(/"/g, "") + '"]')) return;
       var rij = pickRegel({ naam: naam, meta: meta || "" }, "picked__row");
       /* Een product staat er met alleen zijn naam; een categorie met het
          aantal producten eronder, zodat je ziet hoeveel de korting raakt. */
@@ -1873,7 +1915,7 @@
       titel.className = "pickrow__name";
       titel.textContent = naam;
       tekst.appendChild(titel);
-      if (pickCategorie() && meta) {
+      if (pickCategorie(vak) && meta) {
         var metaVak = document.createElement("span");
         metaVak.className = "picked__meta";
         metaVak.textContent = meta;
@@ -1887,24 +1929,18 @@
       rij.appendChild(pickDuim("pickrow__thumb"));
       rij.appendChild(tekst);
       rij.appendChild(weg);
-      discGekozen.appendChild(rij);
-      discGekozen.hidden = false;
+      vak.lijst.appendChild(rij);
+      vak.lijst.hidden = false;
     }
 
     pickAdd.addEventListener("click", function () {
+      var vak = pickActief;
       [].forEach.call(pickLijst.querySelectorAll(".pickrow"), function (li) {
-        if (li.querySelector("input").checked) voegGekozen(li.dataset.naam, li.dataset.meta);
+        if (li.querySelector("input").checked) voegGekozen(li.dataset.naam, li.dataset.meta, vak);
       });
-      discGekozen.hidden = !discGekozen.children.length;
-      discZoek.value = "";
+      vak.lijst.hidden = !vak.lijst.children.length;
+      vak.zoek.value = "";
       pickVenster.hidden = true;
-    });
-
-    discGekozen.addEventListener("click", function (e) {
-      var weg = e.target.closest(".picked__del");
-      if (!weg) return;
-      weg.closest(".picked__row").remove();
-      discGekozen.hidden = !discGekozen.children.length;
     });
 
     /* ---- Klantsegmenten ------------------------------------------------
@@ -2179,14 +2215,37 @@
     }
 
     discBewaar.addEventListener("click", function () {
+      /* Bij Buy X get Y staat de afspraak in de lijst, dus valt er geen naam
+         te bewaren; wel wat de klant koopt en wat hij krijgt, allebei op de
+         rij, zodat je ze bij het openen terugziet. */
+      if (discView.dataset.discType === "bxgy") {
+        var koopt = pickNamen(PICKVAKKEN.buys);
+        var krijgt = pickNamen(PICKVAKKEN.gets);
+        if (!koopt.length || !krijgt.length) return;
+        var afspraak = discRuil();
+        if (discRij) {
+          discRij.dataset.buys = koopt.join(";");
+          discRij.dataset.buykind = pickWoord(PICKVAKKEN.buys);
+          discRij.dataset.items = krijgt.join(";");
+          discRij.dataset.itemkind = pickWoord(PICKVAKKEN.gets);
+          discRij.dataset.buyqty = document.getElementById("disc-buyqty").value;
+          discRij.dataset.getqty = document.getElementById("disc-getqty").value;
+          discRij.dataset.val = document.getElementById("disc-value").value;
+          discRij.dataset.valkind = document.getElementById("disc-kind").value;
+          zetDiscCel(discRij, afspraak, null, false);
+        }
+        discBewaar.dataset.created = afspraak + (discRij ? " updated" : " created");
+        return;
+      }
       if (discView.dataset.discType === "products") {
-        var namen = [].map.call(discGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
+        var doelvak = PICKVAKKEN.target;
+        var namen = pickNamen(doelvak);
         if (!namen.length) return;
-        if (discRij) zetDiscCel(discRij, discWaarde("off") + " " + discBereik(namen, pickCategorie()), namen, pickCategorie());
+        if (discRij) zetDiscCel(discRij, discWaarde("off") + " " + discBereik(namen, pickCategorie(doelvak)), namen, pickCategorie(doelvak));
         /* Het soortteken volgt de keuze: een bord voor producten, het
            categorieteken voor categorieen. */
         if (discRij) {
-          var cat = pickCategorie();
+          var cat = pickCategorie(doelvak);
           var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
                           : (namen.length > 1 ? "Products" : "Product");
           discRij.cells[2].innerHTML = '<span class="dtype"><svg class="icon" role="img" aria-label="' + woord +
@@ -2204,9 +2263,6 @@
         if (discRij.dataset.method === "code") {
           discRij.dataset.code = naam;
           zetDiscCel(discRij, discWaarde("off") + " subtotal", null, false);
-        } else if (discView.dataset.discType === "bxgy") {
-          naam = discRuil();
-          zetDiscCel(discRij, naam, null, false);
         } else {
           zetDiscCel(discRij, naam, null, false);
         }
@@ -2232,19 +2288,38 @@
       zetDiscSoort(soort);
       /* Bij een productkorting zijn de producten of categorieen de naam: die
          komen weer onder het zoekveld te staan. */
-      if (soort === "products" && rij.dataset.items) {
-        discApplies.value = rij.dataset.itemkind === "categories" ? "Specific categories" : "Specific products";
-        discApplies.dispatchEvent(new Event("change", { bubbles: true }));
-        rij.dataset.items.split(";").forEach(function (naam) {
-          var bron = pickCategorie() ? PICK_CATEGORIEEN : PICK_PRODUCTEN;
+      /* Een vak opnieuw vullen uit wat er op de rij staat. */
+      function vulVak(vak, namen, cat) {
+        vak.applies.value = cat === "categories" ? "Specific categories" : "Specific products";
+        wisGekozen(vak);
+        if (!namen) return;
+        var bron = cat === "categories" ? PICK_CATEGORIEEN : PICK_PRODUCTEN;
+        namen.split(";").forEach(function (naam) {
           var gevonden = bron.filter(function (r) { return r.naam === naam; })[0];
-          voegGekozen(naam, gevonden ? gevonden.meta : "");
+          voegGekozen(naam, gevonden ? gevonden.meta : "", vak);
         });
+      }
+
+      wisAlleGekozen();
+      if (soort === "products" && rij.dataset.items) {
+        vulVak(PICKVAKKEN.target, rij.dataset.items, rij.dataset.itemkind);
         titel = "Amount off products";
       }
-      var stand = soort === "products" ? "auto"
-                : soort === "order" ? "code"
-                : methode === "code" ? "code" : "auto";
+      /* Bij Buy X get Y staan er twee keuzes op de rij: wat de klant koopt
+         en wat hij daarvoor krijgt, elk met zijn eigen aantal. */
+      if (soort === "bxgy") {
+        vulVak(PICKVAKKEN.buys, rij.dataset.buys, rij.dataset.buykind);
+        vulVak(PICKVAKKEN.gets, rij.dataset.items, rij.dataset.itemkind);
+        document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
+        document.getElementById("disc-getqty").value = rij.dataset.getqty || 1;
+        if (rij.dataset.val) {
+          document.getElementById("disc-value").value = rij.dataset.val;
+          var soortWaarde = document.getElementById("disc-kind");
+          soortWaarde.value = rij.dataset.valkind || "pct";
+          soortWaarde.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+      }
+      var stand = soort === "order" ? "code" : "auto";
       zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het
          andere veld leegmaken, anders blijft de vorige korting erin staan. */
@@ -2267,7 +2342,7 @@
       if (e.target.id === "disc-kind") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
       /* Wissel je tussen producten en categorieen, dan klopt wat je al
          gekozen had niet meer. */
-      if (e.target.id === "disc-applies") wisGekozen();
+      if (e.target.matches("[data-pick-applies]")) wisGekozen(pickVanuit(e.target));
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
       if (e.target.id === "disc-hasend") discView.dataset.discEnd = e.target.checked ? "on" : "off";
