@@ -1724,12 +1724,13 @@
     var pickVenster = document.getElementById("pick-dialog");
     var pickZoek    = document.getElementById("pick-search");
     var pickLijst   = document.getElementById("pick-list");
-    var pickLeeg    = document.getElementById("pick-empty");
     var pickTitel   = document.getElementById("pick-title");
     var pickTel     = document.getElementById("pick-count");
     var pickAdd     = document.getElementById("pick-add");
-    var pickKop     = document.getElementById("pick-col");
-    var pickKop2    = document.getElementById("pick-col2");
+    var pickKolom   = document.getElementById("pick-col");
+    var pickKolom2  = document.getElementById("pick-col2");
+    var pickKop     = document.querySelector(".pick__head");
+    var pickZoekblok = pickKop.querySelector(".psearch");
     /* Het kiesvenster bedient meer dan een plek. Bij een productkorting kies
        je waar hij op slaat; bij Buy X get Y wat de klant koopt en wat hij
        daarvoor krijgt. Elke plek is dezelfde drie dingen bij elkaar -- een
@@ -1757,28 +1758,41 @@
       return [].map.call(vak.lijst.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
     }
 
-    var PICK_PRODUCTEN = [
-      { naam: "Pistachio Velvet Latte", meta: "€ 4,50" },
-      { naam: "White Chocolate", meta: "€ 3,80" },
-      { naam: "Green Special", meta: "€ 4,20" },
-      { naam: "Iced Protein Matcha", meta: "€ 4,80" },
-      { naam: "Vanille Protein Matcha", meta: "€ 4,80" },
-      { naam: "Cappuccino", meta: "€ 3,20" },
-      { naam: "Flat White", meta: "€ 3,40" },
-      { naam: "Cold Brew", meta: "€ 3,90" },
-      { naam: "Iced Latte", meta: "€ 3,60" },
-      { naam: "Chicken Sandwich", meta: "€ 6,50" },
-      { naam: "Mozarella Sandwich", meta: "€ 5,90" },
-      { naam: "Mozzarella Sandwich with Pesto", meta: "€ 6,20" }
+    /* Dezelfde menukaart als op de productenpagina: dezelfde gerechten, in
+       dezelfde categorieen, met dezelfde stand erachter. Kies je hier iets
+       uit, dan kies je uit wat je daar ziet staan -- twee lijsten die uit
+       elkaar lopen zijn erger dan een lange. */
+    var PICK_KAART = [
+      { naam: "Protein Beverages", items: [
+        { naam: "Pistachio Velvet Latte", meta: "€ 4,50", stand: "Active" },
+        { naam: "White Chocolate", meta: "€ 3,80", stand: "Draft" },
+        { naam: "Green Special", meta: "€ 4,20", stand: "Paused" },
+        { naam: "Iced Protein Matcha", meta: "€ 4,80", stand: "Active" },
+        { naam: "Vanille Protein Matcha", meta: "€ 4,80", stand: "Active" }
+      ] },
+      { naam: "Sandwiches", items: [
+        { naam: "Mozarella Sandwich", meta: "€ 5,90", stand: "Active" },
+        { naam: "Mozzarella Sandwich with Pesto", meta: "€ 6,20", stand: "Active" },
+        { naam: "Tomato & Mozzarella Sandwich with bacon and more", meta: "€ 7,40", stand: "Active" },
+        { naam: "Chicken Sandwich", meta: "€ 6,50", stand: "Active" }
+      ] },
+      { naam: "Hot Coffee", items: [
+        { naam: "Cappuccino", meta: "€ 3,20", stand: "Active" },
+        { naam: "Flat White", meta: "€ 3,40", stand: "Active" }
+      ] },
+      { naam: "Cold Coffee", items: [
+        { naam: "Iced Latte", meta: "€ 3,60", stand: "Active" },
+        { naam: "Cold Brew", meta: "€ 3,90", stand: "Draft" }
+      ] }
     ];
 
-    var PICK_CATEGORIEEN = [
-      { naam: "Protein Beverages", meta: "5 products" },
-      { naam: "Sandwiches", meta: "4 products" },
-      { naam: "Hot Coffee", meta: "6 products" },
-      { naam: "Cold Coffee", meta: "4 products" },
-      { naam: "Seasonal specials", meta: "3 products" }
-    ];
+    var PICK_PRODUCTEN = PICK_KAART.reduce(function (alles, groep) {
+      return alles.concat(groep.items);
+    }, []);
+
+    var PICK_CATEGORIEEN = PICK_KAART.map(function (groep) {
+      return { naam: groep.naam, meta: groep.items.length + " products" };
+    });
 
     function pickCategorie(vak) { return (vak || pickActief).applies.value === "Specific categories"; }
     function pickWoord(vak) { return pickCategorie(vak) ? "categories" : "products"; }
@@ -1808,43 +1822,85 @@
       return vak;
     }
 
+    /* Een regel om aan te vinken. Hij draagt ook de klasse prod, zodat het
+       zoeken en filteren van de productenpagina er net zo goed op werkt. */
+    function pickItem(r) {
+      var li = pickRegel(r, "pickrow prod");
+      if (r.stand) li.dataset.filter = r.stand;
+      var vink = document.createElement("label");
+      vink.className = "pickrow__pick";
+      var vak = document.createElement("input");
+      vak.type = "checkbox";
+      var naam = document.createElement("span");
+      naam.className = "sr-only";
+      naam.textContent = r.naam;
+      vink.appendChild(vak);
+      vink.appendChild(naam);
+      var titel = document.createElement("span");
+      titel.className = "pickrow__name";
+      titel.textContent = r.naam;
+      var meta = document.createElement("span");
+      meta.className = "pickrow__meta";
+      meta.textContent = r.meta;
+      li.appendChild(vink);
+      li.appendChild(pickDuim("pickrow__thumb"));
+      li.appendChild(titel);
+      li.appendChild(meta);
+      return li;
+    }
+
+    /* Een categorie met zijn gerechten eronder, dicht- en open te klappen,
+       precies zoals op de productenpagina. */
+    function pickGroep(naam, items) {
+      var groep = document.createElement("div");
+      groep.className = "group is-open";
+      if (!naam) groep.classList.add("group--kaal");
+      var kop = document.createElement("button");
+      kop.className = "group__head";
+      kop.type = "button";
+      kop.setAttribute("aria-expanded", "true");
+      kop.appendChild(pickTeken("i-chevron-right"));
+      kop.firstChild.setAttribute("class", "icon group__caret");
+      var naamVak = document.createElement("span");
+      naamVak.className = "group__name";
+      naamVak.textContent = naam || "";
+      var telVak = document.createElement("span");
+      telVak.className = "group__count";
+      telVak.textContent = items.length + " product" + (items.length === 1 ? "" : "s");
+      kop.appendChild(naamVak);
+      kop.appendChild(telVak);
+      var paneel = document.createElement("div");
+      paneel.className = "group__panel";
+      var lijst = document.createElement("ul");
+      lijst.className = "group__list";
+      items.forEach(function (r) { lijst.appendChild(pickItem(r)); });
+      paneel.appendChild(lijst);
+      groep.appendChild(kop);
+      groep.appendChild(paneel);
+      return groep;
+    }
+
     function pickVul() {
-      var bron = pickCategorie() ? PICK_CATEGORIEEN : PICK_PRODUCTEN;
-      var tekst = pickZoek.value.trim().toLowerCase();
       pickLijst.textContent = "";
-      var aantal = 0;
-      bron.forEach(function (r) {
-        if (tekst && r.naam.toLowerCase().indexOf(tekst) < 0) return;
-        aantal++;
-        var li = pickRegel(r, "pickrow");
-        var vink = document.createElement("label");
-        vink.className = "pickrow__pick";
-        var vak = document.createElement("input");
-        vak.type = "checkbox";
-        var naam = document.createElement("span");
-        naam.className = "sr-only";
-        naam.textContent = r.naam;
-        vink.appendChild(vak);
-        vink.appendChild(naam);
-        var titel = document.createElement("span");
-        titel.className = "pickrow__name";
-        titel.textContent = r.naam;
-        var meta = document.createElement("span");
-        meta.className = "pickrow__meta";
-        meta.textContent = r.meta;
-        li.appendChild(vink);
-        li.appendChild(pickDuim("pickrow__thumb"));
-        li.appendChild(titel);
-        li.appendChild(meta);
-        pickLijst.appendChild(li);
-      });
-      pickLeeg.hidden = aantal > 0;
+      if (pickCategorie()) {
+        /* Categorieen zijn er te weinig om nog eens te groeperen; ze staan
+           in een groep zonder kop, zodat zoeken er wel op werkt. */
+        pickLijst.appendChild(pickGroep("", PICK_CATEGORIEEN));
+      } else {
+        PICK_KAART.forEach(function (groep) {
+          pickLijst.appendChild(pickGroep(groep.naam, groep.items));
+        });
+      }
+      pasPaneelFilter(pickKop);
       zetPickTel();
     }
 
     function zetPickTel() {
       var aan = pickLijst.querySelectorAll("input:checked").length;
-      pickTel.textContent = aan + " " + pickWoord() + " selected";
+      /* Een product is er een, geen products. */
+      var woord = pickWoord();
+      if (aan === 1) woord = woord === "categories" ? "category" : "product";
+      pickTel.textContent = aan + " " + woord + " selected";
       pickAdd.disabled = aan === 0;
     }
 
@@ -1853,8 +1909,14 @@
       var cat = pickCategorie();
       pickTitel.textContent = cat ? "Add categories" : "Add products";
       pickZoek.placeholder = cat ? "Search categories" : "Search products";
-      pickKop.textContent = cat ? "Category" : "Product";
-      pickKop2.textContent = cat ? "Products" : "Price";
+      pickKolom.textContent = cat ? "Category" : "Product";
+      pickKolom2.textContent = cat ? "Products" : "Price";
+      /* Filteren op stand slaat nergens op bij categorieen: die hebben er
+         geen. Wat je de vorige keer filterde geldt niet voor deze keer. */
+      pickKop.querySelectorAll(".fchip").forEach(function (c) { c.remove(); });
+      pickKop.querySelector(".psearch__filters").hidden = cat;
+      vulFilterMenu(pickZoekblok);
+      syncClearAll(pickZoekblok);
       pickZoek.value = tekst || "";
       pickVul();
       pickVenster.hidden = false;
@@ -1867,11 +1929,13 @@
       vak = vak || PICKVAKKEN.target;
       vak.lijst.textContent = "";
       vak.lijst.hidden = true;
-      /* Het zoekveld zegt waar je in zoekt. */
+      /* Het zoekveld zegt waar je in zoekt, en op een telefoon de knop. */
       var woord = pickWoord(vak);
       vak.zoek.placeholder = "Search " + woord;
       var zoekLabel = document.querySelector('label[for="' + vak.zoek.id + '"]');
       if (zoekLabel) zoekLabel.textContent = "Search " + woord;
+      var knop = vak.zoek.closest("[data-pickset]").querySelector("[data-pick-add-label]");
+      if (knop) knop.lastChild.textContent = "Add " + woord;
     }
 
     function wisAlleGekozen() {
@@ -1898,7 +1962,6 @@
       lijst.hidden = !lijst.children.length;
     });
 
-    pickZoek.addEventListener("input", pickVul);
     pickLijst.addEventListener("change", zetPickTel);
 
     /* Een gekozen product of categorie onder het zoekveld zetten. Ook gebruikt
@@ -2997,7 +3060,7 @@
   /* ---- Productenlijst: groepen klappen los van elkaar open ----------------
      Alleen de menukaart: bij de bestellingen is de kop van een status een
      opschrift, geen knop. */
-  document.querySelectorAll('[data-view="products"] .panel, [data-view="choices"] .panel').forEach(function (productPanel) {
+  document.querySelectorAll('[data-view="products"] .panel, [data-view="choices"] .panel, #pick-body').forEach(function (productPanel) {
     productPanel.addEventListener("click", function (e) {
       var kop = e.target.closest(".group__head");
       /* De knop met de gerechten en de knoppen rechts zitten in dezelfde

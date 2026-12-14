@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=797" />
+  <link rel="stylesheet" href="styles.css?v=798" />
 </head>
 <body>
 
@@ -1981,6 +1981,9 @@
                   </span>
                   <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
                 </div>
+                <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                </button>
                 <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
               </div>
             </div>
@@ -2009,6 +2012,9 @@
                   </span>
                   <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
                 </div>
+                <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                </button>
                 <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
               </div>
             </div>
@@ -2044,7 +2050,10 @@
                   </span>
                   <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
                 </div>
-                <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
+                  <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                </button>
+              <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
               </div>
             </div>
 
@@ -7371,16 +7380,28 @@
       <div class="dialog__head">
         <h2 class="dialog__title" id="pick-title">Add products</h2>
       </div>
-      <div class="pick__search">
-        <span class="psearch__field">
-          <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-          <input id="pick-search" type="search" placeholder="Search products" aria-label="Search products" />
-        </span>
+      <div class="panel__head is-searching pick__head" data-list="#pick-body">
+        <div class="psearch" data-filters="Status:Active|Paused|Draft">
+          <div class="psearch__top">
+            <span class="psearch__field">
+              <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+              <input id="pick-search" type="search" placeholder="Search products" aria-label="Search products" />
+            </span>
+          </div>
+          <div class="psearch__filters">
+            <div class="fadd">
+              <button class="btn btn--ghost btn--sm psearch__filter" type="button" aria-haspopup="true" aria-expanded="false">
+                Add filter <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+              </button>
+              <div class="fmenu" role="menu" hidden></div>
+            </div>
+            <button class="fclear" type="button" hidden>Clear All</button>
+          </div>
+        </div>
       </div>
-      <div class="dialog__body pickbody">
+      <div class="dialog__body pickbody" id="pick-body">
         <div class="pickhead"><span id="pick-col">Product</span><span id="pick-col2">Price</span></div>
-        <ul class="picklines" id="pick-list"></ul>
-        <p class="pick__empty" id="pick-empty" hidden>Nothing matches what you typed.</p>
+        <div class="picklines" id="pick-list"></div>
       </div>
       <div class="dialog__foot pick__foot">
         <span class="pick__count" id="pick-count">0 selected</span>
@@ -8576,6 +8597,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=797"></script>
+  <script src="app.js?v=798"></script>
 </body>
 </html>

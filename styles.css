@@ -3704,7 +3704,15 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Kiezen uit een lijst in een venster: bovenin zoeken, daaronder de rijen
    met een vinkje ervoor, en onderin hoeveel je er aangetikt hebt. De kop
    blijft staan terwijl de lijst eronder schuift. */
-.pick__search { flex: 0 0 auto; padding: 0 22px 14px; }
+/* De strook boven de lijst is dezelfde als boven de productenpagina: zelfde
+   zoekveld, zelfde filter. Alleen staat hij hier in een venster, dus volgt
+   hij de inspringing van de kaart eromheen en draagt hij geen streep: die
+   zit al onder de kolomkoppen. */
+.pick__head { flex: 0 0 auto; padding: 0 22px 14px; border-bottom: 0; }
+
+/* Categorieen zijn er te weinig om te groeperen. Ze staan wel in een groep,
+   anders zoekt de lijst niet mee, maar zonder kop erboven. */
+.group--kaal > .group__head { display: none; }
 .pickbody { padding: 0; }
 .pickhead {
   position: sticky; top: 0; z-index: 1;
@@ -3722,12 +3730,20 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .pickrow__thumb .icon { width: 18px; height: 18px; }
 .pickrow__name { min-width: 0; font-size: var(--fs-md); color: var(--text-strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pickrow__meta { margin-left: auto; font-size: var(--fs-sm); color: var(--text-muted); white-space: nowrap; }
-.pick__empty { padding: 24px 22px; font-size: var(--fs-md); color: var(--text-muted); }
+.pickbody .panel__empty { padding: 24px 22px; font-size: var(--fs-md); color: var(--text-muted); }
 .pick__foot { align-items: center; padding-top: 16px; border-top: 1px solid var(--border); }
 .pick__count { margin-right: auto; font-size: var(--fs-sm); color: var(--text-muted); }
 
 /* Wat gekozen is staat onder het zoekveld: anders moet je het venster weer
    openen om te zien waar de korting op slaat. */
+/* Zoekveld en knop naast elkaar passen niet op een telefoon, en de helft van
+   een zoekveld is geen zoekveld meer. Daar staat dus een knop over de volle
+   breedte die hetzelfde venster opent -- waar je toch in zoekt. */
+.pickadd { display: none; }
+@media (max-width: 560px) {
+  [data-pickset] .withbtn { display: none; }
+  .pickadd { display: flex; justify-content: center; gap: 8px; width: 100%; }
+}
 .picked { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--r-md); }
 .picked__row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
 .picked__row + .picked__row { border-top: 1px solid var(--border); }
