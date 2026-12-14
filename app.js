@@ -1797,8 +1797,16 @@
       return bron.filter(function (r) { return r.naam === naam; })[0] || { naam: naam, meta: "" };
     }
 
-    /* Waar het venster uit laat kiezen: alles door elkaar, alleen de
-       gerechten, of alleen de categorieen. */
+    /* Waar het venster uit laat kiezen: alles door elkaar, of een categorie
+       eruit. De lijst volgt de menukaart, dus een nieuwe categorie staat er
+       vanzelf in. */
+    PICK_KAART.forEach(function (groep) {
+      var keuze = document.createElement("option");
+      keuze.value = groep.naam;
+      keuze.textContent = groep.naam;
+      pickBij.appendChild(keuze);
+    });
+
     function pickModus() { return pickBij.value; }
 
     function pickRegel(r, klas) {
@@ -1893,20 +1901,18 @@
     function pickVul() {
       var modus = pickModus();
       pickLijst.textContent = "";
-      if (modus === "products") {
-        /* Alleen de gerechten: dan staat de menukaart er zoals hij is, per
-           categorie, net als op de productenpagina. */
-        PICK_KAART.forEach(function (groep) {
-          pickLijst.appendChild(pickGroep(groep.naam, groep.items));
-        });
-      } else {
+      if (modus === "all") {
         /* Alles door elkaar op alfabet: je weet meestal wel hoe iets heet,
-           niet in welke categorie de kok het gezet heeft. Ze staan in een
-           groep zonder kop, want daar hangt het zoeken aan. */
-        var bron = modus === "categories" ? PICK_CATEGORIEEN.slice()
-                 : PICK_CATEGORIEEN.concat(PICK_PRODUCTEN);
+           niet in welke categorie de kok het gezet heeft. De categorieen
+           staan ertussen, want op een hele categorie korting geven mag ook. */
+        var bron = PICK_CATEGORIEEN.concat(PICK_PRODUCTEN);
         bron.sort(function (a, b) { return a.naam.localeCompare(b.naam); });
         pickLijst.appendChild(pickGroep("", bron));
+      } else {
+        /* Een categorie eruit: de lijst eronder hoeft dan niet nog eens te
+           zeggen hoe die heet, dat staat al in de keuze erboven. */
+        var kaart = PICK_KAART.filter(function (g) { return g.naam === modus; })[0];
+        pickLijst.appendChild(pickGroep("", kaart ? kaart.items : []));
       }
       /* Wat al gekozen is staat alvast aangevinkt: je ziet waar je mee bezig
          was, en een vinkje weghalen haalt het straks ook uit de lijst. */
@@ -1921,9 +1927,7 @@
     function zetPickTel() {
       var aan = pickLijst.querySelectorAll("input:checked").length;
       /* Een product is er een, geen products. */
-      var woord = pickModus() === "categories" ? "categories" : "products";
-      if (aan === 1) woord = woord === "categories" ? "category" : "product";
-      pickTel.textContent = aan + " " + woord + " selected";
+      pickTel.textContent = aan + (aan === 1 ? " product" : " products") + " selected";
       /* Bijschaven mag ook betekenen dat je alles weghaalt. */
       pickAdd.disabled = aan === 0 && !pickBewerkt;
     }
@@ -1932,18 +1936,14 @@
        Staat er al iets in het vak, dan ben je aan het bewerken: dan heet de
        knop Done, want je bent klaar, niet aan het toevoegen. */
     function zetPickKoppen() {
-      var modus = pickModus();
-      var cat = modus === "categories";
-      var woord = cat ? "categories" : "products";
-      pickTitel.textContent = (pickBewerkt ? "Edit " : "Add ") + woord;
-      pickZoek.placeholder = "Search " + (modus === "all" ? "products" : woord);
-      pickKolom.textContent = cat ? "Category" : modus === "all" ? "Item" : "Product";
-      /* Een gerecht heeft een prijs, een categorie een aantal: door elkaar
-         valt daar geen kop boven te zetten die voor allebei klopt. */
-      pickKolom2.textContent = cat ? "Products" : modus === "all" ? "" : "Price";
+      var alles = pickModus() === "all";
+      pickTitel.textContent = (pickBewerkt ? "Edit " : "Add ") + "products";
+      pickZoek.placeholder = "Search products";
+      /* Bij alles staan er ook categorieen tussen, en die hebben geen prijs
+         maar een aantal: daar valt geen kop boven te zetten die klopt. */
+      pickKolom.textContent = alles ? "Item" : "Product";
+      pickKolom2.textContent = alles ? "" : "Price";
       pickAdd.textContent = pickBewerkt ? "Done" : "Add";
-      /* Een categorie heeft geen stand, dus valt er ook niet op te filteren. */
-      pickKop.querySelector(".psearch__filters").hidden = cat;
     }
 
     function pickOpen(tekst, vak) {
