@@ -3234,6 +3234,16 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   font-size: var(--fs-sm); color: var(--text-strong);
 }
 .sched__field input:focus { outline: none; }
+/* Safari op iOS zet de waarde van een datum- of tijdveld in het midden van
+   de ruimte die overblijft. Dat laat ze zweven: het tekentje staat links,
+   de tekst ergens anders, en twee velden onder elkaar beginnen niet op
+   dezelfde plek. Ze horen tegen hun tekentje aan te staan, net als elk
+   ander veld in de kaart. */
+.sched__field input { text-align: left; }
+.sched__field input::-webkit-date-and-time-value {
+  text-align: left;
+  margin: 0;
+}
 /* Het eigen kalendertekentje van de browser zou naast het onze staan. */
 .sched__field input::-webkit-calendar-picker-indicator { display: none; }
 .sched__field .sched__zone { margin-left: 0; }
@@ -3294,7 +3304,29 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   /* In een kolom is flex-basis een hoogte: 260px zou hier 260px lucht zijn. */
   .sched { flex: 0 0 auto; }
   .field-row--sched { flex-direction: column; align-items: stretch; }
-  .sched__fields { margin-top: 0; }
+  /* Datum en tijd zijn samen een moment, geen twee gegevens. Dus een
+     omlijsting om allebei, en daarbinnen horen ze bij hun eigen tekentje.
+     Elk deel opent nog wel zijn eigen wiel: dat is wat je wil aantikken. */
+  .sched__fields {
+    display: flex; align-items: center; gap: 10px;
+    height: 38px; margin-top: 0; padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-md);
+    background: var(--bg-surface);
+    transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+  }
+  .sched__fields:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .sched__field {
+    height: auto; padding: 0;
+    border: 0; border-radius: 0; background: none;
+  }
+  .sched__field:focus-within { box-shadow: none; }
+  /* De datum zo breed als hij is, de tijd krijgt de rest zodat de tijdzone
+     tegen de rechterrand kan staan. */
+  .sched__field:first-child { flex: 0 1 auto; min-width: 0; }
+  .sched__field + .sched__field { flex: 1 1 auto; min-width: 0; }
+  .sched__field input { flex: 0 1 auto; width: auto; }
+  .sched__field .sched__zone { margin-left: auto; }
   .sched__label { position: static; width: auto; height: auto; margin: 0 0 6px; overflow: visible; clip-path: none; }
   /* Weghalen kan hier ook, maar zonder paneel om onderin te zitten: dan is
      het een regel tekst die je aantikt. */
