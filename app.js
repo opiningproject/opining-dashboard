@@ -1705,6 +1705,7 @@
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";
       discRij = null;
+      zetDiscActies(null);
       discTitel.value = "";
       discCode.value = "";
       /* Een korting gaat in vanaf nu tenzij je iets anders kiest; een leeg
@@ -2741,6 +2742,64 @@
       discBewaar.dataset.created = titel + " updated";
 
       openPageSub("discount-new", titel);
+      zetDiscActies(rij);
+    });
+
+
+    /* ---- Een korting stilzetten of weggooien --------------------------
+       Allebei horen ze bij een korting die er al is, dus staan ze achter
+       More actions op zijn eigen scherm en niet in de lijst: daar zou je ze
+       per ongeluk raken terwijl je aan het bladeren bent. */
+    var discActies = document.querySelector("[data-disc-acties]");
+    var discStandWoord = discActies.querySelector("[data-disc-stand-woord]");
+    var discStandTeken = discActies.querySelector("[data-disc-stand] use");
+
+    function discLoopt(rij) {
+      return !/expired/i.test(rij.cells[1].textContent);
+    }
+
+    /* Het menu zegt wat er gaat gebeuren, niet wat er is: bij een korting die
+       stilstaat heet dezelfde regel Activate. */
+    function zetDiscActies(rij) {
+      discActies.hidden = !rij;
+      if (!rij) return;
+      var loopt = discLoopt(rij);
+      discStandWoord.textContent = loopt ? "Deactivate" : "Activate";
+      discStandTeken.setAttribute("href", loopt ? "#i-pause" : "#i-play");
+    }
+
+    function zetDiscStand(rij, loopt) {
+      rij.cells[1].innerHTML = loopt
+        ? '<span class="badge badge--active">Active</span>'
+        : '<span class="badge badge--muted">Expired</span>';
+    }
+
+    discActies.addEventListener("click", function (e) {
+      if (!discRij) return;
+      var rij = discRij;
+      if (e.target.closest("[data-disc-stand]")) {
+        var aan = !discLoopt(rij);
+        zetDiscStand(rij, aan);
+        naDiscBewaren();
+        backToList();
+        showToast("Discount " + (aan ? "activated" : "deactivated"));
+        return;
+      }
+      if (e.target.closest("[data-disc-del]")) {
+        var naam = rij.dataset.code || rij.querySelector(".cell__title").textContent.trim();
+        vraag({
+          titel: "Delete discount?",
+          tekst: naam + " will be removed from your discounts. This can’t be undone.",
+          knop: "Delete",
+          actie: function () {
+            rij.remove();
+            discRij = null;
+            naDiscBewaren();
+            backToList();
+            showToast("Discount deleted");
+          }
+        });
+      }
     });
 
     document.getElementById("disc-generate").addEventListener("click", function () {
