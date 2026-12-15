@@ -246,19 +246,28 @@
        gaat niet verloren: zijn naam komt als kopje boven die regels te staan,
        anders zijn het zes losse regels zonder te zeggen waar ze voor zijn. */
     var bij = [];
+    var groepen = 0;
     [].forEach.call(tools.children, function (kind) {
-      if (kind.matches(".btn:not(.btn--primary):not(.sort__btn)")) { bij.push({ bron: kind }); return; }
+      if (kind.matches(".btn:not(.btn--primary):not(.sort__btn)")) { bij.push({ bron: kind, groep: ++groepen }); return; }
       if (!kind.matches(".sort")) return;
+      var groep = ++groepen;
       /* Van een gesplitste knop is de hoofdhelft zelf een actie. */
       kind.querySelectorAll(".btn:not(.btn--primary):not(.sort__btn)").forEach(function (knop) {
-        bij.push({ bron: knop });
+        bij.push({ bron: knop, groep: groep });
       });
       var opener = kind.querySelector(".sort__btn");
       var kop = opener ? opener.textContent.trim() : "";
       kind.querySelectorAll(".sort__item").forEach(function (regel, i) {
-        bij.push({ bron: regel, kop: i === 0 ? kop : "" });
+        bij.push({ bron: regel, kop: i === 0 ? kop : "", groep: groep });
       });
     });
+    /* Het kopje zegt waar regels vandaan komen, en dat is alleen iets waard
+       als er meer dan een plek is. Komt het hele menu uit die ene knop, dan
+       herhaalt het kopje zijn naam en is de knop zelf al het kopje. */
+    var uitEenKnop = bij.length > 0 && bij.every(function (post) {
+      return post.groep === bij[0].groep && post.bron.matches(".sort__item");
+    });
+    if (uitEenKnop) bij.forEach(function (post) { post.kop = ""; });
     /* Met een hoofdactie blijft die staan en verhuist de rest. Zonder
        hoofdactie gaat alles mee, en dan is een enkele knop het niet waard:
        die past er zelf ook nog wel naast. */

@@ -2093,7 +2093,10 @@ select.input {
 }
 .tile { padding: 14px 12px; text-align: center; }
 .tile + .tile { border-left: 1px solid var(--border); }
-.tile__value { font-size: var(--fs-lg); font-weight: 600; color: var(--text-strong); }
+/* Het bedrag en het aantal punten horen bij elkaar; een maat verschil zette
+   het bedrag apart terwijl het niets belangrijkers zegt. Beide 14,5px, het
+   vet doet het onderscheid. */
+.tile__value { font-size: var(--fs-md); font-weight: 600; color: var(--text-strong); }
 .tile__meta {
   display: flex; align-items: center; justify-content: center; gap: 6px;
   margin-top: 4px;
