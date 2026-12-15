@@ -2220,16 +2220,12 @@
         var titel = document.createElement("span");
         titel.className = "pickrow__name";
         titel.textContent = s.naam;
-        var meta = document.createElement("span");
-        meta.className = "pickrow__meta";
-        meta.textContent = s.meta;
         var weg = document.createElement("button");
         weg.className = "icon-btn picked__del";
         weg.type = "button";
         weg.setAttribute("aria-label", "Remove " + s.naam);
         weg.appendChild(pickTeken("i-close"));
         rij.appendChild(titel);
-        rij.appendChild(meta);
         rij.appendChild(weg);
         segGekozen.appendChild(rij);
       });
