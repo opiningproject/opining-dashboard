@@ -1737,6 +1737,10 @@
       return "GMT" + (min < 0 ? "-" : "+") + uur + (rest ? ":" + ("0" + rest).slice(-2) : "");
     }
 
+    function schedBeginVak() {
+      return document.getElementById("disc-start").closest("[data-sched]");
+    }
+
     function schedLees(wrap) {
       var d = wrap.querySelector("[data-sched-date]").value;
       if (!d) return null;
@@ -1785,13 +1789,21 @@
       for (var leeg = 0, start = new Date(jaar, mnd, 1).getDay(); leeg < start; leeg++) {
         raster.appendChild(document.createElement("span"));
       }
+      /* Een einddatum voor de begindatum is geen looptijd. De begindag staat
+         er wel in, als ring: hij is niet gekozen, hij is waar het begint. */
+      var vanaf = wrap.hasAttribute("data-sched-eind") ? schedLees(schedBeginVak()) : null;
       var dagen = new Date(jaar, mnd + 1, 0).getDate();
       for (var d = 1; d <= dagen; d++) {
+        var dag = new Date(jaar, mnd, d);
         var knop = document.createElement("button");
         knop.type = "button";
         knop.className = "dcal__day";
         knop.textContent = String(d);
         knop.dataset.schedDag = d;
+        if (vanaf && dag < new Date(vanaf.getFullYear(), vanaf.getMonth(), vanaf.getDate())) knop.disabled = true;
+        if (vanaf && vanaf.getFullYear() === jaar && vanaf.getMonth() === mnd && vanaf.getDate() === d) {
+          knop.classList.add("is-start");
+        }
         if (gekozen && gekozen.getFullYear() === jaar && gekozen.getMonth() === mnd && gekozen.getDate() === d) {
           knop.classList.add("is-end");
           knop.setAttribute("aria-current", "date");
@@ -1815,6 +1827,9 @@
       var twee = function (n) { return ("0" + n).slice(-2); };
       var start = document.getElementById("disc-start");
       if (!start.value) schedSchrijf(start.closest("[data-sched]"), nu);
+      if (discView.dataset.discEnd !== "on") {
+        document.getElementById("disc-end").value = "";
+      }
       var tijd = document.getElementById("disc-starttime");
       if (!tijd.value) tijd.value = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
     }
@@ -1894,7 +1909,27 @@
         var m = wrap.schedToon;
         schedSchrijf(wrap, new Date(m.getFullYear(), m.getMonth(), +dag.dataset.schedDag));
         schedZet(wrap);
+        return;
       }
+      /* Weghalen laat de korting weer doorlopen: het eindvak gaat dicht en de
+         knop die er een bij zet staat er weer. */
+      if (e.target.closest("[data-sched-clear]")) {
+        wrap.querySelector("[data-sched-date]").value = "";
+        schedOpen(wrap, false);
+        discView.dataset.discEnd = "off";
+      }
+    });
+
+    /* Een korting loopt door tot je zegt tot wanneer. De eerste dag die je
+       mag kiezen is de dag waarop hij begint, dus daar staat hij op. */
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("[data-sched-add]")) return;
+      var eindVak = document.querySelector("[data-sched-eind]");
+      discView.dataset.discEnd = "on";
+      var begin = schedLees(schedBeginVak()) || new Date();
+      schedSchrijf(eindVak, begin);
+      schedZet(eindVak);
+      schedOpen(eindVak, true);
     });
 
     /* Zelf typen mag ook; dan volgt de kalender het veld. */
@@ -2858,7 +2893,7 @@
       if (e.target.id === "disc-kind") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
-      if (e.target.id === "disc-hasend") discView.dataset.discEnd = e.target.checked ? "on" : "off";
+
     });
   }
 

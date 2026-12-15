@@ -3238,10 +3238,51 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .sched__field input::-webkit-calendar-picker-indicator { display: none; }
 .sched__field .sched__zone { margin-left: 0; }
 
+/* Twee kiezers naast elkaar passen niet op een telefoon: dan onder elkaar,
+   en het paneel zo breed als het veld. */
+/* Niet het raster van twee kolommen dat de andere rijen gebruiken: hier
+   staan de kiezers naast elkaar met een pijl ertussen, en die pijl is geen
+   kolom breed. */
+.field-row--sched { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+/* Het opschrift staat er voor wie het scherm niet ziet. In beeld zegt de knop
+   zelf al genoeg, en met twee opschriften erboven staat de pijl ertussen
+   scheef. Op een aanraakscherm komen ze terug: daar vallen de knoppen weg. */
+.sched__label {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.sched__pijl { width: 18px; height: 18px; flex: 0 0 auto; color: var(--text-muted); }
+/* Een knop die er iets bij zet is geen keuze maar een toevoeging: klein, en
+   hij verdwijnt zodra hij gedaan heeft waarvoor hij er stond. */
+.sched__add { height: 32px; padding: 0 14px; flex: 0 0 auto; }
+.sched__add .icon { width: 14px; height: 14px; }
+[data-disc-end="on"] .sched__add { display: none; }
+
+/* Weghalen hoort onderin het paneel, los van de velden: het doet iets aan
+   het geheel, niet aan een van de twee. */
+.sched__clear {
+  display: block; width: calc(100% + 24px);
+  margin: 12px -12px -12px; padding: 10px 12px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--r-lg) var(--r-lg);
+  text-align: left;
+  font-size: var(--fs-sm); color: var(--text-strong);
+}
+.sched__clear:hover { background: var(--gray-50); }
+/* De begindatum staat in de eindkalender als een ring: hij is niet gekozen,
+   hij is waar de korting begint. */
+.sched__cal .dcal__day.is-start { box-shadow: inset 0 0 0 1px var(--border-strong); }
+
 /* Op een aanraakscherm is de kiezer van het toestel zelf de betere: die kent
    het wiel, de taal en de klok van de gebruiker al, en je duim weet hem
-   blindelings te bedienen. Dan vervalt de knop en staan de twee velden
-   gewoon in de kaart, zonder kalender ervoor. */
+   blindelings te bedienen. Dan vervallen de knop en de kalender, staan de
+   twee velden gewoon in de kaart en komen de opschriften terug: zonder
+   knoppen zegt niets meer wat waarbij hoort. Begin en eind onder elkaar,
+   want naast elkaar is een telefoon niet breed genoeg.
+
+   Dit blok staat achteraan omdat het de regels hierboven moet overrulen;
+   bij gelijke kracht wint de laatste. */
 @media (pointer: coarse) {
   .sched__btn { display: none; }
   .sched__panel {
@@ -3250,12 +3291,21 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
     border: 0; border-radius: 0; background: none; box-shadow: none;
   }
   .sched__top, .sched__cal { display: none; }
+  /* In een kolom is flex-basis een hoogte: 260px zou hier 260px lucht zijn. */
+  .sched { flex: 0 0 auto; }
+  .field-row--sched { flex-direction: column; align-items: stretch; }
   .sched__fields { margin-top: 0; }
+  .sched__label { position: static; width: auto; height: auto; margin: 0 0 6px; overflow: visible; clip-path: none; }
+  /* Weghalen kan hier ook, maar zonder paneel om onderin te zitten: dan is
+     het een regel tekst die je aantikt. */
+  .sched__clear {
+    width: auto; margin: 10px 0 0; padding: 0;
+    border-top: 0; border-radius: 0;
+    color: var(--accent); font-weight: 500;
+  }
+  .sched__clear:hover { background: none; text-decoration: underline; }
 }
 
-/* Twee kiezers naast elkaar passen niet op een telefoon: dan onder elkaar,
-   en het paneel zo breed als het veld. */
-.field-row--sched { align-items: flex-start; }
 @media (max-width: 560px) {
   .sched__panel { width: 100%; min-width: 262px; }
 }
@@ -3776,7 +3826,10 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-min="amount"] [data-when-min="amount"],
 [data-disc-min="items"] [data-when-min="items"],
 [data-disc-cap="on"] [data-when-cap] { display: flex; margin-top: 16px; }
-[data-disc-end="on"] [data-when-end] { display: grid; margin-top: 16px; }
+[data-disc-end="on"] [data-when-end] { display: block; }
+[data-disc-end="on"] svg[data-when-end] { display: inline-block; }
+/* Onder elkaar wijst een pijl naar rechts nergens heen. */
+@media (pointer: coarse) { [data-disc-end="on"] svg[data-when-end] { display: none; } }
 
 /* Samengaan met andere kortingen. De knop in de kaartkop opent een lijstje
    met wat mag; wat je aanvinkt komt als regel in het vak eronder te staan,

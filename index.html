@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=825" />
+  <link rel="stylesheet" href="styles.css?v=830" />
 </head>
 <body>
 
@@ -2194,7 +2194,7 @@
               <h2 class="card__title">Schedule</h2>
               <div class="field-row field-row--sched">
                 <div class="sched" data-sched>
-                  <span class="label" id="disc-start-label">Start date</span>
+                  <span class="label sched__label" id="disc-start-label">Start date</span>
                   <button class="sched__btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="disc-start-label" data-sched-btn>
                     <svg class="icon sched__icon" aria-hidden="true"><use href="#i-calendar"/></svg>
                     <span class="sched__text" data-sched-text></span>
@@ -2225,12 +2225,10 @@
                       </span>
                     </div>
                   </div>
-                </div>
-              </div>
-              <label class="choice choice--plain"><input type="checkbox" id="disc-hasend" /><span>Set an end date</span></label>
-              <div class="field-row field-row--sched" data-when-end>
-                <div class="sched" data-sched>
-                  <span class="label" id="disc-end-label">End date</span>
+                </div>
+                <svg class="icon sched__pijl" data-when-end aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                <div class="sched" data-sched data-when-end data-sched-eind>
+                  <span class="label sched__label" id="disc-end-label">End date</span>
                   <button class="sched__btn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-labelledby="disc-end-label" data-sched-btn>
                     <svg class="icon sched__icon" aria-hidden="true"><use href="#i-calendar"/></svg>
                     <span class="sched__text" data-sched-text></span>
@@ -2260,8 +2258,12 @@
                         <span class="sched__zone" data-sched-zone></span>
                       </span>
                     </div>
+                    <button class="sched__clear" type="button" data-sched-clear>Clear</button>
                   </div>
-                </div>
+                </div>
+                <button class="btn btn--soft sched__add" type="button" id="disc-hasend" data-sched-add>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Set end date
+                </button>
               </div>
             </div>
 
@@ -2306,38 +2308,38 @@
 
               <div class="table-wrap">
                 <table class="table table--list">
-                  <thead>
-                    <tr><th>Campaign</th><th>Date</th><th>Sent</th><th>Opened / clicked</th><th>Status</th></tr>
-                  </thead>
-                  <tbody>
+                  <thead>
+                    <tr><th>Campaign</th><th>Date</th><th>Sent</th><th>Opened / clicked</th><th>Status</th></tr>
+                  </thead>
+                  <tbody>
                     <tr>
                       <td><span class="cell__title">New autumn menu is live</span></td>
                       <td>12 Aug</td>
                       <td>1.284</td>
                       <td>41,2% / 7,8%</td>
                       <td><span class="badge badge--active">Sent</span></td>
-                    </tr>
+                    </tr>
                     <tr>
                       <td><span class="cell__title">Free delivery this weekend</span></td>
                       <td>2 Aug</td>
                       <td>541</td>
                       <td>44,7% / 9,1%</td>
                       <td><span class="badge badge--active">Sent</span></td>
-                    </tr>
+                    </tr>
                     <tr>
                       <td><span class="cell__title">We missed you &mdash; 10% off</span></td>
                       <td>21 Jul</td>
                       <td>2.017</td>
                       <td>29,3% / 4,4%</td>
                       <td><span class="badge badge--active">Sent</span></td>
-                    </tr>
+                    </tr>
                     <tr>
                       <td><span class="cell__title">Opening hours during the holidays</span></td>
                       <td>20 Dec</td>
                       <td>&mdash;</td>
                       <td>&mdash;</td>
                       <td><span class="badge badge--draft">Scheduled</span></td>
-                    </tr>
+                    </tr>
                     <tr>
                       <td><span class="cell__title">Untitled campaign</span></td>
                       <td>23 Nov</td>
@@ -8678,6 +8680,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=825"></script>
+  <script src="app.js?v=830"></script>
 </body>
 </html>
