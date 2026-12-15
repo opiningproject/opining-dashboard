@@ -2076,8 +2076,7 @@
     var SEGMENTEN = [
       { naam: "Customers who haven’t ordered", meta: "12 customers" },
       { naam: "Customers who ordered more than once", meta: "118 customers" },
-      { naam: "Customers who ordered in the last 30 days", meta: "64 customers" },
-      { naam: "Customers who haven’t ordered in 90 days", meta: "41 customers" },
+      { naam: "Abandoned checkouts in the last 30 days", meta: "37 customers" },
       { naam: "Email subscribers", meta: "203 customers" },
       { naam: "Customers who ordered at least once", meta: "187 customers" }
     ];
