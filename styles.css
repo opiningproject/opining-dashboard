@@ -3710,6 +3710,10 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    hij de inspringing van de kaart eromheen en draagt hij geen streep: die
    zit al onder de kolomkoppen. */
 .pick__head { flex: 0 0 auto; padding: 0 22px 14px; border-bottom: 0; }
+/* Het segmentenvenster heeft alleen een zoekveld, geen filterstrook. Het
+   springt even ver in als de rest van het venster: een veld dat tot tegen
+   de rand loopt leest als een balk dwars door de kaart. */
+.pick__search { flex: 0 0 auto; padding: 4px 22px 14px; }
 /* Waaruit je kiest staat naast het zoekveld, want het hoort bij het zoeken:
    het perkt in waar je in zoekt. */
 .pick__by { flex: 0 0 auto; }
@@ -4050,6 +4054,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   .dialog__body { padding: 4px 18px 26px; }
   .dialog__foot { padding: 0 18px 18px; }
   .pick__foot { padding-top: 14px; }
+  .pick__search { padding: 4px 18px 14px; }
   .dialog__card > .tabs,
   .dialog__card > .tabsbox { padding: 12px 18px 12px; }
   #order-dialog .dialog__head,
