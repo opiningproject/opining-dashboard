@@ -5232,7 +5232,10 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
    besteld heeft: een drempelbedrag hoort erbij, kiezen voor wie niet. En
    een limiet op het aantal keer hoort bij een code, niet bij iets dat
    vanzelf in het mandje staat. */
+/* En combineren hoeft hier niet gekozen te worden: dit is de korting op
+   het mandje zelf, niet een van de kortingen die daarin samenkomen. */
 [data-disc-type="cart"] .disc-elig,
+[data-disc-type="cart"] .disc-combos,
 [data-disc-type="cart"] .disc-uses { display: none; }
 
 /* Kortingen: de soort is alleen een teken (bord, categorie, cadeau, bon).
