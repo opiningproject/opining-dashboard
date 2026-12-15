@@ -10487,10 +10487,15 @@
       for (var d = new Date(van); d <= tot; d = plusDagen(d, 1)) {
         var c = dagCijfers(d);
         if (!perMaand) {
+          /* Wat nog moet gebeuren heeft geen cijfer. Het punt blijft wel in
+             de rij staan: de as hoort de hele maand te tonen, anders zie je
+             niet hoeveel er nog voor je ligt. */
+          var komt = d > VANDAAG;
           uit.push({
             label: d.getDate() + " " + MAANDKORT[d.getMonth()],
             kort: meerMaanden ? d.getDate() + " " + MAANDKORT[d.getMonth()] : String(d.getDate()),
-            orders: c.orders, omzet: c.omzet
+            orders: komt ? 0 : c.orders, omzet: komt ? 0 : c.omzet,
+            komt: komt
           });
           continue;
         }
@@ -10558,12 +10563,18 @@
       var x = function (i) { return n < 2 ? 50 : i * 100 / (n - 1); };
       var y = function (v) { return 100 - v / max * 100; };
 
-      var d = rij.map(function (p, i) {
+      /* De lijn loopt tot vandaag; daarna is er nog niets gebeurd. De as
+         loopt wel door, dus blijft het lege stuk zichtbaar. */
+      var eind = n - 1;
+      while (eind > 0 && rij[eind].komt) eind--;
+
+      var d = rij.slice(0, eind + 1).map(function (p, i) {
         return (i ? "L" : "M") + x(i).toFixed(2) + "," + y(waardeVan(p)).toFixed(2);
       }).join(" ");
 
       lijn.querySelector(".line__stroke").setAttribute("d", d);
-      lijn.querySelector(".line__area").setAttribute("d", d + " L100,100 L0,100 Z");
+      lijn.querySelector(".line__area").setAttribute("d",
+        d + " L" + x(eind).toFixed(2) + ",100 L0,100 Z");
 
       /* De vergelijking loopt over dezelfde breedte, ook als die periode meer
          of minder dagen telt: het gaat om het verloop, niet om de datums. */
@@ -10598,8 +10609,15 @@
         /* Vlak bij de randen wordt de tooltip aan die kant vastgezet, anders
            steekt hij buiten de kaart uit. */
         var px = x(i);
+        if (p.komt) {
+          /* Wel een plek op de as, geen punt om aan te wijzen. */
+          var leeg = document.createElement("li");
+          if ((n - 1 - i) % stap === 0) leeg.textContent = p.kort;
+          as.appendChild(leeg);
+          return;
+        }
         var li = document.createElement("li");
-        li.className = "lpt" + (i === n - 1 ? " lpt--last" : "") +
+        li.className = "lpt" + (i === eind ? " lpt--last" : "") +
                        (px <= 12 ? " lpt--links" : "") + (px >= 88 ? " lpt--rechts" : "");
         li.style.setProperty("--x", px.toFixed(2) + "%");
         li.style.setProperty("--y", y(waardeVan(p)).toFixed(2) + "%");
@@ -10684,6 +10702,16 @@
       if (vergSoort === "week") {
         return { van: plusDagen(bereik.van, -7), tot: plusDagen(bereik.tot, -7) };
       }
+      /* Een maand vergelijk je met de maand ervoor, niet met de dertig dagen
+         die er toevallig voor lagen: dan loopt de helft van september tegen
+         de helft van september op en zegt het verschil niets. Even breed
+         als deze maand, want een kortere februari mag de lijn niet rekken. */
+      if (vergSoort === "maand") {
+        var eerste = new Date(bereik.van.getFullYear(), bereik.van.getMonth() - 1, 1);
+        var breed = Math.round((bereik.tot - bereik.van) / DAG) + 1;
+        var inVorige = new Date(eerste.getFullYear(), eerste.getMonth() + 1, 0).getDate();
+        return { van: eerste, tot: plusDagen(eerste, Math.min(breed, inVorige) - 1) };
+      }
       var lengte = Math.round((bereik.tot - bereik.van) / DAG) + 1;
       var tot = plusDagen(bereik.van, -1);
       return { van: plusDagen(tot, -(lengte - 1)), tot: tot };
@@ -10691,6 +10719,19 @@
 
     function toon() {
       var verg = vergBereik();
+
+      /* Loopt het bereik door tot na vandaag, dan telt alleen wat geweest is:
+         anders zou een maand die net begonnen is tegenvallen omdat hij nog
+         niet voorbij is. De vergelijking krijgt even veel dagen mee, zodat de
+         eerste vijftien van deze maand tegen de eerste vijftien van de vorige
+         staan en niet tegen een hele maand. */
+      var tot = bereik.tot > VANDAAG ? VANDAAG : bereik.tot;
+      var vergTot = verg ? verg.tot : null;
+      if (verg && tot < bereik.tot) {
+        var gehad = Math.round((tot - bereik.van) / DAG);
+        vergTot = plusDagen(verg.van, gehad);
+        if (vergTot > verg.tot) vergTot = verg.tot;
+      }
 
       /* Alle drie de tabs bijwerken, niet alleen de actieve: ze staan naast
          elkaar en horen alle drie bij dezelfde periode. */
@@ -10701,14 +10742,14 @@
       var dagTeller = tabs.querySelector("[data-dag-orders]");
       if (dagTeller) {
         soort = "orders";
-        var aantal = totaal(bereik.van, bereik.tot);
+        var aantal = totaal(bereik.van, tot);
         dagTeller.textContent = getal(aantal) + (aantal === 1 ? " order" : " orders");
         soort = bewaard;
       }
 
       tabs.querySelectorAll(".metric").forEach(function (knop) {
         soort = knop.dataset.metric;
-        var nu = totaal(bereik.van, bereik.tot);
+        var nu = totaal(bereik.van, tot);
         knop.querySelector(".metric__value").textContent = alsTekst(nu);
 
         var pil = knop.querySelector(".delta");
@@ -10716,7 +10757,7 @@
         if (!verg) {
           pil.hidden = true;
         } else {
-          var toen = totaal(verg.van, verg.tot);
+          var toen = totaal(verg.van, vergTot);
           var pct = toen ? (nu / toen - 1) * 100 : 0;
           var omhoog = pct >= 0;
           pil.hidden = false;
@@ -10790,6 +10831,12 @@
       wtd:       { naam: "Week to date",    maak: function () { return [plusDagen(VANDAAG, -VANDAAG.getDay()), VANDAAG]; } },
       mtd:       { naam: "Month to date",   maak: function () {
                      return [new Date(VANDAAG.getFullYear(), VANDAAG.getMonth(), 1), VANDAAG]; } },
+      /* Deze maand is de hele maand, ook het stuk dat nog moet komen: je
+         kijkt naar hoe de maand loopt, en dan hoort te zien hoeveel er nog
+         voor je ligt. De lijn stopt vanzelf bij vandaag. */
+      maand:     { naam: "This month",      maak: function () {
+                     return [new Date(VANDAAG.getFullYear(), VANDAAG.getMonth(), 1),
+                             new Date(VANDAAG.getFullYear(), VANDAAG.getMonth() + 1, 0)]; } },
       qtd:       { naam: "Quarter to date", maak: function () {
                      return [new Date(VANDAAG.getFullYear(), Math.floor(VANDAAG.getMonth() / 3) * 3, 1), VANDAAG]; } },
       ytd:       { naam: "Year to date",    maak: function () { return [new Date(VANDAAG.getFullYear(), 0, 1), VANDAAG]; } },
@@ -10912,6 +10959,9 @@
         if (!tab) return;
         zetSnel(tab.dataset.snel);
         bereik = { van: kies.van, tot: kies.tot };
+        /* Een dag of een week zet je naast dezelfde dag of week ervoor; een
+           maand naast de maand ervoor. */
+        vergSoort = tab.dataset.snel === "maand" ? "maand" : "week";
         zetSnelTabs(tab.dataset.snel);
         toon();
         /* De aandacht blijft op de tab die je koos, maar zonder dat de browser
@@ -11012,7 +11062,8 @@
       var cmpKies = { van: null, tot: null };
       var cmpMaand = new Date(VANDAAG.getFullYear(), VANDAAG.getMonth(), 1);
       var CMP_NAAM = { none: "No comparison", prev: "Previous period",
-                       week: "Same day last week", custom: "Custom" };
+                       week: "Same day last week", maand: "Previous month",
+                       custom: "Custom" };
 
       /* Terug op het dashboard: daar is vergelijken met vorige week de stand,
          en de knop moet dat ook zeggen als je hem op Analytics weer ziet. */
@@ -11114,6 +11165,10 @@
       }, true);
 
       cmpZetLabel();
+      /* De kaart verhuist tussen dashboard en Analytics, en daar kiest de
+         tab waarmee vergeleken wordt. Komt de kiezer weer in beeld, dan
+         moet hij zeggen wat er werkelijk staat. */
+      document.addEventListener("chart-herteken", cmpZetLabel);
     }
 
     /* De breedte van de kaart bepaalt waar de tooltips passen. */

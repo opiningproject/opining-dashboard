@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=834" />
+  <link rel="stylesheet" href="styles.css?v=836" />
 </head>
 <body>
 
@@ -449,7 +449,7 @@
                   <button class="tab is-active" type="button" data-snel="today">Today</button>
                   <button class="tab" type="button" data-snel="yesterday">Yesterday</button>
                   <button class="tab" type="button" data-snel="wtd">This week</button>
-                  <button class="tab" type="button" data-snel="mtd">This month</button>
+                  <button class="tab" type="button" data-snel="maand">This month</button>
                 </div>
               </div>
 
@@ -540,6 +540,9 @@
                            dinsdag vergelijk je met een dinsdag. -->
                       <button class="cmp__item is-active" type="button" data-cmp="week">Same day last week</button>
                       <button class="cmp__item" type="button" data-cmp="prev">Previous period</button>
+                      <!-- Een hele maand hoort naast de maand ervoor, niet naast de
+                           dertig dagen die er toevallig voor lagen. -->
+                      <button class="cmp__item" type="button" data-cmp="maand">Previous month</button>
                       <button class="cmp__item cmp__item--meer" type="button" data-cmp="custom">Custom
                         <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
                       </button>
@@ -8680,6 +8683,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=834"></script>
+  <script src="app.js?v=836"></script>
 </body>
 </html>
