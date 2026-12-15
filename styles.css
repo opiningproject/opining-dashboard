@@ -3750,7 +3750,10 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   position: sticky; top: 0; z-index: 1;
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   padding: 8px 22px;
-  border-block: 1px solid var(--border);
+  /* Alleen boven. Elke regel in de lijst tekent zijn eigen streep erboven,
+     ook de eerste, dus een streep onder de kolomkop komt daar bovenop te
+     liggen en leest als een dikke. */
+  border-top: 1px solid var(--border);
   background: var(--gray-50);
   font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted);
 }
