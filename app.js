@@ -1808,14 +1808,60 @@
       if (!wrap.querySelector(".sched__panel").hidden) schedKalender(wrap);
     }
 
+    /* Een leeg veld zegt niet wanneer de korting begint. Staat er niets, dan
+       staat hij op nu -- hetzelfde als bij een nieuwe. */
+    function schedVulLeeg() {
+      var nu = new Date();
+      var twee = function (n) { return ("0" + n).slice(-2); };
+      var start = document.getElementById("disc-start");
+      if (!start.value) schedSchrijf(start.closest("[data-sched]"), nu);
+      var tijd = document.getElementById("disc-starttime");
+      if (!tijd.value) tijd.value = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
+    }
+
     function schedAlle() {
+      schedVulLeeg();
+      schedStaand();
       document.querySelectorAll("[data-sched]").forEach(function (wrap) {
         wrap.schedToon = null;
         schedZet(wrap);
       });
     }
 
+    /* Onderaan een formulier is onder de knop geen plek meer. Dan klapt hij
+       omhoog, strak boven de knop -- niet boven het hele blok, want het
+       opschrift hoort daar niet tussen. Past hij boven ook niet, dan blijft
+       hij waar hij was: half in beeld is nog altijd beter dan helemaal
+       erbuiten. */
+    function schedRichting(wrap) {
+      var paneel = wrap.querySelector(".sched__panel");
+      var knop = wrap.querySelector("[data-sched-btn]");
+      paneel.style.top = paneel.style.bottom = "";
+      var vak = paneel.getBoundingClientRect();
+      var ruimteBoven = knop.getBoundingClientRect().top;
+      if (vak.bottom <= window.innerHeight - 8) return;
+      if (ruimteBoven < vak.height + 14) return;
+      paneel.style.top = "auto";
+      paneel.style.bottom = (wrap.offsetHeight - knop.offsetTop + 6) + "px";
+    }
+
+    /* Op een aanraakscherm nemen we de kiezer van het toestel: die kent het
+       wiel, de taal en de klok van de gebruiker al. Dan is er niets op te
+       klappen -- de twee velden staan gewoon in de kaart. */
+    var schedAanraak = window.matchMedia("(pointer: coarse)");
+
+    function schedStaand() {
+      document.querySelectorAll("[data-sched] .sched__panel").forEach(function (paneel) {
+        /* Verbergen gaat met het kenmerk, en dat wint het van elke stijl.
+           Dus blijft het er op aanraken gewoon af. */
+        paneel.hidden = !schedAanraak.matches;
+        paneel.style.top = paneel.style.bottom = "";
+      });
+    }
+    schedAanraak.addEventListener("change", schedStaand);
+
     function schedOpen(wrap, open) {
+      if (schedAanraak.matches) return;
       /* Er kan er maar een open staan: twee kalenders naast elkaar zegt niet
          welke je aan het kiezen bent. */
       document.querySelectorAll("[data-sched]").forEach(function (ander) {
@@ -1825,7 +1871,7 @@
       });
       wrap.querySelector(".sched__panel").hidden = !open;
       wrap.querySelector("[data-sched-btn]").setAttribute("aria-expanded", String(open));
-      if (open) { wrap.schedToon = schedLees(wrap); schedKalender(wrap); }
+      if (open) { wrap.schedToon = schedLees(wrap); schedKalender(wrap); schedRichting(wrap); }
     }
 
     document.addEventListener("click", function (e) {
@@ -2743,6 +2789,7 @@
 
       openPageSub("discount-new", titel);
       zetDiscActies(rij);
+      schedAlle();
     });
 
 

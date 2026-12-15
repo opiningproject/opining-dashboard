@@ -3238,6 +3238,21 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .sched__field input::-webkit-calendar-picker-indicator { display: none; }
 .sched__field .sched__zone { margin-left: 0; }
 
+/* Op een aanraakscherm is de kiezer van het toestel zelf de betere: die kent
+   het wiel, de taal en de klok van de gebruiker al, en je duim weet hem
+   blindelings te bedienen. Dan vervalt de knop en staan de twee velden
+   gewoon in de kaart, zonder kalender ervoor. */
+@media (pointer: coarse) {
+  .sched__btn { display: none; }
+  .sched__panel {
+    position: static;
+    width: auto; padding: 0;
+    border: 0; border-radius: 0; background: none; box-shadow: none;
+  }
+  .sched__top, .sched__cal { display: none; }
+  .sched__fields { margin-top: 0; }
+}
+
 /* Twee kiezers naast elkaar passen niet op een telefoon: dan onder elkaar,
    en het paneel zo breed als het veld. */
 .field-row--sched { align-items: flex-start; }
