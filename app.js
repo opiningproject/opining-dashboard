@@ -1714,7 +1714,160 @@
       document.getElementById("disc-start").value =
         nu.getFullYear() + "-" + twee(nu.getMonth() + 1) + "-" + twee(nu.getDate());
       document.getElementById("disc-starttime").value = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
+      schedAlle();
     });
+
+    /* ---- Wanneer een korting loopt ------------------------------------
+       Een datum en een tijd zijn samen een moment, dus staat er een knop
+       die dat moment zegt. Erachter zitten nog steeds gewone velden: de
+       kalender vult ze, en wie liever typt kan dat nog.
+
+       Twee kiezers op het scherm, begin en eind, allebei hetzelfde ding.
+       Daarom hangt alles aan het omhulsel en niet aan een id. */
+    var SCHED_MAAND = ["January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"];
+    var SCHED_WEEKDAG = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    /* Waar de klok van de gast staat. Een korting die om acht uur ingaat
+       moet voor hem om acht uur ingaan, dus hoort het erbij te staan. */
+    function schedZone() {
+      var min = -new Date().getTimezoneOffset();
+      var uur = Math.floor(Math.abs(min) / 60), rest = Math.abs(min) % 60;
+      return "GMT" + (min < 0 ? "-" : "+") + uur + (rest ? ":" + ("0" + rest).slice(-2) : "");
+    }
+
+    function schedLees(wrap) {
+      var d = wrap.querySelector("[data-sched-date]").value;
+      if (!d) return null;
+      var s = d.split("-");
+      return new Date(+s[0], +s[1] - 1, +s[2]);
+    }
+
+    function schedSchrijf(wrap, datum) {
+      var twee = function (n) { return ("0" + n).slice(-2); };
+      wrap.querySelector("[data-sched-date]").value =
+        datum.getFullYear() + "-" + twee(datum.getMonth() + 1) + "-" + twee(datum.getDate());
+    }
+
+    /* De knop zegt het in de taal van het toestel, net als de velden eronder:
+       anders staat er 8:38 PM op de knop en 20:38 in het veld. */
+    function schedTekst(wrap) {
+      var datum = schedLees(wrap);
+      if (!datum) return "Pick a date";
+      var tijd = wrap.querySelector("[data-sched-time]").value;
+      /* De maand in het Engels, net als de rest van het scherm; de klok in
+         de taal van het toestel, want het veld eronder is die van de browser
+         en moet hetzelfde zeggen. */
+      var kort = datum.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      if (!tijd) return kort;
+      var t = tijd.split(":");
+      datum.setHours(+t[0], +t[1]);
+      return kort + " at " + datum.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    }
+
+    function schedKalender(wrap) {
+      var vak = wrap.querySelector("[data-sched-cal]");
+      var gekozen = schedLees(wrap);
+      var toon = wrap.schedToon || gekozen || new Date();
+      wrap.schedToon = toon;
+      var jaar = toon.getFullYear(), mnd = toon.getMonth();
+      wrap.querySelector("[data-sched-month]").textContent = SCHED_MAAND[mnd] + " " + jaar;
+
+      var raster = document.createElement("div");
+      raster.className = "dcal__grid";
+      SCHED_WEEKDAG.forEach(function (naam) {
+        var cel = document.createElement("span");
+        cel.className = "dcal__wd";
+        cel.textContent = naam;
+        raster.appendChild(cel);
+      });
+      for (var leeg = 0, start = new Date(jaar, mnd, 1).getDay(); leeg < start; leeg++) {
+        raster.appendChild(document.createElement("span"));
+      }
+      var dagen = new Date(jaar, mnd + 1, 0).getDate();
+      for (var d = 1; d <= dagen; d++) {
+        var knop = document.createElement("button");
+        knop.type = "button";
+        knop.className = "dcal__day";
+        knop.textContent = String(d);
+        knop.dataset.schedDag = d;
+        if (gekozen && gekozen.getFullYear() === jaar && gekozen.getMonth() === mnd && gekozen.getDate() === d) {
+          knop.classList.add("is-end");
+          knop.setAttribute("aria-current", "date");
+        }
+        raster.appendChild(knop);
+      }
+      vak.innerHTML = "";
+      vak.appendChild(raster);
+    }
+
+    function schedZet(wrap) {
+      wrap.querySelector("[data-sched-text]").textContent = schedTekst(wrap);
+      wrap.querySelectorAll("[data-sched-zone]").forEach(function (z) { z.textContent = schedZone(); });
+      if (!wrap.querySelector(".sched__panel").hidden) schedKalender(wrap);
+    }
+
+    function schedAlle() {
+      document.querySelectorAll("[data-sched]").forEach(function (wrap) {
+        wrap.schedToon = null;
+        schedZet(wrap);
+      });
+    }
+
+    function schedOpen(wrap, open) {
+      /* Er kan er maar een open staan: twee kalenders naast elkaar zegt niet
+         welke je aan het kiezen bent. */
+      document.querySelectorAll("[data-sched]").forEach(function (ander) {
+        if (ander === wrap) return;
+        ander.querySelector(".sched__panel").hidden = true;
+        ander.querySelector("[data-sched-btn]").setAttribute("aria-expanded", "false");
+      });
+      wrap.querySelector(".sched__panel").hidden = !open;
+      wrap.querySelector("[data-sched-btn]").setAttribute("aria-expanded", String(open));
+      if (open) { wrap.schedToon = schedLees(wrap); schedKalender(wrap); }
+    }
+
+    document.addEventListener("click", function (e) {
+      var wrap = e.target.closest("[data-sched]");
+      if (!wrap) {
+        document.querySelectorAll("[data-sched]").forEach(function (w) { schedOpen(w, false); });
+        return;
+      }
+      var knop = e.target.closest("[data-sched-btn]");
+      if (knop) { schedOpen(wrap, wrap.querySelector(".sched__panel").hidden); return; }
+      var nav = e.target.closest("[data-sched-nav]");
+      if (nav) {
+        var toon = wrap.schedToon || schedLees(wrap) || new Date();
+        wrap.schedToon = new Date(toon.getFullYear(), toon.getMonth() + (+nav.dataset.schedNav), 1);
+        schedKalender(wrap);
+        return;
+      }
+      var dag = e.target.closest("[data-sched-dag]");
+      if (dag) {
+        var m = wrap.schedToon;
+        schedSchrijf(wrap, new Date(m.getFullYear(), m.getMonth(), +dag.dataset.schedDag));
+        schedZet(wrap);
+      }
+    });
+
+    /* Zelf typen mag ook; dan volgt de kalender het veld. */
+    document.addEventListener("input", function (e) {
+      var wrap = e.target.closest("[data-sched]");
+      if (!wrap || !e.target.matches("[data-sched-date], [data-sched-time]")) return;
+      if (e.target.matches("[data-sched-date]")) wrap.schedToon = schedLees(wrap);
+      schedZet(wrap);
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape") return;
+      var wrap = e.target.closest("[data-sched]");
+      if (!wrap) return;
+      schedOpen(wrap, false);
+      wrap.querySelector("[data-sched-btn]").focus();
+    });
+
+    schedAlle();
+
 
     discView.addEventListener("click", function (e) {
       var knop = e.target.closest("[data-method]");

@@ -3171,6 +3171,80 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .dcal__day.is-in { background: var(--gray-100); border-radius: 0; }
 .dcal__day.is-end { background: var(--gray-900); color: #fff; }
 
+
+/* ---- Wanneer een korting loopt ---------------------------------------
+   Een datum en een tijd zijn samen een moment, dus staan ze ook als een
+   ding in beeld: een knop die zegt wanneer het ingaat. Pas als je hem
+   opent zie je waaruit je kiest -- een maand, en daaronder de twee velden
+   die je ook los mag typen. De tijdzone staat erbij omdat een korting die
+   om acht uur ingaat voor de gast om acht uur moet ingaan. */
+.sched { position: relative; flex: 1 1 260px; min-width: 0; }
+.sched .label { display: block; }
+.sched__btn {
+  display: flex; align-items: center; gap: 10px;
+  width: 100%; height: 32px; padding: 0 10px 0.125em;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  font-size: var(--fs-sm); color: var(--text-strong);
+  text-align: left;
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.sched__btn:hover { border-color: var(--text-muted); }
+.sched__btn:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sched__icon { width: 16px; height: 16px; flex: 0 0 auto; color: var(--text-muted); }
+.sched__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* De zone hoort bij de tijd, niet bij de keuze: hij zegt iets en vraagt
+   niets, dus staat hij rechts en stiller. */
+.sched__zone { margin-left: auto; flex: 0 0 auto; color: var(--text-muted); font-size: var(--fs-sm); }
+
+.sched__panel {
+  position: absolute; z-index: 30; top: calc(100% + 6px); left: 0;
+  width: 280px; padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+.sched__panel[hidden] { display: none; }
+.sched__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sched__month { flex: 1 1 auto; text-align: center; font-size: var(--fs-md); font-weight: 500; color: var(--text-strong); }
+.sched__nav { width: 28px; height: 28px; flex: 0 0 auto; border-radius: var(--r-full); color: var(--text-muted); }
+.sched__nav:hover { background: var(--gray-100); color: var(--text-strong); }
+.sched__nav .icon { width: 16px; height: 16px; }
+.sched__cal { margin-top: 4px; }
+/* Dezelfde kalender als bij de cijfers: een dag is een dag. */
+.sched__cal .dcal__day.is-end { background: var(--gray-900); color: #fff; }
+
+.sched__fields { display: grid; gap: 8px; margin-top: 12px; }
+.sched__field {
+  display: flex; align-items: center; gap: 8px;
+  height: 34px; padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--bg-surface);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.sched__field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.sched__field > .icon { width: 16px; height: 16px; flex: 0 0 auto; color: var(--text-muted); }
+.sched__field input {
+  flex: 1 1 auto; min-width: 0; height: 100%;
+  padding: 0 0 0.125em;
+  border: 0; background: none;
+  font-size: var(--fs-sm); color: var(--text-strong);
+}
+.sched__field input:focus { outline: none; }
+/* Het eigen kalendertekentje van de browser zou naast het onze staan. */
+.sched__field input::-webkit-calendar-picker-indicator { display: none; }
+.sched__field .sched__zone { margin-left: 0; }
+
+/* Twee kiezers naast elkaar passen niet op een telefoon: dan onder elkaar,
+   en het paneel zo breed als het veld. */
+.field-row--sched { align-items: flex-start; }
+@media (max-width: 560px) {
+  .sched__panel { width: 100%; min-width: 262px; }
+}
+
 .dpick__foot {
   display: flex; align-items: center; gap: 10px;
   margin-top: 14px; padding-top: 12px;
