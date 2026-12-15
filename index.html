@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=818" />
+  <link rel="stylesheet" href="styles.css?v=820" />
 </head>
 <body>
 
@@ -1885,19 +1885,19 @@
                     <tr><th>Discount</th><th>Status</th><th>Type</th><th class="num">Used</th></tr>
                   </thead>
                   <tbody>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Mozzarella Sandwich with Pesto;Chicken Sandwich;Mozarella Sandwich" data-val="40" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">40% off 3 products</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Products"><title>Products</title><use href="#i-menu-item"/></svg></span></td>
                       <td class="num">214</td>
                     </tr>
-                    <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="PIZZA2">
+                    <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="PIZZA2" data-val="15" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">15% off subtotal</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg></span></td>
                       <td class="num">168</td>
                     </tr>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Hot Coffee;Cold Coffee">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Hot Coffee;Cold Coffee" data-val="15" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">15% off 2 categories</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
@@ -1909,7 +1909,7 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
                       <td class="num">71</td>
                     </tr>
-                    <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="WELCOME5">
+                    <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="WELCOME5" data-val="5" data-valkind="fix">
                       <td><span class="cell"><span class="cell__title">&euro; 5,00 off subtotal</span></span></td>
                       <td><span class="badge badge--sched">Scheduled</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Voucher code"><title>Voucher code</title><use href="#i-ticket"/></svg><svg class="icon" role="img" aria-label="Customer segment: Customers who haven&apos;t ordered"><title>Customer segment: Customers who haven&apos;t ordered</title><use href="#i-segment"/></svg></span></td>
@@ -1921,7 +1921,7 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Order total"><title>Order total</title><use href="#i-orders"/></svg></span></td>
                       <td class="num">142</td>
                     </tr>
-                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Cold Brew">
+                    <tr data-kind="products" data-method="auto" data-filter="Products" data-items="Cold Brew" data-val="10" data-valkind="pct">
                       <td><span class="cell"><span class="cell__title">10% off Cold Brew</span></span></td>
                       <td><span class="badge badge--muted">Expired</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Product"><title>Product</title><use href="#i-menu-item"/></svg></span></td>
@@ -2024,6 +2024,16 @@
                     <label class="label sr-only" for="disc-value">Amount off</label>
                     <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
                   </div>
+                </div>
+                <!-- Waar de korting vanaf gaat: losse gerechten of hele
+                     categorieen. De keuze bepaalt waaruit het venster laat
+                     kiezen en welk teken de korting in de lijst krijgt. -->
+                <div class="field" data-disc-applies>
+                  <label class="label" for="disc-applies">Applies to</label>
+                  <select class="input" id="disc-applies">
+                    <option value="products">Specific products</option>
+                    <option value="categories">Specific categories</option>
+                  </select>
                 </div>
                 <div class="field" data-disc-scope>
                   <label class="label sr-only" for="disc-search">Search products</label>
@@ -8596,6 +8606,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=818"></script>
+  <script src="app.js?v=820"></script>
 </body>
 </html>

@@ -3669,7 +3669,11 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
 /* Kiezen waarop de korting slaat hoort bij losse producten; bij een hele
    bestelling of de bezorging valt er niets te kiezen. */
-[data-disc-type]:not([data-disc-type="products"]) [data-disc-scope] { display: none; }
+[data-disc-type]:not([data-disc-type="products"]) [data-disc-scope],
+[data-disc-type]:not([data-disc-type="products"]) [data-disc-applies] { display: none; }
+/* Kies je hele categorieen, dan zou een categoriekeuze in het venster
+   filteren op waar je al uit kiest. Die valt dan weg. */
+#pick-dialog[data-pickkind="categories"] .pick__by { display: none; }
 
 /* Twee knoppen naast elkaar als één strook: met of zonder code, een
    drempelbedrag of niet. De velden die bij een keuze horen staan er pas

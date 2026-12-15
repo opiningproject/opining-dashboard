@@ -1686,6 +1686,8 @@
       zetDiscMethode(soort === "order" ? "code" : "auto");
       /* Een nieuwe korting begint leeg, niet met wat je de vorige keer koos. */
       wisAlleGekozen();
+      discApplies.value = "products";
+      zetAppliesWoorden();
       /* Op de menukaart geldt een productkorting voor iedereen. */
       /* Voor wie hij geldt kies je alleen bij een voucher. */
       if (soort !== "order") {
@@ -1821,6 +1823,25 @@
 
     function pickModus() { return pickBij.value; }
 
+    var discApplies = document.getElementById("disc-applies");
+
+    /* Gerechten of hele categorieen. Alleen het doelvak van Amount off
+       products volgt die keuze: bij Buy X get Y mag je ze juist door elkaar
+       aanwijzen, dus daar blijft de lijst gemengd. */
+    function pickSoort() {
+      if (pickActief !== PICKVAKKEN.target) return "mixed";
+      if (discView.dataset.discType !== "products") return "mixed";
+      return discApplies.value === "categories" ? "categories" : "products";
+    }
+
+    /* Een woord voor waar je uit kiest, enkelvoud en meervoud. */
+    function pickWoord(aantal) {
+      var soort = pickSoort();
+      if (soort === "categories") return aantal === 1 ? "category" : "categories";
+      if (soort === "products") return aantal === 1 ? "product" : "products";
+      return aantal === 1 ? "item" : "items";
+    }
+
     function pickRegel(r, klas) {
       var li = document.createElement("li");
       li.className = klas;
@@ -1913,11 +1934,19 @@
     function pickVul() {
       var modus = pickModus();
       pickLijst.textContent = "";
-      if (modus === "all") {
+      var soort = pickSoort();
+      if (soort === "categories") {
+        /* Alleen de categorieen; de keuze erboven is dan weg, want daarmee
+           zou je filteren op waar je al uit kiest. */
+        pickLijst.appendChild(pickGroep("", PICK_CATEGORIEEN.slice().sort(function (a, b) {
+          return a.naam.localeCompare(b.naam);
+        })));
+      } else if (modus === "all") {
         /* Alles door elkaar op alfabet: je weet meestal wel hoe iets heet,
-           niet in welke categorie de kok het gezet heeft. De categorieen
-           staan ertussen, want op een hele categorie korting geven mag ook. */
-        var bron = PICK_CATEGORIEEN.concat(PICK_PRODUCTEN);
+           niet in welke categorie de kok het gezet heeft. Of de categorieen
+           ertussen staan hangt af van waar de korting vanaf gaat. */
+        var bron = soort === "products" ? PICK_PRODUCTEN.slice()
+                 : PICK_CATEGORIEEN.concat(PICK_PRODUCTEN);
         bron.sort(function (a, b) { return a.naam.localeCompare(b.naam); });
         pickLijst.appendChild(pickGroep("", bron));
       } else {
@@ -1939,7 +1968,7 @@
     function zetPickTel() {
       var aan = pickLijst.querySelectorAll("input:checked").length;
       /* Een product is er een, geen products. */
-      pickTel.textContent = aan + (aan === 1 ? " product" : " products") + " selected";
+      pickTel.textContent = aan + " " + pickWoord(aan) + " selected";
       /* Bijschaven mag ook betekenen dat je alles weghaalt. */
       pickAdd.disabled = aan === 0 && !pickBewerkt;
     }
@@ -1948,13 +1977,17 @@
        Staat er al iets in het vak, dan ben je aan het bewerken: dan heet de
        knop Done, want je bent klaar, niet aan het toevoegen. */
     function zetPickKoppen() {
-      var alles = pickModus() === "all";
-      pickTitel.textContent = (pickBewerkt ? "Edit " : "Add ") + "products";
-      pickZoek.placeholder = "Search products";
-      /* Bij alles staan er ook categorieen tussen, en die hebben geen prijs
-         maar een aantal: daar valt geen kop boven te zetten die klopt. */
-      pickKolom.textContent = alles ? "Item" : "Product";
-      pickKolom2.textContent = alles ? "" : "Price";
+      var soort = pickSoort();
+      var cat = soort === "categories";
+      var gemengd = soort === "mixed" && pickModus() === "all";
+      pickVenster.dataset.pickkind = soort;
+      pickTitel.textContent = (pickBewerkt ? "Edit " : "Add ") + pickWoord(2);
+      pickZoek.placeholder = "Search " + pickWoord(2);
+      /* Staan er categorieen tussen de gerechten, dan heeft de ene een prijs
+         en de andere een aantal: daar valt geen kop boven te zetten die
+         klopt. Kies je alleen categorieen, dan telt elke regel gerechten. */
+      pickKolom.textContent = gemengd ? "Item" : cat ? "Category" : "Product";
+      pickKolom2.textContent = gemengd ? "" : cat ? "Products" : "Price";
       pickAdd.textContent = pickBewerkt ? "Done" : "Add";
     }
 
@@ -1974,6 +2007,27 @@
       var n = pickZoek.value.length;
       try { pickZoek.setSelectionRange(n, n); } catch (f) {}
     }
+
+    /* De woorden op de pagina zelf volgen de keuze: het zoekveld, de knop op
+       een telefoon en het verborgen label erboven. */
+    function zetAppliesWoorden() {
+      var woord = discApplies.value === "categories" ? "categories" : "products";
+      var vak = discView.querySelector("[data-disc-scope]");
+      var zoek = vak.querySelector("[data-pick-search]");
+      zoek.placeholder = "Search " + woord;
+      zoek.setAttribute("aria-label", "Search " + woord);
+      var label = vak.querySelector("label");
+      if (label) label.textContent = "Search " + woord;
+      var knop = vak.querySelector("[data-pick-add-label]");
+      if (knop) knop.lastChild.textContent = "Add " + woord;
+    }
+
+    /* Van gerechten naar categorieen overstappen laat een lijst staan die
+       over iets anders ging -- net als bij de klantsegmenten. */
+    discApplies.addEventListener("change", function () {
+      wisGekozen(PICKVAKKEN.target);
+      zetAppliesWoorden();
+    });
 
     /* Een andere soort betekent een andere lijst, maar wat je al koos blijft
        staan: je zocht het niet voor niets op. */
@@ -2450,9 +2504,9 @@
         var prodrij = discDoelRij("products");
         zetDiscCel(prodrij, discWaarde("off") + " " + discBereik(namen), namen);
         bewaarWaarde(prodrij);
-        /* Het soortteken volgt de keuze: een bord voor producten, het
+        /* Het soortteken volgt Applies to: een bord voor gerechten, het
            categorieteken voor categorieen. */
-        var cat = discAlleenCat(namen);
+        var cat = discApplies.value === "categories";
         var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
                         : (namen.length > 1 ? "Products" : "Product");
         prodrij.cells[2].innerHTML = discTeken(cat ? "i-categories" : "i-menu-item", woord);
@@ -2506,6 +2560,9 @@
 
       wisAlleGekozen();
       if (soort === "products" && rij.dataset.items) {
+        var opgeslagen = rij.dataset.items.split(";");
+        discApplies.value = discAlleenCat(opgeslagen) ? "categories" : "products";
+        zetAppliesWoorden();
         vulVak(PICKVAKKEN.target, rij.dataset.items);
         titel = "Amount off products";
       }
@@ -2540,8 +2597,6 @@
 
     discView.addEventListener("change", function (e) {
       if (e.target.id === "disc-kind") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
-      /* Wissel je tussen producten en categorieen, dan klopt wat je al
-         gekozen had niet meer. */
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
       if (e.target.id === "disc-hasend") discView.dataset.discEnd = e.target.checked ? "on" : "off";
