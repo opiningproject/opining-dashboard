@@ -18,6 +18,13 @@
 (function () {
   "use strict";
 
+  /* De dag waarop dit prototype speelt. Alles wat een datum toont rekent
+     hiervandaan, dus hij staat een keer en niet drie keer: anders loopt de
+     ene lijst op een andere dag dan de andere zodra je hem verzet.
+     Halverwege de maand, zodat je op het dashboard ziet wat een maand doet
+     die nog niet voorbij is. */
+  var PROTO_VANDAAG = new Date(2026, 8, 15);
+
   var root    = document.documentElement;
   var sidebar = document.getElementById("sidebar");
   var scrim   = document.getElementById("scrim");
@@ -4648,8 +4655,7 @@
     var romp = vak.querySelector("tbody");
     var BEZORGERS = ["Youssef Amrani", "Nina Bakker", "Ruben de Wit"];
     var MAAND = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    /* Zelfde vaste dag als de rest van het prototype. */
-    var VANDAAG = new Date(2026, 8, 30);
+    var VANDAAG = PROTO_VANDAAG;
 
     /* Duizendtal met een punt, centen met een komma, zoals de rest van de
        lijsten het toont. */
@@ -10308,7 +10314,7 @@
     var WEEKDAG = ["S", "M", "T", "W", "T", "F", "S"];
     /* Dezelfde dag als in de rest van het prototype, zodat de cijfers hier
        kloppen met wat er elders staat. */
-    var VANDAAG = new Date(2026, 8, 30);
+    var VANDAAG = PROTO_VANDAAG;
 
     function plusDagen(d, n) {
       return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -10563,18 +10569,19 @@
       var x = function (i) { return n < 2 ? 50 : i * 100 / (n - 1); };
       var y = function (v) { return 100 - v / max * 100; };
 
-      /* De lijn loopt tot vandaag; daarna is er nog niets gebeurd. De as
-         loopt wel door, dus blijft het lege stuk zichtbaar. */
+      /* Dagen die nog moeten komen staan op nul, en de lijn loopt er over de
+         bodem doorheen. Niet afkappen: een lijn die in de lucht ophoudt leest
+         als een storing, terwijl dit gewoon is wat er tot nu toe staat. Een
+         dag zonder bestellingen ziet er precies zo uit, en dat klopt ook. */
       var eind = n - 1;
       while (eind > 0 && rij[eind].komt) eind--;
 
-      var d = rij.slice(0, eind + 1).map(function (p, i) {
+      var d = rij.map(function (p, i) {
         return (i ? "L" : "M") + x(i).toFixed(2) + "," + y(waardeVan(p)).toFixed(2);
       }).join(" ");
 
       lijn.querySelector(".line__stroke").setAttribute("d", d);
-      lijn.querySelector(".line__area").setAttribute("d",
-        d + " L" + x(eind).toFixed(2) + ",100 L0,100 Z");
+      lijn.querySelector(".line__area").setAttribute("d", d + " L100,100 L0,100 Z");
 
       /* De vergelijking loopt over dezelfde breedte, ook als die periode meer
          of minder dagen telt: het gaat om het verloop, niet om de datums. */
@@ -10609,13 +10616,7 @@
         /* Vlak bij de randen wordt de tooltip aan die kant vastgezet, anders
            steekt hij buiten de kaart uit. */
         var px = x(i);
-        if (p.komt) {
-          /* Wel een plek op de as, geen punt om aan te wijzen. */
-          var leeg = document.createElement("li");
-          if ((n - 1 - i) % stap === 0) leeg.textContent = p.kort;
-          as.appendChild(leeg);
-          return;
-        }
+
         var li = document.createElement("li");
         li.className = "lpt" + (i === eind ? " lpt--last" : "") +
                        (px <= 12 ? " lpt--links" : "") + (px >= 88 ? " lpt--rechts" : "");
