@@ -217,7 +217,7 @@ legend { padding: 0; }
 .search input {
   width: 100%;
   height: 36px;
-  padding: 0 46px 0 38px;
+  padding: 0 46px 0.25em 38px;  /* zelfde optische correctie als bij .input */
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--gray-50);
@@ -515,10 +515,16 @@ legend { padding: 0; }
 .label { font-size: var(--fs-sm); font-weight: 500; color: var(--text-strong); }
 .hint  { font-size: var(--fs-sm); color: var(--text-muted); }
 
+/* De kwart em onderaan is geen ruimte maar een correctie. Een letterfont
+   houdt boven de basislijn plek vrij voor accenten en eronder alleen voor
+   staarten, dus veel meer boven dan onder. De browser hangt dat hele vak
+   netjes in het midden -- en omdat de letters zelf alleen de onderkant
+   ervan vullen, staan ze daardoor te laag. De kwart em duwt het vak terug
+   omhoog; in em, zodat kleine en grote velden evenveel opschuiven. */
 .input {
   width: 100%;
   height: 32px;
-  padding: 0 10px;
+  padding: 0 10px 0.25em;
   border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
   background: var(--bg-surface);
@@ -1533,7 +1539,8 @@ select.input {
    je gaat zoeken. Geen rand: het grijze vlak zegt al dat je hier typt. */
 .psearch__field input {
   width: 100%; height: 34px;
-  padding: 0 12px 0 38px;
+  /* zelfde optische correctie als bij .input */
+  padding: 0 12px 0.25em 38px;
   border: 0;
   border-radius: var(--r-md);
   font-size: 16px;   /* onder 16 zoomt iOS in bij focus */
@@ -2808,7 +2815,8 @@ button.codes__more:hover, .codes__more[aria-expanded="true"] { background: var(-
    zoeken in een lijst, niet hier. */
 .withbtn .psearch__field input {
   height: 32px;
-  padding: 0 10px 0 32px;
+  /* zelfde optische correctie als bij .input */
+  padding: 0 10px 0.25em 32px;
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);
   font-size: var(--fs-sm);
