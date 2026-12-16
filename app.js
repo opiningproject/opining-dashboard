@@ -3479,12 +3479,43 @@
         : '<span class="badge badge--muted">Expired</span>';
     }
 
+    /* Uitzetten is hetzelfde als zeggen dat hij nu stopt, dus krijgt hij een
+       einde op dit moment -- anders staat er Expired bij een korting die
+       volgens zijn eigen planning nog loopt.
+
+       Weer aanzetten haalt dat einde weg. Had hij er zelf al een, dan komt
+       die terug: dat is een datum die iemand heeft ingevuld, en die hoort
+       niet te verdwijnen omdat de korting een tijdje uit heeft gestaan. */
+    function zetDiscEinde(rij, aan) {
+      if (aan) {
+        if (rij.dataset.endWas) {
+          rij.dataset.end = rij.dataset.endWas;
+          rij.dataset.endtime = rij.dataset.endtimeWas || "23:59";
+        } else {
+          delete rij.dataset.end;
+          delete rij.dataset.endtime;
+        }
+        delete rij.dataset.endWas;
+        delete rij.dataset.endtimeWas;
+        return;
+      }
+      if (rij.dataset.end) {
+        rij.dataset.endWas = rij.dataset.end;
+        rij.dataset.endtimeWas = rij.dataset.endtime || "23:59";
+      }
+      var nu = new Date();
+      var twee = function (n) { return ("0" + n).slice(-2); };
+      rij.dataset.end = nu.getFullYear() + "-" + twee(nu.getMonth() + 1) + "-" + twee(nu.getDate());
+      rij.dataset.endtime = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
+    }
+
     discActies.addEventListener("click", function (e) {
       if (!discRij) return;
       var rij = discRij;
       if (e.target.closest("[data-disc-stand]")) {
         var aan = !discLoopt(rij);
         zetDiscStand(rij, aan);
+        zetDiscEinde(rij, aan);
         naDiscBewaren();
         backToList();
         showToast("Discount " + (aan ? "activated" : "deactivated"));
