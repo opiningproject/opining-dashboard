@@ -3301,7 +3301,9 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .sched__pijl { width: 18px; height: 18px; flex: 0 0 auto; color: var(--text-muted); }
 /* Een knop die er iets bij zet is geen keuze maar een toevoeging: klein, en
    hij verdwijnt zodra hij gedaan heeft waarvoor hij er stond. */
-.sched__add { height: 32px; padding: 0 14px; flex: 0 0 auto; }
+/* btn--sm regelt hoogte en tekstgrootte, net als bij Browse; hier alleen
+   wat die knop verder nodig heeft. */
+.sched__add { padding: 0 14px; flex: 0 0 auto; }
 .sched__add .icon { width: 14px; height: 14px; }
 [data-disc-end="on"] .sched__add { display: none; }
 
