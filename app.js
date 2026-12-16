@@ -2656,10 +2656,17 @@
       return [].slice.call(discView.querySelectorAll("[data-dag]"));
     }
 
+    function discDagAan(knop) { return knop.classList.contains("is-active"); }
+
+    /* De klasse is wat je ziet, aria-pressed wat je hoort: allebei zetten,
+       anders zegt het scherm iets anders dan het laat zien. */
+    function zetDagAan(knop, aan) {
+      knop.classList.toggle("is-active", aan);
+      knop.setAttribute("aria-pressed", String(aan));
+    }
+
     function discDagenAan() {
-      return discDagKnoppen().filter(function (k) {
-        return k.getAttribute("aria-pressed") === "true";
-      });
+      return discDagKnoppen().filter(discDagAan);
     }
 
     /* In woorden wat je hebt staan: zeven losse knoppen zeggen samen iets
@@ -2679,7 +2686,7 @@
     function zetDagenSlot() {
       var aan = discDagenAan();
       discDagKnoppen().forEach(function (k) {
-        k.disabled = aan.length === 1 && k.getAttribute("aria-pressed") === "true";
+        k.disabled = aan.length === 1 && discDagAan(k);
       });
       zetDagenHint();
     }
@@ -2696,7 +2703,7 @@
     discView.addEventListener("click", function (e) {
       var knop = e.target.closest("[data-dag]");
       if (!knop || knop.disabled) return;
-      knop.setAttribute("aria-pressed", knop.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      zetDagAan(knop, !discDagAan(knop));
       zetDagenSlot();
       /* Alsof je in een veld had getypt: de balk in de kop hoort het zo ook. */
       discWeekly.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2704,7 +2711,7 @@
 
     function discDagenLeeg() {
       zetWeekly(false);
-      discDagKnoppen().forEach(function (k) { k.setAttribute("aria-pressed", "true"); });
+      discDagKnoppen().forEach(function (k) { zetDagAan(k, true); });
       zetDagenSlot();
     }
 
@@ -2722,7 +2729,7 @@
       var aan = rij.dataset.weekly === "1";
       var dagen = (rij.dataset.dagen || "").split(",");
       discDagKnoppen().forEach(function (k) {
-        k.setAttribute("aria-pressed", String(!aan || dagen.indexOf(k.dataset.dag) !== -1));
+        zetDagAan(k, !aan || dagen.indexOf(k.dataset.dag) !== -1);
       });
       zetWeekly(aan);
       zetDagenSlot();

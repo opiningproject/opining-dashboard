@@ -1418,6 +1418,10 @@ select.input {
    sterktes. Zwart was een kleur die verder nergens een stand aangeeft. */
 .chip.is-active { background: var(--accent); color: #fff; }
 .chip.is-active:hover { background: var(--accent-hover); }
+/* Een chip die niet uit kan laat dat zien in plaats van stil te blijven
+   staan terwijl er niets gebeurt. */
+.chip:disabled { opacity: .55; cursor: default; }
+.chip.is-active:disabled:hover { background: var(--accent); }
 
 /* De treffers: een regel per vondst, met het icoon van de pagina waar hij
    vandaan komt en rechts de soort. */
@@ -3316,30 +3320,11 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    hij is waar de korting begint. */
 .sched__cal .dcal__day.is-start { box-shadow: inset 0 0 0 1px var(--border-strong); }
 
-/* De dagen staan naast elkaar en lopen door naar de volgende regel: zeven
-   namen passen op een telefoon niet op een rij, en afkorten tot "Mo" maakt
-   van lezen puzzelen. Een dag staat aan of uit, dus is het een knop die
-   ingedrukt blijft en geen vinkje in een rij van zeven. */
+/* De dagen zijn chips: die staan er al voor een rij knoppen die aan of uit
+   staat, met de hoekradius van de rest van het ontwerp en zacht voor wat te
+   kiezen valt, vol voor wat aanstaat. Een eigen knop ernaast zou een tweede
+   manier zijn om hetzelfde te zeggen. */
 .disc-herhaal { margin-top: 16px; }
-.dagen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-.dag {
-  height: 32px; padding: 0 14px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--bg-surface);
-  font-size: var(--fs-sm); color: var(--text);
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.dag:hover { background: var(--bg-hover); }
-/* Aan is de kleur van de zaak, niet alleen een dikkere rand: zes van de
-   zeven uit moet je in een oogopslag kunnen zien. */
-.dag[aria-pressed="true"] {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 500;
-}
 
 
 /* Op een aanraakscherm is de kiezer van het toestel zelf de betere: die kent
