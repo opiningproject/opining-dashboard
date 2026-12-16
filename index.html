@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=872" />
+  <link rel="stylesheet" href="styles.css?v=873" />
 </head>
 <body>
 
@@ -2056,7 +2056,11 @@
 
               <div class="subcard" data-disc-card="gets" data-pickset="gets">
                 <h3 class="subcard__title">Customer gets</h3>
-                <p class="subcard__lead">Customers must add this to their cart to get the discount.</p>
+                <!-- Wat hier staat is een keuze, geen boodschappenlijst: de
+                     klant krijgt er een uit, niet alles. Het aantal hieronder
+                     zegt hoeveel, dus zegt de zin het ook -- anders staat er
+                     "one" boven een veld waar 2 in staat. app.js schrijft hem. -->
+                <p class="subcard__lead" data-gets-lead>Customers can choose one of the following products.</p>
                 <div class="field field--kort">
                   <label class="label" for="disc-getqty">Quantity</label>
                   <input class="input" id="disc-getqty" type="number" value="1" min="1" />
@@ -8886,6 +8890,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=872"></script>
+  <script src="app.js?v=873"></script>
 </body>
 </html>

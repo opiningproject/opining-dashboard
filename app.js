@@ -1744,6 +1744,7 @@
       document.getElementById("disc-buyscope").value = "some";
       zetKoopSoort("qty");
       zetKoopBereik();
+      zetKrijgtZin();
       discDagenLeeg();
       discRij = null;
       zetDiscActies(null);
@@ -3216,6 +3217,17 @@
       return parseFloat(document.getElementById("disc-buyamount").value);
     }
 
+    /* Tot tien in woorden, daarboven in cijfers: "choose fourteen of the
+       following" leest slechter dan 14, en zo ver komt een gerecht toch niet. */
+    var TELWOORDEN = ["zero", "one", "two", "three", "four", "five",
+                      "six", "seven", "eight", "nine", "ten"];
+
+    function zetKrijgtZin() {
+      var n = Math.max(1, Number(document.getElementById("disc-getqty").value) || 1);
+      discView.querySelector("[data-gets-lead]").textContent =
+        "Customers can choose " + (TELWOORDEN[n] || n) + " of the following products.";
+    }
+
     var DISC_FOUTEN = {
       value:  { veld: function () { return discWaardeVeld; } },
       target: { veld: function () { return document.getElementById("disc-search"); } },
@@ -3482,6 +3494,7 @@
         document.getElementById("disc-buyscope").value = rij.dataset.buyscope || "some";
         zetKoopSoort(rij.dataset.buysmode || "qty");
         zetKoopBereik();
+        zetKrijgtZin();
       }
       if (soort === "cart") titel = "Amount off order";
       herstelWaarde(rij);
@@ -3642,6 +3655,12 @@
       document.getElementById("disc-code").value = codeBlok(8, codeTeller);
     });
 
+    /* Ook tijdens het typen, niet pas als je eruit klikt: de zin staat er
+       vlak boven, dus zie je hem anders achterlopen op wat je intikt. */
+    discView.addEventListener("input", function (e) {
+      if (e.target.id === "disc-getqty") zetKrijgtZin();
+    });
+
     discView.addEventListener("change", function (e) {
       if (e.target.id === "disc-kind") {
         if (e.target.value !== "free") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
@@ -3650,6 +3669,7 @@
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.name === "disc-buys") zetKoopSoort(e.target.value);
       if (e.target.id === "disc-buyscope") zetKoopBereik();
+      if (e.target.id === "disc-getqty") zetKrijgtZin();
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
 
     });
