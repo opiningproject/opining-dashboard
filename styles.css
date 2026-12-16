@@ -5433,6 +5433,13 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
    vanzelf in het mandje staat. */
 /* En combineren hoeft hier niet gekozen te worden: dit is de korting op
    het mandje zelf, niet een van de kortingen die daarin samenkomen. */
+/* Een korting op gerechten gaat altijd in procenten: een vast bedrag van
+   een gerecht af is bij de ene pizza de helft en bij de andere een euro,
+   en dat valt niet uit te leggen. Dan is er niets te kiezen, dus staat er
+   ook geen keuzelijst -- die zou alleen maar zeggen dat het anders kon. */
+[data-disc-type="products"] [data-disc-kind] { display: none; }
+[data-disc-type="products"] [data-disc-valrow] { grid-template-columns: 1fr; }
+
 [data-disc-type="cart"] .disc-elig,
 [data-disc-type="cart"] .disc-combos,
 [data-disc-type="cart"] .disc-uses { display: none; }

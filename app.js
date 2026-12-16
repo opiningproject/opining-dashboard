@@ -1679,6 +1679,9 @@
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
+      /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
+         niet in euros achterblijven van een vorige keer. */
+      if (soort === "products") zetWaardeSoort("pct");
       document.querySelector('label[for="disc-code"]').textContent = soort === "order" ? "Voucher code" : "Discount code";
       document.getElementById("disc-code-hint").textContent = soort === "order"
         ? "Customers enter this code at checkout. It takes money off their whole order."
@@ -2590,6 +2593,15 @@
       return veld.value.trim();
     }
 
+    /* Een plek om de soort te zetten, zodat het teken achter het veld en de
+       tekst in de lijst er meteen bij kloppen. */
+    function zetWaardeSoort(welke) {
+      var soort = document.getElementById("disc-kind");
+      if (soort.value === welke) return;
+      soort.value = welke;
+      soort.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     function bewaarWaarde(rij) {
       rij.dataset.val = document.getElementById("disc-value").value;
       rij.dataset.valkind = document.getElementById("disc-kind").value;
@@ -2598,9 +2610,9 @@
     function herstelWaarde(rij) {
       if (!rij.dataset.val) return;
       document.getElementById("disc-value").value = rij.dataset.val;
-      var soort = document.getElementById("disc-kind");
-      soort.value = rij.dataset.valkind || "pct";
-      soort.dispatchEvent(new Event("change", { bubbles: true }));
+      /* Een oude regel kan nog euros dragen; bij gerechten kan dat niet meer. */
+      zetWaardeSoort(discView.dataset.discType === "products"
+        ? "pct" : (rij.dataset.valkind || "pct"));
     }
 
     /* Hoeveel er af gaat, in woorden. Dat is wat er in de lijst staat. */
