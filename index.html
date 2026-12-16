@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=846" />
+  <link rel="stylesheet" href="styles.css?v=848" />
 </head>
 <body>
 
@@ -2068,6 +2068,37 @@
               </div>
             </div>
 
+            <!-- Een korting die alleen op dinsdag geldt is geen andere soort
+                 korting, het is dezelfde korting op minder dagen. Daarom een
+                 eigen kaart en geen vijfde regel in het rijtje waar je kiest
+                 wat de korting afhaalt: daar zou je moeten kiezen tussen 20%
+                 op gerechten of een dagenkorting, terwijl je juist allebei
+                 wil. Schedule zegt tussen wanneer en wanneer hij loopt, deze
+                 kaart op welke dagen daarbinnen. -->
+            <div class="card">
+              <h2 class="card__title">Active weekdays</h2>
+              <div class="field">
+                <label class="label sr-only" for="disc-weekdays">Active weekdays</label>
+                <select class="input" id="disc-weekdays">
+                  <option value="all">All week</option>
+                  <option value="some">Specific days</option>
+                </select>
+              </div>
+              <div class="field" data-weekdays hidden>
+                <span class="label sr-only" id="disc-dagen-label">Days the discount runs</span>
+                <div class="chips weekdagen" role="group" aria-labelledby="disc-dagen-label">
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="mon">Monday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="tue">Tuesday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="wed">Wednesday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="thu">Thursday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="fri">Friday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sat">Saturday</button>
+                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sun">Sunday</button>
+                </div>
+                <p class="hint" data-dagen-hint></p>
+              </div>
+            </div>
+
             <!-- Hoeveel eraf gaat en waar hij vanaf gaat zijn twee vragen, en de
                  tweede is de langste: een keuze tussen gerechten en categorieen,
                  een zoekveld, en de lijst met wat je koos. Die hoort niet onder
@@ -2289,25 +2320,6 @@
                 <button class="btn btn--soft sched__add" type="button" id="disc-hasend" data-sched-add>
                   <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Set end date
                 </button>
-              </div>
-
-              <!-- Een korting die alleen op dinsdag geldt is geen andere soort
-                   korting, het is dezelfde korting op minder dagen. Daarom
-                   staat hij hier bij wanneer hij loopt en niet in het rijtje
-                   waar je kiest wat hij afhaalt. -->
-              <label class="choice choice--plain disc-herhaal"><input type="checkbox" id="disc-weekly" /><span>Weekly recurring discount</span></label>
-              <div class="field" data-weekdays hidden>
-                <span class="label" id="disc-dagen-label">Active weekdays</span>
-                <div class="chips weekdagen" role="group" aria-labelledby="disc-dagen-label">
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="mon">Monday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="tue">Tuesday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="wed">Wednesday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="thu">Thursday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="fri">Friday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sat">Saturday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sun">Sunday</button>
-                </div>
-                <p class="hint" data-dagen-hint></p>
               </div>
             </div>
 
@@ -8724,6 +8736,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=846"></script>
+  <script src="app.js?v=848"></script>
 </body>
 </html>

@@ -3333,7 +3333,6 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    een oogopslag zien welke aanstaan, en een gevulde vlek leest sneller dan
    een lijntje; de omlijning zegt ondertussen dat de rest ook aan te zetten
    is en geen uitgegrijsde tekst is. */
-.disc-herhaal { margin-top: 16px; }
 .weekdagen .chip {
   border: 1px solid var(--border-strong);
   background: var(--bg-surface);

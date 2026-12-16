@@ -2648,7 +2648,7 @@
        Dagen staan standaard alle zeven aan: zet je het vinkje en moest je
        daarna nog zeven keer tikken voor je hetzelfde had, dan straft het
        vinkje je voor het aanzetten. Nu haal je weg wat niet moet. */
-    var discWeekly = document.getElementById("disc-weekly");
+    var discWeekdays = document.getElementById("disc-weekdays");
     var discDagenVak = discView.querySelector("[data-weekdays]");
     var discDagenHint = discView.querySelector("[data-dagen-hint]");
 
@@ -2691,13 +2691,15 @@
       zetDagenHint();
     }
 
-    function zetWeekly(aan) {
-      discWeekly.checked = aan;
-      discDagenVak.hidden = !aan;
+    function eigenDagen() { return discWeekdays.value === "some"; }
+
+    function zetWeekdagen(eigen) {
+      discWeekdays.value = eigen ? "some" : "all";
+      discDagenVak.hidden = !eigen;
     }
 
-    discWeekly.addEventListener("change", function () {
-      discDagenVak.hidden = !discWeekly.checked;
+    discWeekdays.addEventListener("change", function () {
+      discDagenVak.hidden = !eigenDagen();
     });
 
     discView.addEventListener("click", function (e) {
@@ -2706,17 +2708,17 @@
       zetDagAan(knop, !discDagAan(knop));
       zetDagenSlot();
       /* Alsof je in een veld had getypt: de balk in de kop hoort het zo ook. */
-      discWeekly.dispatchEvent(new Event("input", { bubbles: true }));
+      discWeekdays.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
     function discDagenLeeg() {
-      zetWeekly(false);
+      zetWeekdagen(false);
       discDagKnoppen().forEach(function (k) { zetDagAan(k, true); });
       zetDagenSlot();
     }
 
     function bewaarDagen(rij) {
-      if (!discWeekly.checked) {
+      if (!eigenDagen()) {
         delete rij.dataset.weekly;
         delete rij.dataset.dagen;
         return;
@@ -2726,12 +2728,12 @@
     }
 
     function herstelDagen(rij) {
-      var aan = rij.dataset.weekly === "1";
+      var eigen = rij.dataset.weekly === "1";
       var dagen = (rij.dataset.dagen || "").split(",");
       discDagKnoppen().forEach(function (k) {
-        zetDagAan(k, !aan || dagen.indexOf(k.dataset.dag) !== -1);
+        zetDagAan(k, !eigen || dagen.indexOf(k.dataset.dag) !== -1);
       });
-      zetWeekly(aan);
+      zetWeekdagen(eigen);
       zetDagenSlot();
     }
 
