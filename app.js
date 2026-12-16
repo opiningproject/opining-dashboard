@@ -1970,6 +1970,10 @@
       tijdLijstVul(lijst, veld.value);
       lijst.hidden = false;
       veld.setAttribute("aria-expanded", "true");
+      /* Links uitlijnen op de tijd zelf, niet op de rand van het veld: het
+         tekentje ervoor staat er al, en de lijst hoort onder wat hij
+         vervangt te hangen. */
+      lijst.style.left = veld.offsetLeft + "px";
       /* Beginnen waar je staat: anders moet je vanaf middernacht naar
          beneden scrollen om te zien wat er nu is gekozen. */
       var nu = lijst.querySelector('[aria-selected="true"]') || tijdDichtstbij(lijst, veld.value);
@@ -1977,6 +1981,20 @@
         nu.classList.add("is-actief");
         lijst.scrollTop = nu.offsetTop - lijst.clientHeight / 2 + nu.offsetHeight / 2;
       }
+      tijdRichting(lijst, veld);
+    }
+
+    /* Past hij niet onder het veld, dan klapt hij omhoog -- zoals de kalender
+       erboven dat ook doet. Past hij boven ook niet, dan blijft hij staan
+       waar hij stond: half zichtbaar onderaan is nog altijd beter dan half
+       zichtbaar bovenaan het venster. */
+    function tijdRichting(lijst, veld) {
+      lijst.style.top = lijst.style.bottom = "";
+      var vak = lijst.getBoundingClientRect();
+      if (vak.bottom <= window.innerHeight - 8) return;
+      if (veld.getBoundingClientRect().top < vak.height + 14) return;
+      lijst.style.top = "auto";
+      lijst.style.bottom = "calc(100% + 4px)";
     }
 
     /* Wie 18:20 typt staat tussen twee regels in; dan die ervoor. */

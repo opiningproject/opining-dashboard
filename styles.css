@@ -3299,12 +3299,14 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    sneller dan vier cijfers raken. Op een aanraakscherm niet: daar staat het
    wiel van het toestel al klaar, en dat is beter dan wat wij kunnen maken.
 
-   Even breed als het veld eronder en onder dezelfde rand, zodat het een
-   uitklap van dat veld is en geen los lijstje dat erover valt. */
+   Hij begint bij de tijd zelf en niet bij de rand van het veld: dat is waar
+   je kijkt en waar je net hebt geklikt. En niet breder dan de langste regel,
+   want een lijst van tijden die zo breed is als het veld bestaat vooral uit
+   lege ruimte. */
 .sched__field { position: relative; }
 .timelist {
-  position: absolute; z-index: 40; top: calc(100% + 4px); left: -1px; right: -1px;
-  max-height: 232px; padding: 4px;
+  position: absolute; z-index: 40; top: calc(100% + 4px); left: 0;
+  width: 152px; max-height: 232px; padding: 4px;
   overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
@@ -3318,11 +3320,14 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   font-size: var(--fs-sm); color: var(--text);
   cursor: pointer;
 }
-.timelist li:hover { background: var(--gray-50); }
-/* Waar je nu staat is grijs, wat eruit komt te staan is blauw: zo kun je
-   met de pijltjes langs de lijst zonder je keuze kwijt te raken. */
-.timelist li[aria-selected="true"] { background: var(--gray-100); color: var(--text-strong); font-weight: 500; }
-.timelist li.is-actief { background: var(--accent-soft); color: var(--accent); }
+/* Alleen onder de aanwijzer iets. Wat er al staat hoeft niet gemarkeerd: de
+   lijst opent erop, dus je kijkt er al naar, en een gekleurde regel tussen
+   48 andere trekt de aandacht naar wat je net wilde veranderen.
+
+   De regel waar de pijltjes op staan krijgt hetzelfde grijs als onder de
+   aanwijzer: met de pijltjes lopen is hetzelfde als eroverheen gaan. */
+.timelist li:hover,
+.timelist li.is-actief { background: var(--gray-100); }
 
 /* Twee kiezers naast elkaar passen niet op een telefoon: dan onder elkaar,
    en het paneel zo breed als het veld. */
