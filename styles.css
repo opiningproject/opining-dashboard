@@ -3320,34 +3320,26 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    hij is waar de korting begint. */
 .sched__cal .dcal__day.is-start { box-shadow: inset 0 0 0 1px var(--border-strong); }
 
-/* De dagen zijn chips: die staan er al voor een rij knoppen die aan of uit
-   staat, met de hoekradius van de rest van het ontwerp.
-
-   Wel in grijs. De accentkleur is in dit ontwerp de kleur van iets dat je
-   moet aanklikken -- een knop, een link, een vinkje -- en van zeven dagen
-   staan er meestal vijf of zes aan. Dan is driekwart van de kaart blauw en
-   trekt de minst belangrijke rij de meeste aandacht. De taalkiezer doet het
-   hierboven al zo: dezelfde chip, grijs in plaats van blauw.
-
-   Uit heeft wel een randje, aan niet. Bij een keuze uit zeven moet je in
-   een oogopslag zien welke aanstaan, en een gevulde vlek leest sneller dan
-   een lijntje; de omlijning zegt ondertussen dat de rest ook aan te zetten
-   is en geen uitgegrijsde tekst is. */
-.weekdagen .chip {
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text);
-  font-weight: 400;
+/* Een gekozen dag is geen knop meer maar een gegeven: hij zegt wat er staat,
+   en wijzigen doe je met het potlood ernaast. Daarom grijs en niet de
+   accentkleur -- die is in dit ontwerp voor wat je moet aanklikken, en van
+   zeven dagen staan er meestal vijf of zes, dus zou het halve scherm blauw
+   worden voor de minst belangrijke rij. */
+.dagen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dagen__add { width: 100%; justify-content: center; gap: 8px; }
+.dagen__pillen { display: contents; }
+.dagpil {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px; padding: 0 10px;
+  border-radius: var(--r-sm);
+  background: var(--gray-100);
+  font-size: var(--fs-sm); font-weight: 500; color: var(--text-strong);
 }
-.weekdagen .chip:hover { background: var(--gray-50); color: var(--text-strong); }
-.weekdagen .chip.is-active,
-.weekdagen .chip.is-active:hover {
-  border-color: transparent;
-  background: var(--gray-200);
-  color: var(--text-strong);
-  font-weight: 500;
-}
-.weekdagen .chip.is-active:disabled:hover { background: var(--gray-200); }
+.dagpil .icon { width: 14px; height: 14px; color: var(--text-muted); }
+/* Het potlood hoort bij de rij ervoor, niet bij de kaart: klein, en aan het
+   eind zodat het meeloopt als de dagen over twee regels gaan. */
+.dagen__edit { width: 28px; height: 28px; }
+.dagen__edit .icon { width: 15px; height: 15px; }
 
 
 /* Op een aanraakscherm is de kiezer van het toestel zelf de betere: die kent

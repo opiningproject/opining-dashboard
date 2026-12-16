@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=848" />
+  <link rel="stylesheet" href="styles.css?v=851" />
 </head>
 <body>
 
@@ -2085,15 +2085,17 @@
                 </select>
               </div>
               <div class="field" data-weekdays hidden>
-                <span class="label sr-only" id="disc-dagen-label">Days the discount runs</span>
-                <div class="chips weekdagen" role="group" aria-labelledby="disc-dagen-label">
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="mon">Monday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="tue">Tuesday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="wed">Wednesday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="thu">Thursday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="fri">Friday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sat">Saturday</button>
-                  <button class="chip is-active" type="button" aria-pressed="true" data-dag="sun">Sunday</button>
+                <!-- Zolang er niets gekozen is staat er een knop; daarna staan
+                     de dagen er, met het potlood om terug te gaan naar hetzelfde
+                     venster. Net als bij de klanten hieronder. -->
+                <button class="btn btn--soft dagen__add" type="button" data-dagen-open>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add days
+                </button>
+                <div class="dagen" data-dagen-rij hidden>
+                  <span class="dagen__pillen" data-dagen-pillen></span>
+                  <button class="icon-btn dagen__edit" type="button" data-dagen-open aria-label="Change the days">
+                    <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
+                  </button>
                 </div>
                 <p class="hint" data-dagen-hint></p>
               </div>
@@ -7544,6 +7546,69 @@
   <!-- Klantsegmenten kiezen voor een korting: zoeken, aanvinken, toevoegen.
        Een segment is een groep klanten die iets gemeen heeft, zoals wie nog
        nooit besteld heeft. -->
+  <!-- Zeven vaste regels, dus geen zoekveld: zoeken in zeven dingen is meer
+       werk dan kijken. Verder hetzelfde venster als bij de klanten, zodat
+       toevoegen op beide plekken hetzelfde doet. -->
+  <div class="dialog" id="dagen-dialog" hidden>
+    <div class="dialog__scrim" data-dialog-close></div>
+    <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="dagen-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="dagen-title">Add days</h2>
+      </div>
+      <div class="dialog__body pickbody">
+        <ul class="picklines" id="dagen-list">
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="mon" />
+            <span class="pickrow__name">Monday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="tue" />
+            <span class="pickrow__name">Tuesday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="wed" />
+            <span class="pickrow__name">Wednesday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="thu" />
+            <span class="pickrow__name">Thursday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="fri" />
+            <span class="pickrow__name">Friday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="sat" />
+            <span class="pickrow__name">Saturday</span>
+          </label>
+        </li>
+        <li>
+          <label class="pickrow">
+            <input type="checkbox" value="sun" />
+            <span class="pickrow__name">Sunday</span>
+          </label>
+        </li>
+        </ul>
+      </div>
+      <div class="dialog__foot pick__foot">
+        <span class="pick__count" id="dagen-count">0 days selected</span>
+        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary" type="button" id="dagen-add" disabled>Add</button>
+      </div>
+    </div>
+  </div>
+
   <div class="dialog" id="seg-dialog" hidden>
     <div class="dialog__scrim" data-dialog-close></div>
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="seg-title">
@@ -8736,6 +8801,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=848"></script>
+  <script src="app.js?v=851"></script>
 </body>
 </html>

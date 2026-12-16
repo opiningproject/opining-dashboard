@@ -2642,52 +2642,65 @@
 
     /* ---- Alleen op bepaalde dagen -------------------------------------
        Een korting die alleen op dinsdag geldt is geen andere soort korting;
-       het is dezelfde korting op minder dagen. Daarom staat hij bij wanneer
-       hij loopt, en kan elke soort hem gebruiken.
+       het is dezelfde korting op minder dagen. Daarom een eigen kaart, en
+       elke soort kan hem gebruiken.
 
-       Dagen staan standaard alle zeven aan: zet je het vinkje en moest je
-       daarna nog zeven keer tikken voor je hetzelfde had, dan straft het
-       vinkje je voor het aanzetten. Nu haal je weg wat niet moet. */
-    var discWeekdays = document.getElementById("disc-weekdays");
-    var discDagenVak = discView.querySelector("[data-weekdays]");
+       Toevoegen gaat door hetzelfde venster als de klanten hieronder: een
+       knop, een lijst om aan te vinken, en wat je koos staat eronder. Het
+       potlood brengt je terug naar diezelfde lijst, want weghalen is daar
+       ook gewoon een vinkje uitzetten -- een kruisje per dag zou een tweede
+       manier zijn om hetzelfde te doen.
+
+       Alles hier heet kortDag...: de openingstijden verderop hebben hun
+       eigen dagVenster en dagOpen in dezelfde scope, en die won. */
+    var DAGNAMEN = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday",
+                     fri: "Friday", sat: "Saturday", sun: "Sunday" };
+    var DAGVOLGORDE = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+
+    var discWeekdays  = document.getElementById("disc-weekdays");
+    var discDagenVak  = discView.querySelector("[data-weekdays]");
     var discDagenHint = discView.querySelector("[data-dagen-hint]");
+    var discDagenRij  = discView.querySelector("[data-dagen-rij]");
+    var discDagenPil  = discView.querySelector("[data-dagen-pillen]");
+    var discDagenKnop = discView.querySelector(".dagen__add");
+    var kortDagVenster    = document.getElementById("dagen-dialog");
+    var kortDagLijst      = document.getElementById("dagen-list");
+    var kortDagTel        = document.getElementById("dagen-count");
+    var kortDagAdd        = document.getElementById("dagen-add");
 
-    function discDagKnoppen() {
-      return [].slice.call(discView.querySelectorAll("[data-dag]"));
+    /* De gekozen dagen, altijd in de volgorde van de week: wie maandag na
+       vrijdag aanklikt bedoelt niet dat de week anders loopt. */
+    var discDagen = [];
+
+    function kortDagSorteer(lijst) {
+      return DAGVOLGORDE.filter(function (d) { return lijst.indexOf(d) !== -1; });
     }
 
-    function discDagAan(knop) { return knop.classList.contains("is-active"); }
-
-    /* De klasse is wat je ziet, aria-pressed wat je hoort: allebei zetten,
-       anders zegt het scherm iets anders dan het laat zien. */
-    function zetDagAan(knop, aan) {
-      knop.classList.toggle("is-active", aan);
-      knop.setAttribute("aria-pressed", String(aan));
-    }
-
-    function discDagenAan() {
-      return discDagKnoppen().filter(discDagAan);
-    }
-
-    /* In woorden wat je hebt staan: zeven losse knoppen zeggen samen iets
-       wat je anders moet aflezen. */
+    /* In woorden wat er staat: losse pillen zeggen samen iets wat je anders
+       moet aflezen. */
     function zetDagenHint() {
-      var aan = discDagenAan();
-      if (aan.length === 7) { discDagenHint.textContent = "Runs every day of the week."; return; }
-      var namen = aan.map(function (k) { return k.textContent.trim(); });
+      if (!discDagen.length) { discDagenHint.textContent = ""; return; }
+      if (discDagen.length === 7) { discDagenHint.textContent = "Runs every day of the week."; return; }
+      var namen = discDagen.map(function (d) { return DAGNAMEN[d]; });
       var zin = namen.length === 1 ? namen[0]
               : namen.slice(0, -1).join(", ") + " and " + namen[namen.length - 1];
       discDagenHint.textContent = "Runs on " + zin + ".";
     }
 
-    /* De laatste dag kan niet uit: een korting die op geen enkele dag geldt
-       is geen korting. Dan staat die knop uit in plaats van je te laten
-       tikken op iets wat niet gebeurt. */
-    function zetDagenSlot() {
-      var aan = discDagenAan();
-      discDagKnoppen().forEach(function (k) {
-        k.disabled = aan.length === 1 && discDagAan(k);
+    function toonDagen() {
+      discDagenPil.textContent = "";
+      discDagen.forEach(function (d) {
+        var pil = document.createElement("span");
+        pil.className = "dagpil";
+        pil.dataset.dag = d;
+        pil.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>';
+        pil.appendChild(document.createTextNode(DAGNAMEN[d]));
+        discDagenPil.appendChild(pil);
       });
+      /* Of de knop, of de dagen met het potlood -- nooit allebei. */
+      var iets = discDagen.length > 0;
+      discDagenRij.hidden = !iets;
+      discDagenKnop.hidden = iets;
       zetDagenHint();
     }
 
@@ -2702,39 +2715,66 @@
       discDagenVak.hidden = !eigenDagen();
     });
 
+    /* ---- Het venster --------------------------------------------------- */
+    function kortDagVakjes() {
+      return [].slice.call(kortDagLijst.querySelectorAll("input"));
+    }
+
+    function zetKortDagTel() {
+      var aan = kortDagVakjes().filter(function (v) { return v.checked; }).length;
+      kortDagTel.textContent = aan + " " + (aan === 1 ? "day" : "days") + " selected";
+      /* Niets gekozen is geen korting op minder dagen maar geen korting. */
+      kortDagAdd.disabled = aan === 0;
+    }
+
+    function kortDagOpen() {
+      kortDagVakjes().forEach(function (v) { v.checked = discDagen.indexOf(v.value) !== -1; });
+      /* De eerste keer heet het toevoegen, daarna wijzigen: anders zegt het
+       venster dat je iets toevoegt terwijl je ook dingen weghaalt. Dat geldt
+       voor de knop net zo goed als voor de kop. */
+      var erStaatAl = discDagen.length > 0;
+      document.getElementById("dagen-title").textContent = erStaatAl ? "Change days" : "Add days";
+      kortDagAdd.textContent = erStaatAl ? "Save" : "Add";
+      zetKortDagTel();
+      kortDagVenster.hidden = false;
+    }
+
+    kortDagLijst.addEventListener("change", zetKortDagTel);
+
     discView.addEventListener("click", function (e) {
-      var knop = e.target.closest("[data-dag]");
-      if (!knop || knop.disabled) return;
-      zetDagAan(knop, !discDagAan(knop));
-      zetDagenSlot();
+      if (e.target.closest("[data-dagen-open]")) kortDagOpen();
+    });
+
+    kortDagAdd.addEventListener("click", function () {
+      discDagen = kortDagSorteer(kortDagVakjes().filter(function (v) { return v.checked; })
+                                        .map(function (v) { return v.value; }));
+      toonDagen();
+      kortDagVenster.hidden = true;
       /* Alsof je in een veld had getypt: de balk in de kop hoort het zo ook. */
       discWeekdays.dispatchEvent(new Event("input", { bubbles: true }));
     });
 
     function discDagenLeeg() {
       zetWeekdagen(false);
-      discDagKnoppen().forEach(function (k) { zetDagAan(k, true); });
-      zetDagenSlot();
+      discDagen = [];
+      toonDagen();
     }
 
     function bewaarDagen(rij) {
-      if (!eigenDagen()) {
+      if (!eigenDagen() || !discDagen.length) {
         delete rij.dataset.weekly;
         delete rij.dataset.dagen;
         return;
       }
       rij.dataset.weekly = "1";
-      rij.dataset.dagen = discDagenAan().map(function (k) { return k.dataset.dag; }).join(",");
+      rij.dataset.dagen = discDagen.join(",");
     }
 
     function herstelDagen(rij) {
       var eigen = rij.dataset.weekly === "1";
-      var dagen = (rij.dataset.dagen || "").split(",");
-      discDagKnoppen().forEach(function (k) {
-        zetDagAan(k, !eigen || dagen.indexOf(k.dataset.dag) !== -1);
-      });
+      discDagen = eigen ? kortDagSorteer((rij.dataset.dagen || "").split(",")) : [];
       zetWeekdagen(eigen);
-      zetDagenSlot();
+      toonDagen();
     }
 
     function bewaarWaarde(rij) {
