@@ -2693,8 +2693,7 @@
         var pil = document.createElement("span");
         pil.className = "dagpil";
         pil.dataset.dag = d;
-        pil.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg>';
-        pil.appendChild(document.createTextNode(DAGNAMEN[d]));
+        pil.textContent = DAGNAMEN[d];
         discDagenPil.appendChild(pil);
       });
       /* Of de knop, of de dagen met het potlood -- nooit allebei. */

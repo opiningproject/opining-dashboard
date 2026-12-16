@@ -3329,13 +3329,12 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .dagen__add { width: 100%; justify-content: center; gap: 8px; }
 .dagen__pillen { display: contents; }
 .dagpil {
-  display: inline-flex; align-items: center; gap: 6px;
+  display: inline-flex; align-items: center;
   height: 28px; padding: 0 10px;
   border-radius: var(--r-sm);
   background: var(--gray-100);
   font-size: var(--fs-sm); font-weight: 500; color: var(--text-strong);
 }
-.dagpil .icon { width: 14px; height: 14px; color: var(--text-muted); }
 /* Het potlood hoort bij de rij ervoor, niet bij de kaart: klein, en aan het
    eind zodat het meeloopt als de dagen over twee regels gaan. */
 .dagen__edit { width: 28px; height: 28px; }
