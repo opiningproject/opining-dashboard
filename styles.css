@@ -3326,11 +3326,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    zeven dagen staan er meestal vijf of zes, dus zou het halve scherm blauw
    worden voor de minst belangrijke rij. */
 .dagen { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-/* Een lege plek om iets neer te zetten, geen knop die om een beslissing
-   vraagt: daarom wit met een randje en niet gevuld. Tekst en teken ook
-   lichter dan op een gewone knop, zodat het uitnodigt in plaats van roept. */
-.dagen__add { width: 100%; justify-content: center; gap: 8px; font-weight: 500; }
-.dagen__add .icon { width: 18px; height: 18px; --sw: 1.5; }
+.dagen__add { width: 100%; justify-content: center; gap: 8px; }
 .dagen__pillen { display: contents; }
 .dagpil {
   display: inline-flex; align-items: center;
@@ -4021,6 +4017,12 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
   [data-pickset] .withbtn { display: none; }
   .pickadd { display: flex; justify-content: center; gap: 8px; width: 100%; }
 }
+/* Een lege plek om iets neer te zetten, geen knop die om een beslissing
+   vraagt: daarom wit met een randje en niet gevuld. Tekst en teken ook
+   lichter dan op een gewone knop, zodat het uitnodigt in plaats van roept.
+   Add days doet precies hetzelfde en deelt daarom deze regel. */
+.pickadd, .dagen__add { font-weight: 500; }
+.pickadd .icon, .dagen__add .icon { width: 18px; height: 18px; --sw: 1.5; }
 .picked { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--r-md); }
 .picked__row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
 .picked__row + .picked__row { border-top: 1px solid var(--border); }
