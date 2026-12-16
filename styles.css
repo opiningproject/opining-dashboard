@@ -3306,7 +3306,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .sched__field { position: relative; }
 .timelist {
   position: absolute; z-index: 40; top: calc(100% + 4px); left: 0;
-  width: 152px; max-height: 232px; padding: 4px;
+  width: 152px; max-height: 420px; padding: 4px;
   overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--r-md);

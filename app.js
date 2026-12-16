@@ -1974,6 +1974,10 @@
          tekentje ervoor staat er al, en de lijst hoort onder wat hij
          vervangt te hangen. */
       lijst.style.left = veld.offsetLeft + "px";
+      /* Eerst waar hij komt en hoe hoog hij wordt, dan pas naar de juiste
+         regel schuiven: schuiven rekent met de hoogte, en die staat hier
+         nog niet vast. */
+      tijdRichting(lijst, veld);
       /* Beginnen waar je staat: anders moet je vanaf middernacht naar
          beneden scrollen om te zien wat er nu is gekozen. */
       var nu = lijst.querySelector('[aria-selected="true"]') || tijdDichtstbij(lijst, veld.value);
@@ -1981,18 +1985,29 @@
         nu.classList.add("is-actief");
         lijst.scrollTop = nu.offsetTop - lijst.clientHeight / 2 + nu.offsetHeight / 2;
       }
-      tijdRichting(lijst, veld);
     }
 
-    /* Past hij niet onder het veld, dan klapt hij omhoog -- zoals de kalender
-       erboven dat ook doet. Past hij boven ook niet, dan blijft hij staan
-       waar hij stond: half zichtbaar onderaan is nog altijd beter dan half
-       zichtbaar bovenaan het venster. */
+    /* Zo lang als er plek is. Acht en veertig regels door een kiertje van
+       vijf is schuiven tot je het hebt; is er een half scherm vrij, dan mag
+       dat half scherm gebruikt worden.
+
+       Onder het veld als het daar past, anders erboven, en anders de kant
+       waar de meeste ruimte is. De hoogte volgt die keuze, met een bodem van
+       vijf regels zodat er altijd iets te kiezen valt. */
+    var TIJDLIJST_HOOG = 420;
+    var TIJDLIJST_LAAG = 160;
+
     function tijdRichting(lijst, veld) {
-      lijst.style.top = lijst.style.bottom = "";
-      var vak = lijst.getBoundingClientRect();
-      if (vak.bottom <= window.innerHeight - 8) return;
-      if (veld.getBoundingClientRect().top < vak.height + 14) return;
+      lijst.style.top = lijst.style.bottom = lijst.style.maxHeight = "";
+      var vv = veld.getBoundingClientRect();
+      var marge = 12;
+      var onder = window.innerHeight - vv.bottom - 4 - marge;
+      var boven = vv.top - 4 - marge;
+      var vol = Math.min(lijst.scrollHeight + 8, TIJDLIJST_HOOG);
+      var omlaag = onder >= vol || onder >= boven;
+      var ruimte = Math.max(TIJDLIJST_LAAG, Math.min(TIJDLIJST_HOOG, omlaag ? onder : boven));
+      lijst.style.maxHeight = ruimte + "px";
+      if (omlaag) return;
       lijst.style.top = "auto";
       lijst.style.bottom = "calc(100% + 4px)";
     }
