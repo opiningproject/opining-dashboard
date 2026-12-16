@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=865" />
+  <link rel="stylesheet" href="styles.css?v=866" />
 </head>
 <body>
 
@@ -2304,7 +2304,8 @@
                       <span class="sched__field">
                         <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
                         <label class="sr-only" for="disc-starttime">Start time</label>
-                        <input id="disc-starttime" type="time" data-sched-time />
+                        <input id="disc-starttime" type="time" data-sched-time autocomplete="off" aria-haspopup="listbox" aria-expanded="false" />
+                        <ul class="timelist" role="listbox" data-timelist hidden></ul>
                         <span class="sched__zone" data-sched-zone></span>
                       </span>
                     </div>
@@ -2338,7 +2339,8 @@
                       <span class="sched__field">
                         <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>
                         <label class="sr-only" for="disc-endtime">End time</label>
-                        <input id="disc-endtime" type="time" value="23:59" data-sched-time />
+                        <input id="disc-endtime" type="time" value="23:59" data-sched-time autocomplete="off" aria-haspopup="listbox" aria-expanded="false" />
+                        <ul class="timelist" role="listbox" data-timelist hidden></ul>
                         <span class="sched__zone" data-sched-zone></span>
                       </span>
                     </div>
@@ -8852,6 +8854,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=865"></script>
+  <script src="app.js?v=866"></script>
 </body>
 </html>

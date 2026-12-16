@@ -1907,6 +1907,160 @@
     }
     schedAanraak.addEventListener("change", schedStaand);
 
+    /* ---- Een tijd aanwijzen in plaats van typen ------------------------
+       Op een aanraakscherm staat het wiel van het toestel al klaar en is
+       dit alleen maar in de weg. Op een muisscherm niet: daar moet je vier
+       cijfers raken in een veld dat per cijfer verspringt. Dus een rooster
+       van halve uren om aan te wijzen, en typen blijft gewoon werken.
+
+       Middernacht en een minuut voor middernacht staan er met hun bedoeling
+       erbij: 12:00 AM zegt niet of je de dag begint of eindigt. */
+    var TIJDEN = (function () {
+      var rij = [];
+      for (var m = 0; m < 24 * 60; m += 30) rij.push(m);
+      rij.push(23 * 60 + 59);
+      return rij;
+    })();
+
+    function tijdWaarde(min) {
+      var twee = function (n) { return ("0" + n).slice(-2); };
+      return twee(Math.floor(min / 60)) + ":" + twee(min % 60);
+    }
+
+    /* In de klok van het toestel, net als de knop erboven: anders staat er
+       6:30 PM in de lijst en 18:30 in het veld. */
+    function tijdTekst(min) {
+      var d = new Date(2000, 0, 1, Math.floor(min / 60), min % 60);
+      var klok = d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      if (min === 0) return klok + " (start of day)";
+      if (min === 23 * 60 + 59) return klok + " (end of day)";
+      return klok;
+    }
+
+    function tijdLijstVul(lijst, waarde) {
+      lijst.textContent = "";
+      TIJDEN.forEach(function (min) {
+        var optie = document.createElement("li");
+        optie.setAttribute("role", "option");
+        optie.dataset.tijd = tijdWaarde(min);
+        optie.textContent = tijdTekst(min);
+        optie.setAttribute("aria-selected", String(optie.dataset.tijd === waarde));
+        lijst.appendChild(optie);
+      });
+    }
+
+    function tijdLijstVan(veld) { return veld.parentNode.querySelector("[data-timelist]"); }
+
+    function tijdLijstDicht(lijst) {
+      if (!lijst || lijst.hidden) return;
+      lijst.hidden = true;
+      var veld = lijst.parentNode.querySelector("[data-sched-time]");
+      if (veld) veld.setAttribute("aria-expanded", "false");
+    }
+
+    function tijdAlleDicht() {
+      document.querySelectorAll("[data-timelist]").forEach(tijdLijstDicht);
+    }
+
+    function tijdLijstOpen(veld) {
+      if (schedAanraak.matches) return;
+      var lijst = tijdLijstVan(veld);
+      if (!lijst || !lijst.hidden) return;
+      tijdAlleDicht();
+      tijdLijstVul(lijst, veld.value);
+      lijst.hidden = false;
+      veld.setAttribute("aria-expanded", "true");
+      /* Beginnen waar je staat: anders moet je vanaf middernacht naar
+         beneden scrollen om te zien wat er nu is gekozen. */
+      var nu = lijst.querySelector('[aria-selected="true"]') || tijdDichtstbij(lijst, veld.value);
+      if (nu) {
+        nu.classList.add("is-actief");
+        lijst.scrollTop = nu.offsetTop - lijst.clientHeight / 2 + nu.offsetHeight / 2;
+      }
+    }
+
+    /* Wie 18:20 typt staat tussen twee regels in; dan die ervoor. */
+    function tijdDichtstbij(lijst, waarde) {
+      if (!waarde) return lijst.firstChild;
+      var deel = waarde.split(":");
+      var min = (+deel[0]) * 60 + (+deel[1]);
+      var beste = null;
+      [].forEach.call(lijst.children, function (optie) {
+        var d = optie.dataset.tijd.split(":");
+        if ((+d[0]) * 60 + (+d[1]) <= min) beste = optie;
+      });
+      return beste || lijst.firstChild;
+    }
+
+    function tijdKies(veld, waarde) {
+      veld.value = waarde;
+      tijdLijstDicht(tijdLijstVan(veld));
+      /* Alsof je het had getypt: de knop erboven en de balk in de kop
+         horen het op dezelfde manier. */
+      veld.dispatchEvent(new Event("input", { bubbles: true }));
+      veld.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    document.addEventListener("pointerdown", function (e) {
+      var veld = e.target.closest("[data-sched-time]");
+      if (veld) { tijdLijstOpen(veld); return; }
+      if (!e.target.closest("[data-timelist]")) tijdAlleDicht();
+    });
+
+    document.addEventListener("click", function (e) {
+      var optie = e.target.closest("[data-timelist] [role='option']");
+      if (!optie) return;
+      var veld = optie.closest(".sched__field").querySelector("[data-sched-time]");
+      tijdKies(veld, optie.dataset.tijd);
+    });
+
+    /* Met de pijltjes door de lijst, Enter om te nemen, Escape om hem weg te
+       doen zonder iets te kiezen. Staat de lijst dicht, dan doet het veld
+       wat het altijd deed. */
+    document.addEventListener("keydown", function (e) {
+      var veld = e.target.closest && e.target.closest("[data-sched-time]");
+      if (!veld) return;
+      var lijst = tijdLijstVan(veld);
+      if (!lijst) return;
+      if (e.key === "Escape" && !lijst.hidden) {
+        /* Niet stopPropagation maar stopImmediatePropagation: de regel die
+           het hele paneel dichtdoet hangt ook aan het document, en die zou
+           anders alsnog aan de beurt komen. Escape doet een ding tegelijk. */
+        e.stopImmediatePropagation();
+        tijdLijstDicht(lijst);
+        return;
+      }
+      if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "Enter") return;
+      if (lijst.hidden) {
+        if (e.key === "Enter") return;
+        e.preventDefault();
+        tijdLijstOpen(veld);
+        return;
+      }
+      var actief = lijst.querySelector(".is-actief");
+      if (e.key === "Enter") {
+        if (!actief) return;
+        e.preventDefault();
+        tijdKies(veld, actief.dataset.tijd);
+        return;
+      }
+      e.preventDefault();
+      var volgende = !actief ? lijst.firstChild
+        : (e.key === "ArrowDown" ? actief.nextSibling : actief.previousSibling);
+      if (!volgende) return;
+      if (actief) actief.classList.remove("is-actief");
+      volgende.classList.add("is-actief");
+      /* Alleen schuiven als hij buiten beeld valt, anders springt de lijst
+         bij elke toets. */
+      var boven = volgende.offsetTop, onder = boven + volgende.offsetHeight;
+      if (boven < lijst.scrollTop) lijst.scrollTop = boven;
+      else if (onder > lijst.scrollTop + lijst.clientHeight) lijst.scrollTop = onder - lijst.clientHeight;
+    });
+
+    /* Klapt het hele paneel dicht, dan hoort de lijst niet open te blijven
+       hangen boven iets wat er niet meer is. */
+    schedAanraak.addEventListener("change", tijdAlleDicht);
+
     function schedOpen(wrap, open) {
       if (schedAanraak.matches) return;
       /* Er kan er maar een open staan: twee kalenders naast elkaar zegt niet
@@ -1916,6 +2070,7 @@
         ander.querySelector(".sched__panel").hidden = true;
         ander.querySelector("[data-sched-btn]").setAttribute("aria-expanded", "false");
       });
+      if (!open) wrap.querySelectorAll("[data-timelist]").forEach(tijdLijstDicht);
       wrap.querySelector(".sched__panel").hidden = !open;
       wrap.querySelector("[data-sched-btn]").setAttribute("aria-expanded", String(open));
       if (open) { wrap.schedToon = schedLees(wrap); schedKalender(wrap); schedRichting(wrap); }
