@@ -1734,6 +1734,7 @@
          keer afsprak. */
       document.getElementById("disc-buyqty").value = "1";
       document.getElementById("disc-getqty").value = "1";
+      discDagenLeeg();
       discRij = null;
       zetDiscActies(null);
       discTitel.value = "";
@@ -2639,6 +2640,94 @@
 
     discWaardeVeld.addEventListener("input", zetStapKnoppen);
 
+    /* ---- Alleen op bepaalde dagen -------------------------------------
+       Een korting die alleen op dinsdag geldt is geen andere soort korting;
+       het is dezelfde korting op minder dagen. Daarom staat hij bij wanneer
+       hij loopt, en kan elke soort hem gebruiken.
+
+       Dagen staan standaard alle zeven aan: zet je het vinkje en moest je
+       daarna nog zeven keer tikken voor je hetzelfde had, dan straft het
+       vinkje je voor het aanzetten. Nu haal je weg wat niet moet. */
+    var discWeekly = document.getElementById("disc-weekly");
+    var discDagenVak = discView.querySelector("[data-weekdays]");
+    var discDagenHint = discView.querySelector("[data-dagen-hint]");
+
+    function discDagKnoppen() {
+      return [].slice.call(discView.querySelectorAll("[data-dag]"));
+    }
+
+    function discDagenAan() {
+      return discDagKnoppen().filter(function (k) {
+        return k.getAttribute("aria-pressed") === "true";
+      });
+    }
+
+    /* In woorden wat je hebt staan: zeven losse knoppen zeggen samen iets
+       wat je anders moet aflezen. */
+    function zetDagenHint() {
+      var aan = discDagenAan();
+      if (aan.length === 7) { discDagenHint.textContent = "Runs every day of the week."; return; }
+      var namen = aan.map(function (k) { return k.textContent.trim(); });
+      var zin = namen.length === 1 ? namen[0]
+              : namen.slice(0, -1).join(", ") + " and " + namen[namen.length - 1];
+      discDagenHint.textContent = "Runs on " + zin + ".";
+    }
+
+    /* De laatste dag kan niet uit: een korting die op geen enkele dag geldt
+       is geen korting. Dan staat die knop uit in plaats van je te laten
+       tikken op iets wat niet gebeurt. */
+    function zetDagenSlot() {
+      var aan = discDagenAan();
+      discDagKnoppen().forEach(function (k) {
+        k.disabled = aan.length === 1 && k.getAttribute("aria-pressed") === "true";
+      });
+      zetDagenHint();
+    }
+
+    function zetWeekly(aan) {
+      discWeekly.checked = aan;
+      discDagenVak.hidden = !aan;
+    }
+
+    discWeekly.addEventListener("change", function () {
+      discDagenVak.hidden = !discWeekly.checked;
+    });
+
+    discView.addEventListener("click", function (e) {
+      var knop = e.target.closest("[data-dag]");
+      if (!knop || knop.disabled) return;
+      knop.setAttribute("aria-pressed", knop.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      zetDagenSlot();
+      /* Alsof je in een veld had getypt: de balk in de kop hoort het zo ook. */
+      discWeekly.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    function discDagenLeeg() {
+      zetWeekly(false);
+      discDagKnoppen().forEach(function (k) { k.setAttribute("aria-pressed", "true"); });
+      zetDagenSlot();
+    }
+
+    function bewaarDagen(rij) {
+      if (!discWeekly.checked) {
+        delete rij.dataset.weekly;
+        delete rij.dataset.dagen;
+        return;
+      }
+      rij.dataset.weekly = "1";
+      rij.dataset.dagen = discDagenAan().map(function (k) { return k.dataset.dag; }).join(",");
+    }
+
+    function herstelDagen(rij) {
+      var aan = rij.dataset.weekly === "1";
+      var dagen = (rij.dataset.dagen || "").split(",");
+      discDagKnoppen().forEach(function (k) {
+        k.setAttribute("aria-pressed", String(!aan || dagen.indexOf(k.dataset.dag) !== -1));
+      });
+      zetWeekly(aan);
+      zetDagenSlot();
+    }
+
     function bewaarWaarde(rij) {
       rij.dataset.val = document.getElementById("disc-value").value;
       rij.dataset.valkind = document.getElementById("disc-kind").value;
@@ -2776,6 +2865,7 @@
         var kortingsrij = discDoelRij("cart");
         zetDiscCel(kortingsrij, afgehaald, null);
         bewaarWaarde(kortingsrij);
+        bewaarDagen(kortingsrij);
         discBewaar.dataset.created = afgehaald + (nieuw ? " created" : " updated");
         naDiscBewaren();
         return;
@@ -2792,6 +2882,7 @@
         ruilrij.dataset.buyqty = document.getElementById("disc-buyqty").value;
         ruilrij.dataset.getqty = document.getElementById("disc-getqty").value;
         bewaarWaarde(ruilrij);
+        bewaarDagen(ruilrij);
         zetDiscCel(ruilrij, afspraak, null);
         discBewaar.dataset.created = afspraak + (nieuwBxgy ? " created" : " updated");
         naDiscBewaren();
@@ -2805,6 +2896,7 @@
         var prodrij = discDoelRij("products");
         zetDiscCel(prodrij, discWaarde("off") + " " + discBereik(namen), namen);
         bewaarWaarde(prodrij);
+        bewaarDagen(prodrij);
         /* Het soortteken volgt Applies to: een bord voor gerechten, het
            categorieteken voor categorieen. */
         var cat = discApplies.value === "categories";
@@ -2825,6 +2917,7 @@
         bonrij.dataset.code = naam;
         zetDiscCel(bonrij, discWaarde("off") + " subtotal", null);
         bewaarWaarde(bonrij);
+        bewaarDagen(bonrij);
       } else {
         zetDiscCel(bonrij, naam, null);
       }
@@ -2878,6 +2971,7 @@
       }
       if (soort === "cart") titel = "Amount off order";
       herstelWaarde(rij);
+      herstelDagen(rij);
       var stand = soort === "order" ? "code" : "auto";
       zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het

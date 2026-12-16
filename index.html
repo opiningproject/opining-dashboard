@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=843" />
+  <link rel="stylesheet" href="styles.css?v=844" />
 </head>
 <body>
 
@@ -2289,6 +2289,25 @@
                 <button class="btn btn--soft sched__add" type="button" id="disc-hasend" data-sched-add>
                   <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Set end date
                 </button>
+              </div>
+
+              <!-- Een korting die alleen op dinsdag geldt is geen andere soort
+                   korting, het is dezelfde korting op minder dagen. Daarom
+                   staat hij hier bij wanneer hij loopt en niet in het rijtje
+                   waar je kiest wat hij afhaalt. -->
+              <label class="choice choice--plain disc-herhaal"><input type="checkbox" id="disc-weekly" /><span>Weekly recurring discount</span></label>
+              <div class="field" data-weekdays hidden>
+                <span class="label" id="disc-dagen-label">Active weekdays</span>
+                <div class="dagen" role="group" aria-labelledby="disc-dagen-label">
+                  <button class="dag" type="button" aria-pressed="true" data-dag="mon">Monday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="tue">Tuesday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="wed">Wednesday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="thu">Thursday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="fri">Friday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="sat">Saturday</button>
+                  <button class="dag" type="button" aria-pressed="true" data-dag="sun">Sunday</button>
+                </div>
+                <p class="hint" data-dagen-hint></p>
               </div>
             </div>
 
@@ -8705,6 +8724,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=843"></script>
+  <script src="app.js?v=844"></script>
 </body>
 </html>
