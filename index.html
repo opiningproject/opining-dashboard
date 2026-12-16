@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=838" />
+  <link rel="stylesheet" href="styles.css?v=840" />
 </head>
 <body>
 
@@ -2035,7 +2035,7 @@
                 </div>
               </div>
 
-              <div class="subcard" data-pickset="target">
+              <div class="subcard">
                 <h3 class="subcard__title subcard__title--bxgy">At a discounted value</h3>
                 <div class="field-row" data-disc-valrow>
                   <div class="field" data-disc-kind>
@@ -2050,30 +2050,37 @@
                     <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
                   </div>
                 </div>
-                <!-- Waar de korting vanaf gaat: losse gerechten of hele
-                     categorieen. De keuze bepaalt waaruit het venster laat
-                     kiezen en welk teken de korting in de lijst krijgt. -->
-                <div class="field" data-disc-applies>
-                  <label class="label" for="disc-applies">Applies to</label>
-                  <select class="input" id="disc-applies">
-                    <option value="products">Specific products</option>
-                    <option value="categories">Specific categories</option>
-                  </select>
+              </div>
+            </div>
+
+            <!-- Hoeveel eraf gaat en waar hij vanaf gaat zijn twee vragen, en de
+                 tweede is de langste: een keuze tussen gerechten en categorieen,
+                 een zoekveld, en de lijst met wat je koos. Die hoort niet onder
+                 het bedrag aan te hangen maar op zichzelf te staan.
+                 De kiezer leest zijn zoekveld en zijn lijst op via data-pickset,
+                 dus dat haakje verhuist mee. -->
+            <div class="card" data-disc-card="applies" data-pickset="target">
+              <h2 class="card__title">Applies to</h2>
+              <div class="field" data-disc-applies>
+                <label class="label sr-only" for="disc-applies">Applies to</label>
+                <select class="input" id="disc-applies">
+                  <option value="products">Specific products</option>
+                  <option value="categories">Specific categories</option>
+                </select>
+              </div>
+              <div class="field" data-disc-scope>
+                <label class="label sr-only" for="disc-search">Search products</label>
+                <div class="withbtn">
+                  <span class="psearch__field">
+                    <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                    <input id="disc-search" type="search" placeholder="Search products" data-pick-search />
+                  </span>
+                  <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
                 </div>
-                <div class="field" data-disc-scope>
-                  <label class="label sr-only" for="disc-search">Search products</label>
-                  <div class="withbtn">
-                    <span class="psearch__field">
-                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                      <input id="disc-search" type="search" placeholder="Search products" data-pick-search />
-                    </span>
-                    <button class="btn btn--soft btn--sm" type="button" id="disc-browse" data-pick-browse>Browse</button>
-                  </div>
-                  <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
-                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                  </button>
-                  <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
-                </div>
+                <button class="btn btn--soft pickadd" type="button" data-pick-browse data-pick-add-label>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                </button>
+                <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
               </div>
             </div>
 
@@ -2270,10 +2277,10 @@
               </div>
             </div>
 
-            <div class="formfoot">
-              <button class="btn btn--ghost" type="button" data-back-view>Discard</button>
-              <button class="btn btn--primary" type="button" data-created="Discount created">Create discount</button>
-            </div>
+            <!-- Bewaren gebeurt in de balk in de kop, zoals overal waar je iets
+                 wijzigt. Deze knop blijft staan omdat hij weet wat bewaren hier
+                 betekent; de balk drukt hem in. -->
+            <button class="btn btn--primary" type="button" hidden data-disc-bewaar data-created="Discount created">Create discount</button>
           </section>
           <!-- ---------- VIEW: email campaigns ---------- -->
           <section class="view" data-view="email-campaigns" hidden>
@@ -8683,6 +8690,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=838"></script>
+  <script src="app.js?v=840"></script>
 </body>
 </html>

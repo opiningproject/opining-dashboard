@@ -217,6 +217,8 @@
   }
 
   function backToList() {
+    /* Wie de balk had overgenomen is hier weg, dus geeft hem terug. */
+    savebarVrij();
     /* De stand hoort bij het gerecht, niet bij de lijst. */
     var merkje = document.getElementById("page-badge");
     if (merkje) merkje.hidden = true;
@@ -1699,6 +1701,7 @@
     document.addEventListener("click", function (e) {
       var keuze = e.target.closest("#disctype-dialog [data-disc-type]");
       if (!keuze) return;
+      discVullen = true;
       var soort = keuze.dataset.discType;
       zetDiscSoort(soort);
       /* Alleen een voucher werkt met een code; de rest gaat vanzelf. */
@@ -1735,6 +1738,7 @@
         nu.getFullYear() + "-" + twee(nu.getMonth() + 1) + "-" + twee(nu.getDate());
       document.getElementById("disc-starttime").value = twee(nu.getHours()) + ":" + twee(nu.getMinutes());
       schedAlle();
+      discKlaarMetVullen();
     });
 
     /* ---- Wanneer een korting loopt ------------------------------------
@@ -2801,6 +2805,7 @@
       /* De teller opent zijn eigen lijstje, niet de korting. */
       if (e.target.closest(".codes__more")) return;
 
+      discVullen = true;
       discRij = rij;
       /* Wat er in de cel staat is de waarde van de korting; waar hij op
          slaat en hoe hij heet staan als kenmerk op de rij. */
@@ -2853,8 +2858,52 @@
       openPageSub("discount-new", titel);
       zetDiscActies(rij);
       schedAlle();
+      discKlaarMetVullen();
     });
 
+
+    /* ---- Bewaren staat in de balk in de kop ---------------------------
+       Zoals overal waar je iets wijzigt. Onderin de pagina stonden ze ook,
+       maar dan moet je eerst naar beneden om te zien dat er iets te bewaren
+       valt. De knop bestaat nog wel: hij weet wat bewaren hier betekent, en
+       de balk drukt hem in. */
+    var discVullen = false;
+
+    function discWijziging(e) {
+      /* Tijdens het vullen van het scherm verandert er van alles, maar niet
+         door de gebruiker; dan valt er ook niets te bewaren. */
+      if (discVullen) return;
+      if (e && zoekGebaar(e)) return;
+      if (e && e.target && e.target.matches && e.target.matches("[data-pick-search]")) return;
+      markUnsaved("Discount");
+    }
+    discView.addEventListener("input", discWijziging);
+    discView.addEventListener("change", discWijziging);
+
+    /* Wat je kiest komt uit een venster en niet uit een veld, dus is er geen
+       change om op te wachten. De lijstjes zelf zeggen wanneer er iets bij
+       komt of af gaat. */
+    var discKijker = new MutationObserver(function () { discWijziging(); });
+    discView.querySelectorAll("[data-pick-picked]").forEach(function (lijst) {
+      discKijker.observe(lijst, { childList: true });
+    });
+
+    /* De waarnemer meldt zich als microtaak, dus na dit blok. Het vlaggetje
+       gaat daarom een tik later uit, anders komt de balk alsnog op. */
+    function discKlaarMetVullen() {
+      setSavebar(false);
+      savebarClaim("discount");
+      setTimeout(function () { discVullen = false; }, 0);
+    }
+
+    savebar.addEventListener("click", function (e) {
+      if (savebarEigenaar !== "discount") return;
+      var actie = e.target.closest("[data-save]");
+      if (!actie) return;
+      /* De knop regelt de regel in de lijst, de terugkeer en de melding. */
+      if (actie.dataset.save === "save") discBewaar.click();
+      else backToList();
+    });
 
     /* ---- Een korting stilzetten of weggooien --------------------------
        Allebei horen ze bij een korting die er al is, dus staan ze achter
@@ -4206,6 +4255,7 @@
 
   /* Save legt de nieuwe volgorde vast; Discard zet elke rij terug waar hij stond. */
   savebar.addEventListener("click", function (e) {
+    if (savebarEigenaar) return;
     var actie = e.target.closest("[data-save]");
     if (!actie) return;
     if (actie.dataset.save === "save") { legVolgordeVast(); return; }
@@ -5803,6 +5853,22 @@
     savebar.hidden = !open;
     root.dataset.savebar = open ? "open" : "closed";
   }
+
+  /* De balk staat een keer in de kop en wordt door meer dan een scherm
+     gebruikt. De algemene afhandeling hieronder bewaart wat er in de
+     instellingen staat; een scherm dat zelf weet wat bewaren daar betekent
+     neemt de balk zolang over. Zonder dat zou Save twee dingen doen en zou
+     er twee keer een melding komen. */
+  var savebarEigenaar = null;
+  function savebarClaim(wie) { savebarEigenaar = wie; }
+  function savebarVrij() {
+    setSavebar(false);
+    /* Pas een tik later loslaten. Save van een eigen scherm sluit dat scherm,
+       en dat gebeurt midden in het klikje: de andere afhandelingen komen nog
+       langs en moeten nog zien dat de balk vergeven was. Anders bewaren zij
+       er alsnog overheen en staat er een tweede melding. */
+    setTimeout(function () { savebarEigenaar = null; }, 0);
+  }
   /* Zoeken en filteren verandert niets aan de zaak, alleen aan wat je ziet:
      een postcode opzoeken of een rekening terugvinden hoort dus niet in de
      balk. Dat gebeurt in een zoekbalk, in de kop van een lijst of in een
@@ -5896,6 +5962,7 @@
   overlay.addEventListener("change", showSavebar);
   overlay.addEventListener("input", showSavebar);
   savebar.addEventListener("click", function (e) {
+    if (savebarEigenaar) return;
     var actie = e.target.closest("[data-save]");
     if (!actie) return;
     if (actie.dataset.save === "save") {

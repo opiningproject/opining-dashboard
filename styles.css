@@ -3841,10 +3841,11 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="bxgy"] [data-disc-card="value"],
 [data-disc-type="cart"] [data-disc-card="value"],
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
-/* Kiezen waarop de korting slaat hoort bij losse producten; bij een hele
-   bestelling of de bezorging valt er niets te kiezen. */
-[data-disc-type]:not([data-disc-type="products"]) [data-disc-scope],
-[data-disc-type]:not([data-disc-type="products"]) [data-disc-applies] { display: none; }
+/* Kiezen waarop de korting slaat hoort bij losse gerechten; bij een hele
+   bestelling of de bezorging valt er niets te kiezen, dus staat die kaart
+   er alleen bij een productkorting. Bij Buy X get Y kiest de klant zelf
+   wat hij krijgt, en dat heeft zijn eigen kaart. */
+[data-disc-type="products"] [data-disc-card="applies"] { display: block; }
 /* Kies je hele categorieen, dan zou een categoriekeuze in het venster
    filteren op waar je al uit kiest. Die valt dan weg. */
 #pick-dialog[data-pickkind="categories"] .pick__by { display: none; }
