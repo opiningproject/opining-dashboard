@@ -2812,6 +2812,35 @@ button.codes__more:hover, .codes__more[aria-expanded="true"] { background: var(-
 .affix--post .affix__sym { right: 13px; }
 .affix--post .input { padding-right: 32px; }
 
+/* Met een stappenknopje erbij schuift het teken naar links: het hoort bij
+   het getal en niet bij de knoppen. De knoppen staan binnen de rand, zodat
+   het een veld blijft en geen veld met iets ernaast. */
+.affix--step .input { padding-right: 76px; }
+.affix--step .affix__sym { right: 62px; }
+/* De eigen pijltjes van de browser zouden naast de onze komen te staan. */
+.affix--step .input::-webkit-outer-spin-button,
+.affix--step .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.affix--step .input { -moz-appearance: textfield; }
+.stepper {
+  position: absolute; right: 4px;
+  display: flex; gap: 2px;
+}
+.stepper__btn {
+  display: flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px;
+  border: 0; border-radius: var(--r-sm);
+  background: var(--gray-100); color: var(--text-strong);
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.stepper__btn:hover { background: var(--gray-200); }
+.stepper__btn .icon { width: 14px; height: 14px; }
+/* Een knop die niets meer kan doen zegt dat, in plaats van stil te blijven
+   staan terwijl er niets gebeurt. */
+.stepper__btn:disabled { opacity: .4; cursor: default; }
+.stepper__btn:disabled:hover { background: var(--gray-100); }
+
+
 .withbtn { display: flex; align-items: center; gap: 10px; }
 .withbtn .input { min-width: 0; }
 /* Het zoekveld naast Browse is een gewoon invoerveld in een formulier: wit,

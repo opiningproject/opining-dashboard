@@ -1726,6 +1726,14 @@
       }
       discBewaar.textContent = "Create discount";
       discBewaar.dataset.created = "Discount created";
+      /* Een nieuwe korting begint leeg: een getal dat er al staat lees je als
+         een voorstel, en dan bewaar je het zonder erover na te denken. */
+      discWaardeVeld.value = "";
+      zetStapKnoppen();
+      /* En een afspraak begint bij een voor een, niet bij wat je de vorige
+         keer afsprak. */
+      document.getElementById("disc-buyqty").value = "1";
+      document.getElementById("disc-getqty").value = "1";
       discRij = null;
       zetDiscActies(null);
       discTitel.value = "";
@@ -2606,6 +2614,31 @@
       soort.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
+    /* ---- Het getal met een tikje bijstellen ---------------------------- */
+    var discWaardeVeld = document.getElementById("disc-value");
+
+    function zetStapKnoppen() {
+      var min = discWaardeVeld.min === "" ? null : Number(discWaardeVeld.min);
+      var nu = discWaardeVeld.value === "" ? null : Number(discWaardeVeld.value);
+      var omlaag = discView.querySelector('[data-step="-1"]');
+      if (omlaag) omlaag.disabled = nu === null || (min !== null && nu <= min);
+    }
+
+    discView.addEventListener("click", function (e) {
+      var stap = e.target.closest("[data-step]");
+      if (!stap) return;
+      var min = discWaardeVeld.min === "" ? null : Number(discWaardeVeld.min);
+      var nu = discWaardeVeld.value === "" ? null : Number(discWaardeVeld.value);
+      /* Uit het niets omhoog begint bij het laagste dat mag. */
+      var nieuw = nu === null ? (min === null ? 1 : min) : nu + Number(stap.dataset.step);
+      if (min !== null && nieuw < min) nieuw = min;
+      discWaardeVeld.value = String(nieuw);
+      /* Alsof je het zelf had getypt: de balk in de kop hoort het zo ook. */
+      discWaardeVeld.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+
+    discWaardeVeld.addEventListener("input", zetStapKnoppen);
+
     function bewaarWaarde(rij) {
       rij.dataset.val = document.getElementById("disc-value").value;
       rij.dataset.valkind = document.getElementById("disc-kind").value;
@@ -2617,6 +2650,7 @@
       /* Een oude regel kan nog euros dragen; bij gerechten kan dat niet meer. */
       zetWaardeSoort(discView.dataset.discType === "products"
         ? "pct" : (rij.dataset.valkind || "pct"));
+      zetStapKnoppen();
     }
 
     /* Hoeveel er af gaat, in woorden. Dat is wat er in de lijst staat. */

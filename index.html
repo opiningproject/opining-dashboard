@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=840" />
+  <link rel="stylesheet" href="styles.css?v=843" />
 </head>
 <body>
 
@@ -74,6 +74,7 @@
 
     <!-- Op het 20-raster, net als de sidebar- en settings-sets. -->
     <symbol id="i-plus" viewBox="0 0 20 20"><path d="M10 4.2v11.6M4.2 10h11.6"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 20 20"><path d="M4.2 10h11.6"/></symbol>
     <symbol id="i-plus-circle" viewBox="0 0 20 20"><circle cx="10" cy="10" r="7.3"/><path d="M10 6.7v6.6M6.7 10h6.6"/></symbol>
     <symbol id="i-copy" viewBox="0 0 20 20"><rect x="7" y="7" width="9.5" height="9.5" rx="2"/><path d="M13 7V5.5A2 2 0 0 0 11 3.5H5.5a2 2 0 0 0-2 2V11a2 2 0 0 0 2 2H7"/></symbol>
     <!-- Zelfde lijndikte als i-search-filter ernaast: die staat op een 31x13
@@ -2047,7 +2048,21 @@
                   </div>
                   <div class="field">
                     <label class="label sr-only" for="disc-value">Amount off</label>
-                    <span class="affix affix--post"><input class="input" id="disc-value" type="number" value="10" min="1" step="1" /><span class="affix__sym" aria-hidden="true" id="disc-unit">%</span></span>
+                    <!-- Een getal dat je met een of twee tegelijk bijstelt: dan is
+                         tikken sneller dan typen, en zie je meteen dat het een
+                         getal is en geen tekst. Het veld blijft gewoon te typen. -->
+                    <span class="affix affix--post affix--step">
+                      <input class="input" id="disc-value" type="number" value="" min="1" step="1" />
+                      <span class="affix__sym" aria-hidden="true" id="disc-unit">%</span>
+                      <span class="stepper">
+                        <button class="stepper__btn" type="button" data-step="-1" aria-label="Lower the amount" aria-controls="disc-value">
+                          <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+                        </button>
+                        <button class="stepper__btn" type="button" data-step="1" aria-label="Raise the amount" aria-controls="disc-value">
+                          <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+                        </button>
+                      </span>
+                    </span>
                   </div>
                 </div>
               </div>
@@ -8690,6 +8705,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=840"></script>
+  <script src="app.js?v=843"></script>
 </body>
 </html>
