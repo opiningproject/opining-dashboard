@@ -3307,25 +3307,38 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .timelist {
   position: absolute; z-index: 40; top: calc(100% + 4px); left: 0;
   width: 152px; max-height: 420px; padding: 4px;
-  overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--gray-300) transparent;
   border: 1px solid var(--border);
   border-radius: var(--r-md);
   background: var(--bg-surface);
   box-shadow: var(--shadow-lg);
 }
 .timelist[hidden] { display: none; }
+/* Dezelfde balk als in de zijkolom: een duimpje met een rand in de kleur
+   van het vlak eronder, zodat het zweeft in plaats van in een eigen gootje
+   te zitten. Zo blijven de hoeken van de lijst ook rond: een gevuld gootje
+   zet er een rechte kolom overheen. */
+.timelist::-webkit-scrollbar { width: 10px; }
+.timelist::-webkit-scrollbar-track { background: transparent; }
+.timelist::-webkit-scrollbar-thumb {
+  background: var(--gray-200);
+  border: 3px solid var(--bg-surface);
+  border-radius: var(--r-full);
+}
 .timelist li {
   padding: 7px 10px;
   border-radius: var(--r-sm);
   font-size: var(--fs-sm); color: var(--text);
   cursor: pointer;
 }
-/* Alleen onder de aanwijzer iets. Wat er al staat hoeft niet gemarkeerd: de
-   lijst opent erop, dus je kijkt er al naar, en een gekleurde regel tussen
-   48 andere trekt de aandacht naar wat je net wilde veranderen.
+/* Alleen onder de aanwijzer iets. Wat er al staat krijgt niets: de lijst
+   opent erop, dus je kijkt er al naar, en een gekleurde regel tussen acht
+   en veertig andere trekt de aandacht naar precies wat je wilde veranderen.
 
-   De regel waar de pijltjes op staan krijgt hetzelfde grijs als onder de
-   aanwijzer: met de pijltjes lopen is hetzelfde als eroverheen gaan. */
+   De regel waar de pijltjes op staan krijgt wel hetzelfde grijs, want daar
+   is het de enige manier om te zien waar je bent. Die klasse komt er dan
+   ook pas bij de eerste pijl, niet bij het openen. */
 .timelist li:hover,
 .timelist li.is-actief { background: var(--gray-100); }
 

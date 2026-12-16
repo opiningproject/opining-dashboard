@@ -1979,12 +1979,10 @@
          nog niet vast. */
       tijdRichting(lijst, veld);
       /* Beginnen waar je staat: anders moet je vanaf middernacht naar
-         beneden scrollen om te zien wat er nu is gekozen. */
-      var nu = lijst.querySelector('[aria-selected="true"]') || tijdDichtstbij(lijst, veld.value);
-      if (nu) {
-        nu.classList.add("is-actief");
-        lijst.scrollTop = nu.offsetTop - lijst.clientHeight / 2 + nu.offsetHeight / 2;
-      }
+         beneden scrollen om te zien wat er nu is gekozen. In beeld zetten
+         is genoeg -- aankleuren niet, dat is wat je komt veranderen. */
+      var nu = tijdDichtstbij(lijst, veld.value);
+      if (nu) lijst.scrollTop = nu.offsetTop - lijst.clientHeight / 2 + nu.offsetHeight / 2;
     }
 
     /* Zo lang als er plek is. Acht en veertig regels door een kiertje van
@@ -2078,7 +2076,9 @@
         return;
       }
       e.preventDefault();
-      var volgende = !actief ? lijst.firstChild
+      /* Zonder markering begint de eerste pijl bij de tijd die er staat:
+         springen naar middernacht zou je kwijtmaken waar je was. */
+      var volgende = !actief ? tijdDichtstbij(lijst, veld.value)
         : (e.key === "ArrowDown" ? actief.nextSibling : actief.previousSibling);
       if (!volgende) return;
       if (actief) actief.classList.remove("is-actief");
