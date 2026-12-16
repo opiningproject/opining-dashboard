@@ -2793,6 +2793,38 @@
       zetDagMerk(rij);
     }
 
+    /* ---- Wanneer hij begon blijft staan --------------------------------
+       De velden hoorden bij het scherm en niet bij de korting: wie een
+       bestaande korting opende kreeg vandaag te zien, of de datum van de
+       korting die hij daarvoor had bekeken. Een korting van maart zegt nu
+       maart, en je kunt hem nog steeds veranderen.
+
+       De tijd hoort erbij: zonder tijd verspringt een korting die om 18:06
+       begon naar middernacht zodra je hem opent. */
+    function schedVeld(id) { return document.getElementById(id); }
+
+    function bewaarPlanning(rij) {
+      rij.dataset.start = schedVeld("disc-start").value;
+      rij.dataset.starttime = schedVeld("disc-starttime").value;
+      if (discView.dataset.discEnd === "on" && schedVeld("disc-end").value) {
+        rij.dataset.end = schedVeld("disc-end").value;
+        rij.dataset.endtime = schedVeld("disc-endtime").value;
+      } else {
+        delete rij.dataset.end;
+        delete rij.dataset.endtime;
+      }
+    }
+
+    function herstelPlanning(rij) {
+      /* Leeg laten als de rij niets weet: schedAlle() zet er dan nu neer,
+         net als bij een nieuwe korting. */
+      schedVeld("disc-start").value = rij.dataset.start || "";
+      schedVeld("disc-starttime").value = rij.dataset.starttime || "";
+      schedVeld("disc-end").value = rij.dataset.end || "";
+      schedVeld("disc-endtime").value = rij.dataset.endtime || "23:59";
+      discView.dataset.discEnd = rij.dataset.end ? "on" : "off";
+    }
+
     function herstelDagen(rij) {
       var eigen = rij.dataset.weekly === "1";
       discDagen = eigen ? kortDagSorteer((rij.dataset.dagen || "").split(",")) : [];
@@ -3090,6 +3122,7 @@
         zetDiscCel(kortingsrij, afgehaald, null);
         bewaarWaarde(kortingsrij);
         bewaarDagen(kortingsrij);
+        bewaarPlanning(kortingsrij);
         discBewaar.dataset.created = afgehaald + (nieuw ? " created" : " updated");
         naDiscBewaren();
         return;
@@ -3106,6 +3139,7 @@
         ruilrij.dataset.getqty = document.getElementById("disc-getqty").value;
         bewaarWaarde(ruilrij);
         bewaarDagen(ruilrij);
+        bewaarPlanning(ruilrij);
         zetDiscCel(ruilrij, afspraak, null);
         discBewaar.dataset.created = afspraak + (nieuwBxgy ? " created" : " updated");
         naDiscBewaren();
@@ -3127,6 +3161,7 @@
         /* Na het soortteken: het dagmerkje hangt in diezelfde cel, en die
            regel hierboven schrijft hem helemaal opnieuw. */
         bewaarDagen(prodrij);
+        bewaarPlanning(prodrij);
         discBewaar.dataset.created = "Discount " + (nieuwProd ? "created" : "updated");
         naDiscBewaren();
         return;
@@ -3145,6 +3180,7 @@
         zetDiscCel(bonrij, naam, null);
       }
       bewaarDagen(bonrij);
+      bewaarPlanning(bonrij);
       /* De melding noemt wat er nu staat, niet wat er stond. */
       discBewaar.dataset.created = naam + (nieuweBon ? " created" : " updated");
       naDiscBewaren();
@@ -3196,6 +3232,7 @@
       if (soort === "cart") titel = "Amount off order";
       herstelWaarde(rij);
       herstelDagen(rij);
+      herstelPlanning(rij);
       var stand = soort === "order" ? "code" : "auto";
       zetDiscMethode(stand);
       /* De naam staat in de code of in het titelveld, nooit in allebei; het

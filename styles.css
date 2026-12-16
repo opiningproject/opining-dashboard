@@ -3390,6 +3390,20 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
     border: 0; border-radius: 0; background: none;
   }
   .sched__field:focus-within { box-shadow: none; }
+  /* Het tekentje en de tekst midden op dezelfde regel. Dat lukt alleen als
+     ze even hoog zijn: twee vakken van 16 die allebei door dezelfde rij
+     gecentreerd worden staan gelijk, ongeacht waar de browser de waarde
+     van een datumveld binnenin neerzet.
+
+     De duw van 0.125em onderaan hoort bij het hoge veld op een muisscherm,
+     waar de tekst in 34px ruimte zweeft. Hier maakt hij het vak juist
+     ongelijk aan het tekentje ernaast, en dus de tekst scheef. */
+  .sched__field > .icon { align-self: center; }
+  .sched__field input {
+    height: 16px;
+    padding: 0;
+    line-height: 16px;
+  }
   /* De datum zo breed als hij is, de tijd krijgt de rest zodat de tijdzone
      tegen de rechterrand kan staan. */
   .sched__field:first-child { flex: 0 1 auto; min-width: 0; }
