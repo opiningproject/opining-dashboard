@@ -2681,10 +2681,7 @@
     function zetDagenHint() {
       if (!discDagen.length) { discDagenHint.textContent = ""; return; }
       if (discDagen.length === 7) { discDagenHint.textContent = "Runs every day of the week."; return; }
-      var namen = discDagen.map(function (d) { return DAGNAMEN[d]; });
-      var zin = namen.length === 1 ? namen[0]
-              : namen.slice(0, -1).join(", ") + " and " + namen[namen.length - 1];
-      discDagenHint.textContent = "Runs on " + zin + ".";
+      discDagenHint.textContent = "Runs on " + dagenZin(discDagen, "") + ".";
     }
 
     function toonDagen() {
@@ -2759,14 +2756,51 @@
       toonDagen();
     }
 
+    /* Op de lijst een merkje in de Type-kolom, naast het teken van de soort.
+       Daar staat al zo een merkje voor een korting die maar voor een groep
+       klanten geldt, dus is dit dezelfde plek en niet een nieuwe.
+
+       De kringloop en niet de kalender: een kalender zegt op deze regel al
+       dat er een begin- of einddatum is, en wat deze korting onderscheidt is
+       dat hij terugkomt. Welke dagen staat in de titel, want een pictogram
+       van zeven dagen bestaat niet. */
+    function dagenZin(dagen, achtervoegsel) {
+      var namen = dagen.map(function (d) { return DAGNAMEN[d] + achtervoegsel; });
+      return namen.length === 1 ? namen[0]
+           : namen.slice(0, -1).join(", ") + " and " + namen[namen.length - 1];
+    }
+
+    function zetDagMerk(rij) {
+      var vak = rij.querySelector(".dtype");
+      if (!vak) return;
+      var oud = vak.querySelector("[data-dagmerk]");
+      if (oud) oud.parentNode.removeChild(oud);
+      if (rij.dataset.weekly !== "1") return;
+      var tekst = dagenZin(kortDagSorteer((rij.dataset.dagen || "").split(",")), "s") + " only";
+      var merk = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      merk.setAttribute("class", "icon");
+      merk.setAttribute("role", "img");
+      merk.setAttribute("aria-label", tekst);
+      merk.setAttribute("data-dagmerk", "");
+      var titel = document.createElementNS("http://www.w3.org/2000/svg", "title");
+      titel.textContent = tekst;
+      var gebruik = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      gebruik.setAttribute("href", "#i-refresh");
+      merk.appendChild(titel);
+      merk.appendChild(gebruik);
+      vak.appendChild(merk);
+    }
+
     function bewaarDagen(rij) {
       if (!eigenDagen() || !discDagen.length) {
         delete rij.dataset.weekly;
         delete rij.dataset.dagen;
+        zetDagMerk(rij);
         return;
       }
       rij.dataset.weekly = "1";
       rij.dataset.dagen = discDagen.join(",");
+      zetDagMerk(rij);
     }
 
     function herstelDagen(rij) {
@@ -2944,13 +2978,15 @@
         var prodrij = discDoelRij("products");
         zetDiscCel(prodrij, discWaarde("off") + " " + discBereik(namen), namen);
         bewaarWaarde(prodrij);
-        bewaarDagen(prodrij);
         /* Het soortteken volgt Applies to: een bord voor gerechten, het
            categorieteken voor categorieen. */
         var cat = discApplies.value === "categories";
         var woord = cat ? (namen.length > 1 ? "Categories" : "Category")
                         : (namen.length > 1 ? "Products" : "Product");
         prodrij.cells[2].innerHTML = discTeken(cat ? "i-categories" : "i-menu-item", woord);
+        /* Na het soortteken: het dagmerkje hangt in diezelfde cel, en die
+           regel hierboven schrijft hem helemaal opnieuw. */
+        bewaarDagen(prodrij);
         discBewaar.dataset.created = "Discount " + (nieuwProd ? "created" : "updated");
         naDiscBewaren();
         return;
@@ -2965,10 +3001,10 @@
         bonrij.dataset.code = naam;
         zetDiscCel(bonrij, discWaarde("off") + " subtotal", null);
         bewaarWaarde(bonrij);
-        bewaarDagen(bonrij);
       } else {
         zetDiscCel(bonrij, naam, null);
       }
+      bewaarDagen(bonrij);
       /* De melding noemt wat er nu staat, niet wat er stond. */
       discBewaar.dataset.created = naam + (nieuweBon ? " created" : " updated");
       naDiscBewaren();
