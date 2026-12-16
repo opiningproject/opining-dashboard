@@ -4131,8 +4131,8 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    vraagt: daarom wit met een randje en niet gevuld. Tekst en teken ook
    lichter dan op een gewone knop, zodat het uitnodigt in plaats van roept.
    Add days doet precies hetzelfde en deelt daarom deze regel. */
-.pickadd, .dagen__add { font-weight: 500; }
-.pickadd .icon, .dagen__add .icon { width: 18px; height: 18px; --sw: 1.5; }
+.pickadd, .dagen__add, .trap__add { font-weight: 500; }
+.pickadd .icon, .dagen__add .icon, .trap__add .icon { width: 18px; height: 18px; --sw: 1.5; }
 .picked { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--r-md); }
 .picked__row { display: flex; align-items: center; gap: 14px; padding: 8px 12px; }
 .picked__row + .picked__row { border-top: 1px solid var(--border); }
@@ -5585,6 +5585,21 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .subcard__lead + .field, .subcard__lead + .field-row { margin-top: 14px; }
 .card__title + .subcard { margin-top: 14px; }
 .subcard + .subcard { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+
+/* Een trede: een bedrag met zijn eigen lijstje eronder. Hij springt in en
+   krijgt een streep ervoor, zodat je ziet dat hij hoort bij de keuze erboven
+   en er niet naast staat. */
+.trappen { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+.trap { padding-left: 14px; border-left: 2px solid var(--border); }
+.trap__kop { display: flex; align-items: flex-end; gap: 8px; }
+.trap__kop > .field { flex: 1 1 auto; }
+.trap__kop > .icon-btn { margin-bottom: 3px; }
+.trap > .subcard__lead { margin-top: 12px; }
+/* Niet de vorm van .pickadd lenen: die knop is de telefoonversie van Browse
+   en staat op een muisscherm met opzet uit. Deze hoort er altijd te zijn, dus
+   krijgt hij de vorm van Add days -- over de hele breedte, tekst in het
+   midden. */
+.trap__add { display: flex; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; }
 [data-disc-type]:not([data-disc-type="bxgy"]) [data-disc-card="value"] > .subcard {
   margin-top: 14px; padding-top: 0; border-top: 0;
 }

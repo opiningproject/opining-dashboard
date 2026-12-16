@@ -1745,6 +1745,7 @@
       zetKoopSoort("qty");
       zetKoopBereik();
       zetKrijgtZin();
+      trapLeeg();
       discDagenLeeg();
       discRij = null;
       zetDiscActies(null);
@@ -3079,8 +3080,11 @@
       var pct = document.getElementById("disc-kind").value === "pct";
       var eraf = gratis() || (pct && getal >= 100) ? "free"
                : "at " + (pct ? getal + "%" : "\u20AC " + getal.toFixed(2).replace(".", ",")) + " off";
+      /* Met treden erbij een plus achter het bedrag: dan zie je in de lijst
+         dat er boven dit bedrag nog iets gebeurt. */
+      var meer = discView.dataset.discBuys === "amount" && trapRijen().length ? "+" : "";
       var voorwaarde = discView.dataset.discBuys === "amount"
-        ? "Spend \u20AC " + (koopBedrag() || 0).toFixed(2).replace(".", ",")
+        ? "Spend \u20AC " + (koopBedrag() || 0).toFixed(2).replace(".", ",") + meer
         : "Buy " + stuks("disc-buyqty");
       return voorwaarde + ", get " + stuks("disc-getqty") + " " + eraf;
     }
@@ -3204,6 +3208,7 @@
       /* Een bedrag besteed je, dat koop je niet. */
       discView.querySelector("[data-buys-title]").textContent =
         soort === "amount" ? "Customer spends" : "Customer buys";
+      trapStand();
     }
 
     /* Bij All products telt alles mee, dus is er niets te kiezen en staat de
@@ -3216,6 +3221,109 @@
     function koopBedrag() {
       return parseFloat(document.getElementById("disc-buyamount").value);
     }
+
+    /* ---- Treden: meer bedragen, meer keuze ----------------------------
+
+       Een trede komt bij de vorige en vervangt hem niet: wat je bij het
+       eerste bedrag mocht kiezen, mag je bij een hoger bedrag nog steeds.
+       Zou een trede de vorige vervangen, dan moest je bij elk bedrag de
+       hele lijst opnieuw invullen, en lopen die lijsten uit elkaar zodra
+       er een gerecht verandert. */
+    var trapVak = discView.querySelector("[data-trappen]");
+    var trapKnop = discView.querySelector("[data-trap-add]");
+    var trapSjabloon = document.getElementById("trap-sjabloon");
+    var trapTeller = 0;
+
+    /* Treden horen bij een bedrag. Bij een aantal stuks zegt "Add amount"
+       niets, dus staat de knop er dan niet. */
+    function trapStand() {
+      var aan = discView.dataset.discBuys === "amount";
+      trapKnop.hidden = !aan;
+      trapVak.hidden = !aan || !trapVak.children.length;
+    }
+
+    function trapRijen() {
+      return [].slice.call(trapVak.children);
+    }
+
+    function trapVeld(rij) {
+      return rij.querySelector("[data-trap-bedrag]");
+    }
+
+    function trapLees() {
+      return trapRijen().map(function (rij) {
+        return {
+          bedrag: parseFloat(trapVeld(rij).value),
+          items: pickNamen(PICKVAKKEN[rij.dataset.pickset])
+        };
+      });
+    }
+
+    function trapMaak(bedrag, namen) {
+      var naam = "trap" + ++trapTeller;
+      var rij = trapSjabloon.content.firstElementChild.cloneNode(true);
+      rij.dataset.pickset = naam;
+      var veld = trapVeld(rij);
+      veld.id = "disc-" + naam;
+      rij.querySelector("label").setAttribute("for", veld.id);
+      if (bedrag) veld.value = bedrag;
+      trapVak.appendChild(rij);
+      /* Het kiesvak bestaat pas nu, dus moet het zich nu aanmelden: de
+         andere drie staan al in de pagina als app.js begint. */
+      PICKVAKKEN[naam] = {
+        naam: naam,
+        zoek: rij.querySelector("[data-pick-search]"),
+        lijst: rij.querySelector("[data-pick-picked]")
+      };
+      if (namen) namen.split(";").forEach(function (item) {
+        voegGekozen(item, pickItemVan(item).meta, PICKVAKKEN[naam]);
+      });
+      trapStand();
+      return rij;
+    }
+
+    function trapWeg(rij) {
+      var naam = rij.dataset.pickset;
+      /* Afmelden, anders blijft een weggehaalde trede meetellen bij het
+         nakijken en bij het leegmaken van het formulier. */
+      if (pickActief === PICKVAKKEN[naam]) pickActief = PICKVAKKEN.target;
+      delete PICKVAKKEN[naam];
+      rij.remove();
+      trapStand();
+    }
+
+    function trapLeeg() {
+      trapRijen().forEach(trapWeg);
+    }
+
+    function trapBewaar() {
+      /* Op bedrag op volgorde: de volgorde volgt uit het getal, dus hoeft
+         niemand te slepen. JSON omdat een trede twee dingen is; de lijsten
+         met puntkomma, net als overal. */
+      return JSON.stringify(trapLees()
+        .sort(function (x, y) { return x.bedrag - y.bedrag; })
+        .map(function (t) { return [t.bedrag, t.items.join(";")]; }));
+    }
+
+    function trapHerstel(bewaard) {
+      trapLeeg();
+      if (!bewaard) return;
+      try {
+        JSON.parse(bewaard).forEach(function (t) { trapMaak(t[0], t[1]); });
+      } catch (e) { /* Een onleesbare regel is beter dan een kapot scherm. */ }
+    }
+
+    discView.addEventListener("click", function (e) {
+      if (e.target.closest("[data-trap-add]")) {
+        trapVeld(trapMaak("", "")).focus();
+        return;
+      }
+      var weg = e.target.closest("[data-trap-weg]");
+      if (weg) {
+        trapWeg(weg.closest("[data-pickset]"));
+        discHerzie();
+      }
+    });
 
     /* Tot tien in woorden, daarboven in cijfers: "choose fourteen of the
        following" leest slechter dan 14, en zo ver komt een gerecht toch niet. */
@@ -3234,6 +3342,7 @@
       buys:   { veld: function () { return document.getElementById("disc-buysearch"); } },
       gets:   { veld: function () { return document.getElementById("disc-getsearch"); } },
       bedrag: { veld: function () { return document.getElementById("disc-buyamount"); } },
+      trap:   { veld: function () { return null; } },
       dagen:  { veld: function () { return null; } }
     };
 
@@ -3284,6 +3393,22 @@
         }
         if (!pickNamen(PICKVAKKEN.gets).length) {
           mist.push({ sleutel: "gets", tekst: "Products the customer gets must be added" });
+        }
+        /* Een trede met een leeg bedrag of zonder gerechten gaat nooit open.
+           Eenmaal melden per soort fout: drie lege treden zijn een probleem,
+           geen drie. */
+        if (discView.dataset.discBuys === "amount") {
+          var gezien = [koopBedrag()];
+          var geenBedrag = false, dubbel = false, geenItems = false;
+          trapLees().forEach(function (trap) {
+            if (!(trap.bedrag > 0)) geenBedrag = true;
+            else if (gezien.indexOf(trap.bedrag) !== -1) dubbel = true;
+            else gezien.push(trap.bedrag);
+            if (!trap.items.length) geenItems = true;
+          });
+          if (geenBedrag) mist.push({ sleutel: "trap", tekst: "Every amount must be more than 0" });
+          if (dubbel) mist.push({ sleutel: "trap", tekst: "Each amount can only be used once" });
+          if (geenItems) mist.push({ sleutel: "trap", tekst: "Every amount needs at least one product" });
         }
       }
       /* Specifieke dagen zonder dagen is hetzelfde als geen korting: hij
@@ -3399,6 +3524,7 @@
         ruilrij.dataset.buysmode = discView.dataset.discBuys;
         ruilrij.dataset.buyamount = document.getElementById("disc-buyamount").value;
         ruilrij.dataset.buyscope = document.getElementById("disc-buyscope").value;
+        ruilrij.dataset.traps = discView.dataset.discBuys === "amount" ? trapBewaar() : "";
         bewaarWaarde(ruilrij);
         bewaarDagen(ruilrij);
         bewaarPlanning(ruilrij);
@@ -3495,6 +3621,7 @@
         zetKoopSoort(rij.dataset.buysmode || "qty");
         zetKoopBereik();
         zetKrijgtZin();
+        trapHerstel(rij.dataset.traps);
       }
       if (soort === "cart") titel = "Amount off order";
       herstelWaarde(rij);
