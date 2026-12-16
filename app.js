@@ -2659,7 +2659,6 @@
 
     var discWeekdays  = document.getElementById("disc-weekdays");
     var discDagenVak  = discView.querySelector("[data-weekdays]");
-    var discDagenHint = discView.querySelector("[data-dagen-hint]");
     var discDagenRij  = discView.querySelector("[data-dagen-rij]");
     var discDagenPil  = discView.querySelector("[data-dagen-pillen]");
     var discDagenKnop = discView.querySelector(".dagen__add");
@@ -2676,14 +2675,6 @@
       return DAGVOLGORDE.filter(function (d) { return lijst.indexOf(d) !== -1; });
     }
 
-    /* In woorden wat er staat: losse pillen zeggen samen iets wat je anders
-       moet aflezen. */
-    function zetDagenHint() {
-      if (!discDagen.length) { discDagenHint.textContent = ""; return; }
-      if (discDagen.length === 7) { discDagenHint.textContent = "Runs every day of the week."; return; }
-      discDagenHint.textContent = "Runs on " + dagenZin(discDagen, "") + ".";
-    }
-
     function toonDagen() {
       discDagenPil.textContent = "";
       discDagen.forEach(function (d) {
@@ -2697,7 +2688,6 @@
       var iets = discDagen.length > 0;
       discDagenRij.hidden = !iets;
       discDagenKnop.hidden = iets;
-      zetDagenHint();
     }
 
     function eigenDagen() { return discWeekdays.value === "some"; }

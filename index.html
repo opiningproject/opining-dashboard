@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=856" />
+  <link rel="stylesheet" href="styles.css?v=858" />
 </head>
 <body>
 
@@ -2097,7 +2097,6 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
                   </button>
                 </div>
-                <p class="hint" data-dagen-hint></p>
               </div>
             </div>
 
@@ -7554,6 +7553,11 @@
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="dagen-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="dagen-title">Add days</h2>
+        <span class="dialog__acts">
+          <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </span>
       </div>
       <div class="dialog__body pickbody">
         <ul class="picklines" id="dagen-list">
@@ -7603,8 +7607,8 @@
       </div>
       <div class="dialog__foot pick__foot">
         <span class="pick__count" id="dagen-count">0 days selected</span>
-        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
-        <button class="btn btn--primary" type="button" id="dagen-add" disabled>Add</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary btn--sm" type="button" id="dagen-add" disabled>Add</button>
       </div>
     </div>
   </div>
@@ -8801,6 +8805,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=856"></script>
+  <script src="app.js?v=858"></script>
 </body>
 </html>
