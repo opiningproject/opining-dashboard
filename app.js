@@ -1681,6 +1681,12 @@
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
+      /* Gratis hoort bij wat je erbij krijgt. Bij de andere soorten staat de
+         regel er niet, en blijft hij ook niet staan van een vorige keer. */
+      var gratisOptie = discView.querySelector('#disc-kind option[value="free"]');
+      gratisOptie.hidden = soort !== "bxgy";
+      if (soort !== "bxgy" && gratis()) zetWaardeSoort("pct");
+      zetGratis();
       /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
          niet in euros achterblijven van een vorige keer. */
       if (soort === "products") zetWaardeSoort("pct");
@@ -1734,6 +1740,10 @@
          keer afsprak. */
       document.getElementById("disc-buyqty").value = "1";
       document.getElementById("disc-getqty").value = "1";
+      document.getElementById("disc-buyamount").value = "";
+      document.getElementById("disc-buyscope").value = "some";
+      zetKoopSoort("qty");
+      zetKoopBereik();
       discDagenLeeg();
       discRij = null;
       zetDiscActies(null);
@@ -2803,6 +2813,17 @@
       soort.dispatchEvent(new Event("change", { bubbles: true }));
     }
 
+    function gratis() {
+      return document.getElementById("disc-kind").value === "free";
+    }
+
+    /* Gratis is geen getal. Het veld eronder weghalen scheelt niet alleen een
+       leeg vak: zolang het er staat vraagt het om een percentage, en 100%
+       intypen is dezelfde afspraak twee keer opschrijven. */
+    function zetGratis() {
+      discView.querySelector("[data-disc-valfield]").hidden = gratis();
+    }
+
     /* ---- Het getal met een tikje bijstellen ---------------------------- */
     var discWaardeVeld = document.getElementById("disc-value");
 
@@ -3026,6 +3047,9 @@
     }
 
     function herstelWaarde(rij) {
+      /* Eerst dit, want gratis bewaart geen getal: op een leeg getal afgaan
+         zou de keuze laten vallen. */
+      if (rij.dataset.valkind === "free") { zetWaardeSoort("free"); return; }
       if (!rij.dataset.val) return;
       document.getElementById("disc-value").value = rij.dataset.val;
       /* Een oude regel kan nog euros dragen; bij gerechten kan dat niet meer. */
@@ -3052,9 +3076,12 @@
       }
       var getal = Number(document.getElementById("disc-value").value) || 0;
       var pct = document.getElementById("disc-kind").value === "pct";
-      var eraf = pct && getal >= 100 ? "free"
+      var eraf = gratis() || (pct && getal >= 100) ? "free"
                : "at " + (pct ? getal + "%" : "\u20AC " + getal.toFixed(2).replace(".", ",")) + " off";
-      return "Buy " + stuks("disc-buyqty") + ", get " + stuks("disc-getqty") + " " + eraf;
+      var voorwaarde = discView.dataset.discBuys === "amount"
+        ? "Spend \u20AC " + (koopBedrag() || 0).toFixed(2).replace(".", ",")
+        : "Buy " + stuks("disc-buyqty");
+      return voorwaarde + ", get " + stuks("disc-getqty") + " " + eraf;
     }
 
     /* Waar een korting vanaf gaat, in een paar woorden: de naam zelf als het
@@ -3165,11 +3192,36 @@
     /* Per fout: de regel onder het veld, en het veld dat de rode rand
        krijgt. De dagen hebben geen veld -- daar staat een knop -- dus
        blijft het bij de regel eronder. */
+    /* Genoeg stuks of genoeg geld: dezelfde korting, een andere voorwaarde.
+       Daarom staat deze keuze in het blok zelf en niet als een eigen soort
+       in het keuzevenster -- anders komt er een regel bij zodra er een
+       voorwaarde bij komt, en lijken ze in de lijst allemaal op elkaar. */
+    function zetKoopSoort(soort) {
+      discView.dataset.discBuys = soort;
+      var knop = discView.querySelector('input[name="disc-buys"][value="' + soort + '"]');
+      if (knop) knop.checked = true;
+      /* Een bedrag besteed je, dat koop je niet. */
+      discView.querySelector("[data-buys-title]").textContent =
+        soort === "amount" ? "Customer spends" : "Customer buys";
+    }
+
+    /* Bij All products telt alles mee, dus is er niets te kiezen en staat de
+       zoeker in de weg. */
+    function zetKoopBereik() {
+      var alles = document.getElementById("disc-buyscope").value === "all";
+      discView.querySelector("[data-buys-pick]").hidden = alles;
+    }
+
+    function koopBedrag() {
+      return parseFloat(document.getElementById("disc-buyamount").value);
+    }
+
     var DISC_FOUTEN = {
       value:  { veld: function () { return discWaardeVeld; } },
       target: { veld: function () { return document.getElementById("disc-search"); } },
       buys:   { veld: function () { return document.getElementById("disc-buysearch"); } },
       gets:   { veld: function () { return document.getElementById("disc-getsearch"); } },
+      bedrag: { veld: function () { return document.getElementById("disc-buyamount"); } },
       dagen:  { veld: function () { return null; } }
     };
 
@@ -3197,9 +3249,12 @@
     function discWatMist() {
       var mist = [];
       var soort = discView.dataset.discType;
-      /* Een korting van niets is geen korting. */
+      /* Een korting van niets is geen korting. Gratis is de uitzondering:
+         daar staat het bedrag al in het woord. */
       var getal = parseFloat(discWaardeVeld.value);
-      if (!discWaardeVeld.value.trim()) {
+      if (gratis()) {
+        /* Niets in te vullen, dus niets na te kijken. */
+      } else if (!discWaardeVeld.value.trim()) {
         mist.push({ sleutel: "value", tekst: "Discount value can’t be blank" });
       } else if (!(getal > 0)) {
         mist.push({ sleutel: "value", tekst: "Discount value must be more than 0" });
@@ -3208,7 +3263,11 @@
         mist.push({ sleutel: "target", tekst: discDoelWoord() + " must be added" });
       }
       if (soort === "bxgy") {
-        if (!pickNamen(PICKVAKKEN.buys).length) {
+        if (discView.dataset.discBuys === "amount" && !(koopBedrag() > 0)) {
+          mist.push({ sleutel: "bedrag", tekst: "Minimum purchase amount must be more than 0" });
+        }
+        /* Bij All products hoeft er niets gekozen te worden: dan telt alles. */
+        if (document.getElementById("disc-buyscope").value !== "all" && !pickNamen(PICKVAKKEN.buys).length) {
           mist.push({ sleutel: "buys", tekst: "Products the customer buys must be added" });
         }
         if (!pickNamen(PICKVAKKEN.gets).length) {
@@ -3325,6 +3384,9 @@
         ruilrij.dataset.items = krijgt.join(";");
         ruilrij.dataset.buyqty = document.getElementById("disc-buyqty").value;
         ruilrij.dataset.getqty = document.getElementById("disc-getqty").value;
+        ruilrij.dataset.buysmode = discView.dataset.discBuys;
+        ruilrij.dataset.buyamount = document.getElementById("disc-buyamount").value;
+        ruilrij.dataset.buyscope = document.getElementById("disc-buyscope").value;
         bewaarWaarde(ruilrij);
         bewaarDagen(ruilrij);
         bewaarPlanning(ruilrij);
@@ -3416,6 +3478,10 @@
         vulVak(PICKVAKKEN.gets, rij.dataset.items);
         document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
         document.getElementById("disc-getqty").value = rij.dataset.getqty || 1;
+        document.getElementById("disc-buyamount").value = rij.dataset.buyamount || "";
+        document.getElementById("disc-buyscope").value = rij.dataset.buyscope || "some";
+        zetKoopSoort(rij.dataset.buysmode || "qty");
+        zetKoopBereik();
       }
       if (soort === "cart") titel = "Amount off order";
       herstelWaarde(rij);
@@ -3577,8 +3643,13 @@
     });
 
     discView.addEventListener("change", function (e) {
-      if (e.target.id === "disc-kind") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
+      if (e.target.id === "disc-kind") {
+        if (e.target.value !== "free") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
+        zetGratis();
+      }
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
+      if (e.target.name === "disc-buys") zetKoopSoort(e.target.value);
+      if (e.target.id === "disc-buyscope") zetKoopBereik();
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
 
     });

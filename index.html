@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=870" />
+  <link rel="stylesheet" href="styles.css?v=872" />
 </head>
 <body>
 
@@ -2003,13 +2003,39 @@
 
             <div class="card" data-disc-card="value">
               <h2 class="card__title" id="disc-value-title">Discount value</h2>
+              <!-- Wat de klant moet doen om het te verdienen: genoeg stuks of
+                   genoeg geld. Het blijft dezelfde korting, alleen de
+                   voorwaarde verschilt -- daarom staat het hier en niet als
+                   een eigen soort in het keuzevenster. Bij een bedrag heet
+                   de kop Customer spends, want besteden is geen kopen. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
-                <h3 class="subcard__title">Customer buys</h3>
-                <div class="field field--kort">
-                  <label class="label" for="disc-buyqty">Quantity</label>
-                  <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
+                <h3 class="subcard__title" data-buys-title>Customer buys</h3>
+                <fieldset class="choices">
+                  <legend class="sr-only">What the customer has to do</legend>
+                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>Minimum quantity of items</span></label>
+                  <label class="choice"><input type="radio" name="disc-buys" value="amount" /><span>Minimum purchase amount</span></label>
+                </fieldset>
+                <div class="field-row">
+                  <div class="field" data-when-buys="qty">
+                    <label class="label" for="disc-buyqty">Quantity</label>
+                    <input class="input" id="disc-buyqty" type="number" value="1" min="1" />
+                  </div>
+                  <div class="field" data-when-buys="amount">
+                    <label class="label" for="disc-buyamount">Amount</label>
+                    <span class="affix affix--pre"><span class="affix__sym" aria-hidden="true">&euro;</span><input class="input" id="disc-buyamount" type="number" placeholder="0,00" step="0.01" min="0" /></span>
+                    <p class="field__error" data-disc-error="bedrag" hidden>
+                      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Amount must be more than 0
+                    </p>
+                  </div>
+                  <div class="field">
+                    <label class="label" for="disc-buyscope">Any items from</label>
+                    <select class="input" id="disc-buyscope">
+                      <option value="some">Specific products</option>
+                      <option value="all">All products</option>
+                    </select>
+                  </div>
                 </div>
-                <div class="field">
+                <div class="field" data-buys-pick>
                   <label class="label sr-only" for="disc-buysearch">Search products</label>
                   <div class="withbtn">
                     <span class="psearch__field">
@@ -2062,9 +2088,15 @@
                     <select class="input" id="disc-kind">
                       <option value="pct">Percentage</option>
                       <option value="fix">Fixed amount</option>
+                      <!-- Gratis is geen getal, dus hoort er ook geen veld bij.
+                           Alleen bij Buy X get Y: een gerecht gratis weggeven
+                           hoort bij wat je erbij krijgt, niet bij een korting
+                           op de kaart. app.js zet hem weg bij de andere
+                           soorten. -->
+                      <option value="free">Free</option>
                     </select>
                   </div>
-                  <div class="field">
+                  <div class="field" data-disc-valfield>
                     <label class="label sr-only" for="disc-value">Amount off</label>
                     <!-- Een getal dat je met een of twee tegelijk bijstelt: dan is
                          tikken sneller dan typen, en zie je meteen dat het een
@@ -7703,7 +7735,7 @@
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
           <span class="row__text">
             <span class="row__title">Buy X get Y</span>
-            <span class="row__meta">Give a second product free or cheaper</span>
+            <span class="row__meta">Give something free or cheaper when someone buys or spends enough</span>
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
@@ -8854,6 +8886,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=870"></script>
+  <script src="app.js?v=872"></script>
 </body>
 </html>

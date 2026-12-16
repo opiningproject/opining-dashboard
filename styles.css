@@ -4015,6 +4015,12 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Ook als er een verborgen veld tussen de tabs en de uitleg staat. */
 .seg + .field, .seg + .hint, .seg ~ .hint { margin-top: 16px; }
 [data-when-method], [data-when-min], [data-when-cap], [data-when-end] { display: none; }
+/* Aantal of bedrag staat op dezelfde plek in de rij: het is dezelfde vraag,
+   alleen een ander antwoord. Hier geen marge erbij -- ze staan in een
+   raster, en dat regelt de ruimte al. */
+[data-when-buys] { display: none; }
+[data-disc-buys="qty"] [data-when-buys="qty"],
+[data-disc-buys="amount"] [data-when-buys="amount"] { display: flex; }
 [data-disc-method="code"] [data-when-method="code"] { display: flex; }
 [data-disc-method="auto"] [data-when-method="auto"] { display: flex; }
 [data-disc-min="amount"] [data-when-min="amount"],
