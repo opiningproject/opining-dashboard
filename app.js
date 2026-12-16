@@ -2926,7 +2926,159 @@
       pasPaneelFilter(document.querySelector('[data-view="discounts"] .panel__head'));
     }
 
-    discBewaar.addEventListener("click", function () {
+    /* ---- Nazien voor het bewaren ---------------------------------------
+       Eerst gaf Save niets terug als er iets ontbrak: de knop deed het,
+       er gebeurde alleen niets. Nu staat er wat er mis is, op twee plekken.
+
+       Bij het veld zelf, want daar moet je zijn. En bovenaan een lijst,
+       want de kaarten passen niet samen op een scherm en anders zoek je
+       naar de rode rand. Elke regel in die lijst brengt je naar het veld.
+
+       Pas nakijken als je op Save hebt gedrukt, en daarna bij elke wijziging
+       opnieuw: een leeg veld rood maken voordat iemand iets heeft kunnen
+       invullen is een verwijt voor iets wat nog niet gebeurd is. */
+    var discFoutVak   = discView.querySelector("[data-disc-errors]");
+    var discFoutKop   = discView.querySelector("[data-disc-errors-head]");
+    var discFoutLijst = discView.querySelector("[data-disc-errors-list]");
+    var discNagekeken = false;
+
+    /* Per fout: de regel onder het veld, en het veld dat de rode rand
+       krijgt. De dagen hebben geen veld -- daar staat een knop -- dus
+       blijft het bij de regel eronder. */
+    var DISC_FOUTEN = {
+      value:  { veld: function () { return discWaardeVeld; } },
+      target: { veld: function () { return document.getElementById("disc-search"); } },
+      buys:   { veld: function () { return document.getElementById("disc-buysearch"); } },
+      gets:   { veld: function () { return document.getElementById("disc-getsearch"); } },
+      dagen:  { veld: function () { return null; } }
+    };
+
+    function discFoutRegel(sleutel) {
+      return discView.querySelector('[data-disc-error="' + sleutel + '"]');
+    }
+
+    function discFoutenWis() {
+      discNagekeken = false;
+      discFoutVak.hidden = true;
+      Object.keys(DISC_FOUTEN).forEach(function (sleutel) {
+        var regel = discFoutRegel(sleutel);
+        if (regel) regel.hidden = true;
+        var veld = DISC_FOUTEN[sleutel].veld();
+        if (veld) veld.classList.remove("input--error");
+      });
+    }
+
+    /* Wat de korting afhaalt heet anders per keuze, dus zegt de fout het
+       ook anders: "Specific products" tegen iemand die producten koos. */
+    function discDoelWoord() {
+      return discApplies.value === "categories" ? "Specific categories" : "Specific products";
+    }
+
+    function discWatMist() {
+      var mist = [];
+      var soort = discView.dataset.discType;
+      /* Een korting van niets is geen korting. */
+      var getal = parseFloat(discWaardeVeld.value);
+      if (!discWaardeVeld.value.trim()) {
+        mist.push({ sleutel: "value", tekst: "Discount value can’t be blank" });
+      } else if (!(getal > 0)) {
+        mist.push({ sleutel: "value", tekst: "Discount value must be more than 0" });
+      }
+      if (soort === "products" && !pickNamen(PICKVAKKEN.target).length) {
+        mist.push({ sleutel: "target", tekst: discDoelWoord() + " must be added" });
+      }
+      if (soort === "bxgy") {
+        if (!pickNamen(PICKVAKKEN.buys).length) {
+          mist.push({ sleutel: "buys", tekst: "Products the customer buys must be added" });
+        }
+        if (!pickNamen(PICKVAKKEN.gets).length) {
+          mist.push({ sleutel: "gets", tekst: "Products the customer gets must be added" });
+        }
+      }
+      /* Specifieke dagen zonder dagen is hetzelfde als geen korting: hij
+       loopt dan nooit. */
+      if (eigenDagen() && !discDagen.length) {
+        mist.push({ sleutel: "dagen", tekst: "At least one day must be added" });
+      }
+      return mist;
+    }
+
+    function discFoutenToon(mist) {
+      discFoutenWis();
+      discNagekeken = true;
+      if (!mist.length) return;
+      mist.forEach(function (fout) {
+        var regel = discFoutRegel(fout.sleutel);
+        if (regel) {
+          regel.hidden = false;
+          /* De regel onder het veld zegt hetzelfde als die bovenaan: bij
+             Applies to hangt de tekst van je keuze af. */
+          var tekstvak = regel.querySelector("[data-disc-error-text]");
+          if (tekstvak) tekstvak.textContent = fout.tekst;
+        }
+        var veld = DISC_FOUTEN[fout.sleutel].veld();
+        if (veld) veld.classList.add("input--error");
+      });
+      discFoutKop.textContent = mist.length === 1
+        ? "There is 1 error with this discount:"
+        : "There are " + mist.length + " errors with this discount:";
+      discFoutLijst.textContent = "";
+      mist.forEach(function (fout) {
+        var li = document.createElement("li");
+        var knop = document.createElement("button");
+        knop.type = "button";
+        knop.className = "alert__jump";
+        knop.textContent = fout.tekst;
+        knop.dataset.discJump = fout.sleutel;
+        li.appendChild(knop);
+        discFoutLijst.appendChild(li);
+      });
+      discFoutVak.hidden = false;
+      discFoutVak.scrollIntoView({ block: "nearest" });
+      discFoutVak.focus();
+    }
+
+    /* Een regel uit de lijst brengt je naar het veld. Is er geen veld, zoals
+       bij de dagen, dan naar de regel onder de knop: dan zie je in elk geval
+       waar het over gaat. */
+    discView.addEventListener("click", function (e) {
+      var knop = e.target.closest("[data-disc-jump]");
+      if (!knop) return;
+      var sleutel = knop.dataset.discJump;
+      var veld = DISC_FOUTEN[sleutel].veld();
+      var doel = veld || discFoutRegel(sleutel);
+      if (!doel) return;
+      doel.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (veld) veld.focus({ preventScroll: true });
+    });
+
+    /* Na het eerste nakijken loopt het mee met wat je verandert: een fout
+       die je oplost hoort weg te gaan zonder dat je opnieuw op Save drukt. */
+    function discHerzie() {
+      if (!discNagekeken) return;
+      var mist = discWatMist();
+      if (!mist.length) { discFoutenWis(); return; }
+      discFoutKop.textContent = mist.length === 1
+        ? "There is 1 error with this discount:"
+        : "There are " + mist.length + " errors with this discount:";
+      var was = discFoutVak.hidden;
+      discFoutenToon(mist);
+      /* Niet opnieuw naar boven springen terwijl je aan het typen bent. */
+      if (!was) discFoutVak.blur();
+    }
+
+    discBewaar.addEventListener("click", function (e) {
+      /* Deze knop draagt data-created, en daar hangt een regel aan die het
+         scherm sluit en "Discount created" meldt -- ongeacht wat hier
+         gebeurt. Alleen teruggeven is dus niet genoeg: zonder deze stop
+         zou je bij een fout de melding krijgen dat het gelukt is. */
+      var mist = discWatMist();
+      if (mist.length) {
+        e.stopPropagation();
+        discFoutenToon(mist);
+        return;
+      }
+      discFoutenWis();
       /* Bij Buy X get Y staat de afspraak in de lijst, dus valt er geen naam
          te bewaren; wel wat de klant koopt en wat hij krijgt, allebei op de
          rij, zodat je ze bij het openen terugziet. */
@@ -2945,7 +3097,6 @@
       if (discView.dataset.discType === "bxgy") {
         var koopt = pickNamen(PICKVAKKEN.buys);
         var krijgt = pickNamen(PICKVAKKEN.gets);
-        if (!koopt.length || !krijgt.length) return;
         var afspraak = discRuil();
         var nieuwBxgy = !discRij;
         var ruilrij = discDoelRij("bxgy");
@@ -2963,7 +3114,6 @@
       if (discView.dataset.discType === "products") {
         var doelvak = PICKVAKKEN.target;
         var namen = pickNamen(doelvak);
-        if (!namen.length) return;
         var nieuwProd = !discRij;
         var prodrij = discDoelRij("products");
         zetDiscCel(prodrij, discWaarde("off") + " " + discBereik(namen), namen);
@@ -3078,6 +3228,7 @@
       if (e && zoekGebaar(e)) return;
       if (e && e.target && e.target.matches && e.target.matches("[data-pick-search]")) return;
       markUnsaved("Discount");
+      discHerzie();
     }
     discView.addEventListener("input", discWijziging);
     discView.addEventListener("change", discWijziging);
@@ -3093,6 +3244,7 @@
     /* De waarnemer meldt zich als microtaak, dus na dit blok. Het vlaggetje
        gaat daarom een tik later uit, anders komt de balk alsnog op. */
     function discKlaarMetVullen() {
+      discFoutenWis();
       setSavebar(false);
       savebarClaim("discount");
       setTimeout(function () { discVullen = false; }, 0);

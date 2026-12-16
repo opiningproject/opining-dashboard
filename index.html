@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=860" />
+  <link rel="stylesheet" href="styles.css?v=863" />
 </head>
 <body>
 
@@ -1965,6 +1965,18 @@
                vanaf welk bedrag, hoe vaak en wanneer -- staat er altijd; wat
                per soort verschilt staat in de kaarten met data-disc-card. -->
           <section class="view" data-view="discount-new" data-disc-type="products" data-disc-method="code" data-disc-min="none" data-disc-cap="off" data-disc-end="off" hidden>
+            <!-- Bovenaan wat er mis is, want de kaarten eronder passen niet
+                 samen op een scherm: zonder dit zoek je waar de rode rand
+                 zit. De regels eronder zijn knoppen die je erheen brengen. -->
+            <div class="alert alert--danger alert--titled" data-disc-errors hidden
+                 role="alert" tabindex="-1">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+              <div>
+                <b data-disc-errors-head></b>
+                <ul class="alert__list" data-disc-errors-list></ul>
+              </div>
+            </div>
+
             <div class="card" data-disc-name>
               <!-- Korting op producten of categorieen geldt altijd vanzelf en staat
                  op de menukaart; een code is er voor de hele bestelling. Bij die
@@ -2010,6 +2022,9 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
                   </button>
                   <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
+                  <p class="field__error" data-disc-error="buys" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Products the customer buys must be added
+                  </p>
                 </div>
               </div>
 
@@ -2033,6 +2048,9 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
                   </button>
                   <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
+                  <p class="field__error" data-disc-error="gets" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Products the customer gets must be added
+                  </p>
                 </div>
               </div>
 
@@ -2063,6 +2081,9 @@
                         </button>
                       </span>
                     </span>
+                    <p class="field__error" data-disc-error="value" hidden>
+                      <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Discount value can&rsquo;t be blank
+                    </p>
                   </div>
                 </div>
               </div>
@@ -2097,6 +2118,9 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg>
                   </button>
                 </div>
+                <p class="field__error" data-disc-error="dagen" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>At least one day must be added
+                </p>
               </div>
             </div>
 
@@ -2128,6 +2152,9 @@
                   <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
                 </button>
                 <ul class="picked" id="disc-picked" hidden data-pick-picked></ul>
+                <p class="field__error" data-disc-error="target" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-disc-error-text>Specific products must be added</span>
+                </p>
               </div>
             </div>
 
@@ -8825,6 +8852,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=860"></script>
+  <script src="app.js?v=863"></script>
 </body>
 </html>

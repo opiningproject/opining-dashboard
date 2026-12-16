@@ -876,7 +876,17 @@ select.input {
 .page-head[data-kort] .page-head__line { flex-wrap: nowrap; }
 .page-head[data-kort] .page-head__text { flex: 1 1 0; }
 /* Een icon-btn is 40px; op de titelregel hoort hij bij de andere knoppen. */
-.page-head__more .sort__btn { width: 36px; height: 36px; }
+/* Op een smal scherm is dit het enige wat naast de titel overblijft, en
+   drie grijze stipjes op een grijze balk zijn makkelijk aan te zien voor
+   een versiering. Wit met een randje maakt er een knop van: dezelfde
+   omlijning als Browse en Set end date, dus niets nieuws. */
+.page-head__more .sort__btn {
+  width: 36px; height: 36px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-strong);
+}
+.page-head__more .sort__btn:hover { background: var(--gray-50); }
 /* Een mededeling naast de titel in plaats van een knop: hij leest mee, maar
    trekt geen aandacht. */
 .page-head__note { font-size: var(--fs-sm); color: var(--text-muted); }
@@ -3642,6 +3652,12 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Foutmelding onder een veld. */
 .input--error { border-color: var(--danger); background: #fdf3f2; }
 .input--error:focus { border-color: var(--danger); box-shadow: 0 0 0 3px #fbeae9; }
+/* Een zoekveld heeft geen eigen rand -- het is een grijs vlak -- dus kan de
+   fout er ook geen rood geven. Een schaduw van een pixel doet hier wat de
+   rand elders doet, en de regel staat hier zodat je hem vindt waar de
+   andere foutregels staan. */
+.psearch__field input.input--error { background: #fdf3f2; box-shadow: 0 0 0 1px var(--danger); }
+.psearch__field input.input--error:focus { box-shadow: 0 0 0 2px var(--danger); }
 .field__error { display: flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--danger); }
 .field__error .icon { width: 15px; height: 15px; }
 
@@ -3665,6 +3681,28 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    was bij de eerste aanvraag.
    ========================================================================== */
 .alert--danger { background: #fbeae9; color: var(--danger); }
+/* De opsomming in een melding: wat er mis is, regel voor regel. De bolletjes
+   staan binnen de melding en niet ervoor, anders hangen ze in de rand.
+   Elke regel is een knop naar het veld zelf -- onderstreept, want het is
+   een verwijzing en geen tekst die toevallig rood is. */
+.alert__list { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
+.alert__list li { margin-top: 2px; }
+.alert__list li::marker { font-size: .8em; }
+.alert__jump {
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.alert__jump:hover { text-decoration-thickness: 2px; }
+/* Een melding die de aandacht pakt hoort hem ook te kunnen houden: zonder
+   dit springt er een rand omheen die nergens op slaat. */
+[data-disc-errors]:focus { outline: none; }
+/* In de meldingenkleur, niet in de melding zelf: binnen een kaart staat de
+   foutregel los onder het veld. */
+.field__error + .picked { margin-top: 10px; }
+.picked + .field__error, .dagen + .field__error, .affix + .field__error { margin-top: 6px; }
 .u-update { display: none; }
 .is-update .u-normal { display: none; }
 .is-update .u-update { display: inline; }
