@@ -5589,7 +5589,7 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 /* Een trede: een bedrag met zijn eigen lijstje eronder. Hij springt in en
    krijgt een streep ervoor, zodat je ziet dat hij hoort bij de keuze erboven
    en er niet naast staat. */
-.trappen { display: flex; flex-direction: column; gap: 18px; margin-top: 18px; }
+.trappen { display: flex; flex-direction: column; gap: 18px; }
 .trap { padding-left: 14px; border-left: 2px solid var(--border); }
 .trap__kop { display: flex; align-items: flex-end; gap: 8px; }
 .trap__kop > .field { flex: 1 1 auto; }
@@ -5599,7 +5599,9 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
    en staat op een muisscherm met opzet uit. Deze hoort er altijd te zijn, dus
    krijgt hij de vorm van Add days -- over de hele breedte, tekst in het
    midden. */
-.trap__add { display: flex; justify-content: center; gap: 8px; width: 100%; margin-top: 16px; }
+.trap__add { display: flex; justify-content: center; gap: 8px; width: 100%; }
+/* Ruimte boven de knop alleen als er iets boven staat. */
+.trappen:not([hidden]) + .trap__add { margin-top: 16px; }
 [data-disc-type]:not([data-disc-type="bxgy"]) [data-disc-card="value"] > .subcard {
   margin-top: 14px; padding-top: 0; border-top: 0;
 }

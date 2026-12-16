@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=875" />
+  <link rel="stylesheet" href="styles.css?v=877" />
 </head>
 <body>
 
@@ -2082,49 +2082,6 @@
                     <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Products the customer gets must be added
                   </p>
                 </div>
-                <!-- Meer bedragen: hoe meer er in de mand zit, hoe meer er te
-                     kiezen valt. Een trede komt bij de vorige en vervangt hem
-                     niet -- wat je bij &euro;20 mocht kiezen mag je bij &euro;50 nog
-                     steeds. Daarom staat er "also" en hoeft het niet opnieuw.
-                     Alleen bij een bedrag: bij een aantal stuks zegt een knop
-                     met "Add amount" niets. -->
-                <div class="trappen" data-trappen hidden></div>
-                <button class="btn btn--ghost trap__add" type="button" data-trap-add hidden>
-                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add amount
-                </button>
-                <p class="field__error" data-disc-error="trap" hidden>
-                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Check the amounts you added
-                </p>
-                <!-- De vorm van een trede staat hier en niet in app.js: alle
-                     andere opmaak staat ook in dit bestand, en een blok van
-                     twintig regels in een stuk JavaScript leest niemand na. -->
-                <template id="trap-sjabloon">
-                  <div class="trap">
-                    <div class="trap__kop">
-                      <div class="field field--kort">
-                        <label class="label">Amount</label>
-                        <span class="affix affix--pre"><span class="affix__sym" aria-hidden="true">&euro;</span><input class="input" type="number" placeholder="0,00" step="0.01" min="0" data-trap-bedrag /></span>
-                      </div>
-                      <button class="icon-btn" type="button" data-trap-weg aria-label="Remove this amount">
-                        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-                      </button>
-                    </div>
-                    <p class="subcard__lead">Customers can also choose:</p>
-                    <div class="field">
-                      <div class="withbtn">
-                        <span class="psearch__field">
-                          <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                          <input type="search" placeholder="Search products" aria-label="Search products" data-pick-search />
-                        </span>
-                        <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
-                      </div>
-                      <button class="btn btn--ghost pickadd" type="button" data-pick-browse>
-                        <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                      </button>
-                      <ul class="picked" hidden data-pick-picked></ul>
-                    </div>
-                  </div>
-                </template>
               </div>
 
               <div class="subcard">
@@ -2165,6 +2122,56 @@
                     </p>
                   </div>
                 </div>
+              </div>
+              <div class="subcard" data-trapvak hidden>
+                <!-- Meer bedragen: hoe meer er in de mand zit, hoe meer er te
+                     kiezen valt. Een trede komt bij de vorige en vervangt hem
+                     niet -- wat je bij &euro;20 mocht kiezen mag je bij &euro;50 nog
+                     steeds. Daarom staat er "also" en hoeft het niet opnieuw.
+
+                     Onder de waarde en niet in Customer gets: een trede is de
+                     hele afspraak nog een keer, bij een hoger bedrag. Dus komt
+                     hij pas als die afspraak er staat, en niet halverwege.
+
+                     Alleen bij een bedrag: bij een aantal stuks zegt een knop
+                     met "Add amount" niets. -->
+                <div class="trappen" data-trappen hidden></div>
+                <button class="btn btn--ghost trap__add" type="button" data-trap-add>
+                  <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add amount
+                </button>
+                <p class="field__error" data-disc-error="trap" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Check the amounts you added
+                </p>
+                <!-- De vorm van een trede staat hier en niet in app.js: alle
+                     andere opmaak staat ook in dit bestand, en een blok van
+                     twintig regels in een stuk JavaScript leest niemand na. -->
+                <template id="trap-sjabloon">
+                  <div class="trap">
+                    <div class="trap__kop">
+                      <div class="field field--kort">
+                        <label class="label">Amount</label>
+                        <span class="affix affix--pre"><span class="affix__sym" aria-hidden="true">&euro;</span><input class="input" type="number" placeholder="0,00" step="0.01" min="0" data-trap-bedrag /></span>
+                      </div>
+                      <button class="icon-btn" type="button" data-trap-weg aria-label="Remove this amount">
+                        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+                      </button>
+                    </div>
+                    <p class="subcard__lead">Customers can also choose:</p>
+                    <div class="field">
+                      <div class="withbtn">
+                        <span class="psearch__field">
+                          <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                          <input type="search" placeholder="Search products" aria-label="Search products" data-pick-search />
+                        </span>
+                        <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                      </div>
+                      <button class="btn btn--ghost pickadd" type="button" data-pick-browse>
+                        <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                      </button>
+                      <ul class="picked" hidden data-pick-picked></ul>
+                    </div>
+                  </div>
+                </template>
               </div>
             </div>
 
@@ -8933,6 +8940,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=875"></script>
+  <script src="app.js?v=877"></script>
 </body>
 </html>

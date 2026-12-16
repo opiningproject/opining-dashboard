@@ -3229,17 +3229,16 @@
        Zou een trede de vorige vervangen, dan moest je bij elk bedrag de
        hele lijst opnieuw invullen, en lopen die lijsten uit elkaar zodra
        er een gerecht verandert. */
+    var trapSectie = discView.querySelector("[data-trapvak]");
     var trapVak = discView.querySelector("[data-trappen]");
-    var trapKnop = discView.querySelector("[data-trap-add]");
     var trapSjabloon = document.getElementById("trap-sjabloon");
     var trapTeller = 0;
 
     /* Treden horen bij een bedrag. Bij een aantal stuks zegt "Add amount"
-       niets, dus staat de knop er dan niet. */
+       niets, dus gaat het hele blok weg -- knop, streep en al. */
     function trapStand() {
-      var aan = discView.dataset.discBuys === "amount";
-      trapKnop.hidden = !aan;
-      trapVak.hidden = !aan || !trapVak.children.length;
+      trapSectie.hidden = discView.dataset.discBuys !== "amount";
+      trapVak.hidden = !trapVak.children.length;
     }
 
     function trapRijen() {
