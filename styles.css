@@ -3869,8 +3869,8 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Rechts in de kop: eventueel drie puntjes met wat er verder kan, zoals
    weghalen, of een kruisje om weg te gaan. Dat kruisje stond hier eerst
    niet bij een venster met Cancel onderin, omdat het hetzelfde doet. Bij
-   het dagenvenster staat het er nu wel: daar is Cancel klein geworden en
-   is het kruisje de plek waar je hem zoekt. */
+   de vensters van de kortingen staat het er nu wel: Cancel is daar klein
+   geworden, en het kruisje is de plek waar je hem zoekt. */
 .dialog__acts { display: flex; align-items: center; gap: 2px; }
 .dialog__acts .sort[hidden] { display: none; }
 

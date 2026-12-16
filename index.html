@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=858" />
+  <link rel="stylesheet" href="styles.css?v=859" />
 </head>
 <body>
 
@@ -7505,6 +7505,11 @@
     <div class="dialog__card dialog__card--wide" role="dialog" aria-modal="true" aria-labelledby="pick-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="pick-title">Add products</h2>
+        <span class="dialog__acts">
+          <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </span>
       </div>
       <div class="panel__head is-searching pick__head" data-list="#pick-body">
         <div class="psearch" data-filters="Status:Active|Paused|Draft">
@@ -7537,8 +7542,8 @@
       </div>
       <div class="dialog__foot pick__foot">
         <span class="pick__count" id="pick-count">0 selected</span>
-        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
-        <button class="btn btn--primary" type="button" id="pick-add" disabled>Add</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary btn--sm" type="button" id="pick-add" disabled>Add</button>
       </div>
     </div>
   </div>
@@ -7618,6 +7623,11 @@
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="seg-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="seg-title">Add customer segments</h2>
+        <span class="dialog__acts">
+          <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </span>
       </div>
       <div class="pick__search">
         <span class="psearch__field">
@@ -7631,8 +7641,8 @@
       </div>
       <div class="dialog__foot pick__foot">
         <span class="pick__count" id="seg-count">0 customer segments selected</span>
-        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
-        <button class="btn btn--primary" type="button" id="seg-add" disabled>Add</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary btn--sm" type="button" id="seg-add" disabled>Add</button>
       </div>
     </div>
   </div>
@@ -7644,6 +7654,11 @@
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="disctype-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="disctype-title">Select discount type</h2>
+        <span class="dialog__acts">
+          <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </span>
       </div>
       <div class="dialog__body picklist">
         <p class="dialog__lead">Choose what the discount is for. You set the details on the next page.</p>
@@ -7681,7 +7696,7 @@
         </button>
       </div>
       <div class="dialog__foot">
-        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
       </div>
     </div>
   </div>
@@ -7693,11 +7708,16 @@
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="confirm-title"></h2>
+        <span class="dialog__acts">
+          <button class="icon-btn" type="button" data-dialog-close aria-label="Close">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </span>
       </div>
       <p class="dialog__lead" id="confirm-lead"></p>
       <div class="dialog__foot">
-        <button class="btn btn--ghost" type="button" data-dialog-close id="confirm-cancel">Cancel</button>
-        <button class="btn btn--danger" type="button" id="confirm-go"></button>
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close id="confirm-cancel">Cancel</button>
+        <button class="btn btn--danger btn--sm" type="button" id="confirm-go"></button>
       </div>
     </div>
   </div>
@@ -8805,6 +8825,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=858"></script>
+  <script src="app.js?v=859"></script>
 </body>
 </html>
