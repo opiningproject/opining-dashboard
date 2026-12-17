@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=883" />
+  <link rel="stylesheet" href="styles.css?v=884" />
 </head>
 <body>
 
@@ -2019,16 +2019,15 @@
                    gekozen hebt. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
                 <h3 class="subcard__title">Customer buys or spends</h3>
-                <!-- Deze twee maken de kop erboven af: "Customer buys or
-                     spends a number of items" of "... a minimum amount".
-                     Niet "certain items": daaronder staat al Any items from
-                     met Specific products, en dan vraagt het scherm twee keer
-                     hetzelfde terwijl het twee dingen bedoelt -- hoeveel er
-                     gekocht moet worden, en welke gerechten daarvoor
-                     meetellen. -->
+                <!-- Deze twee maken de kop erboven af: "Customer buys
+                     certain products" of "... spends a minimum amount".
+                     Certain products, want zo kent de klant deze korting van
+                     bezorgsites -- 1 pizza gratis bij 1 pizza -- en dat gaat
+                     over welke gerechten het zijn, niet over een getal. Hoe
+                     veel er gekocht moet worden staat eronder bij Quantity. -->
                 <fieldset class="choices">
                   <legend class="sr-only">What the customer has to do</legend>
-                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>A number of items</span></label>
+                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>Certain products</span></label>
                   <label class="choice"><input type="radio" name="disc-buys" value="amount" /><span>A minimum amount</span></label>
                 </fieldset>
                 <div class="field-row">
@@ -8960,6 +8959,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=883"></script>
+  <script src="app.js?v=884"></script>
 </body>
 </html>
