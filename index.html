@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=877" />
+  <link rel="stylesheet" href="styles.css?v=879" />
 </head>
 <body>
 
@@ -2031,6 +2031,7 @@
                     <label class="label" for="disc-buyscope">Any items from</label>
                     <select class="input" id="disc-buyscope">
                       <option value="some">Specific products</option>
+                      <option value="categories">Specific categories</option>
                       <option value="all">All products</option>
                     </select>
                   </div>
@@ -2049,7 +2050,7 @@
                   </button>
                   <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
                   <p class="field__error" data-disc-error="buys" hidden>
-                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Products the customer buys must be added
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-disc-error-text>Products the customer buys must be added</span>
                   </p>
                 </div>
               </div>
@@ -8940,6 +8941,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=877"></script>
+  <script src="app.js?v=879"></script>
 </body>
 </html>

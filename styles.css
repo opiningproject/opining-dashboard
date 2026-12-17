@@ -4141,6 +4141,10 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 .segs li + li .pickrow { border-top: 1px solid var(--border); }
 .picked__row > .icon { width: 18px; height: 18px; flex: 0 0 auto; color: var(--text-muted); }
 .picked__del { flex: 0 0 auto; margin-left: 10px; }
+/* Kleiner dan de andere iconen: dit kruisje haalt een regel weg die je zelf
+   hebt gekozen, en moet dus wel te raken zijn maar niet om aandacht vragen.
+   Het vak eromheen blijft groot genoeg om op te klikken. */
+.picked__del .icon { width: 16px; height: 16px; }
 
 /* Het label links, de verwijzing ernaast rechts op dezelfde regel: zo staat
    "Generate random code" niet onder het veld dat hij vult. */

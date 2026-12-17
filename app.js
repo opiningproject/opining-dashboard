@@ -2296,6 +2296,12 @@
        products volgt die keuze: bij Buy X get Y mag je ze juist door elkaar
        aanwijzen, dus daar blijft de lijst gemengd. */
     function pickSoort() {
+      /* Het koopvak van een Buy X get Y heeft sinds kort zijn eigen keuze,
+         dus volgt het die en niet de gemengde lijst. */
+      if (pickActief === PICKVAKKEN.buys) {
+        return document.getElementById("disc-buyscope").value === "categories"
+          ? "categories" : "products";
+      }
       if (pickActief !== PICKVAKKEN.target) return "mixed";
       if (discView.dataset.discType !== "products") return "mixed";
       return discApplies.value === "categories" ? "categories" : "products";
@@ -3211,11 +3217,31 @@
       trapStand();
     }
 
+    /* Waar de klant zijn bedrag of stuks aan moet besteden: alles, losse
+       gerechten of hele categorieen. */
+    var koopBereikWas = "some";
+
+    function koopWoord() {
+      return document.getElementById("disc-buyscope").value === "categories"
+        ? "categories" : "products";
+    }
+
     /* Bij All products telt alles mee, dus is er niets te kiezen en staat de
-       zoeker in de weg. */
+       zoeker in de weg. Staat hij er wel, dan volgen de woorden erin de
+       keuze: zoeken naar een "product" terwijl je categorieen kiest klopt
+       niet met wat het venster laat zien. */
     function zetKoopBereik() {
-      var alles = document.getElementById("disc-buyscope").value === "all";
-      discView.querySelector("[data-buys-pick]").hidden = alles;
+      var bereik = document.getElementById("disc-buyscope").value;
+      discView.querySelector("[data-buys-pick]").hidden = bereik === "all";
+      var woord = koopWoord();
+      var zoek = document.getElementById("disc-buysearch");
+      zoek.placeholder = "Search " + woord;
+      zoek.setAttribute("aria-label", "Search " + woord);
+      var label = discView.querySelector('label[for="disc-buysearch"]');
+      if (label) label.textContent = "Search " + woord;
+      var knop = discView.querySelector("[data-buys-pick] [data-pick-add-label]");
+      if (knop) knop.lastChild.textContent = "Add " + woord;
+      koopBereikWas = bereik;
     }
 
     function koopBedrag() {
@@ -3388,7 +3414,11 @@
         }
         /* Bij All products hoeft er niets gekozen te worden: dan telt alles. */
         if (document.getElementById("disc-buyscope").value !== "all" && !pickNamen(PICKVAKKEN.buys).length) {
-          mist.push({ sleutel: "buys", tekst: "Products the customer buys must be added" });
+          mist.push({
+            sleutel: "buys",
+            tekst: (koopWoord() === "categories" ? "Categories" : "Products") +
+                   " the customer buys must be added"
+          });
         }
         if (!pickNamen(PICKVAKKEN.gets).length) {
           mist.push({ sleutel: "gets", tekst: "Products the customer gets must be added" });
@@ -3794,7 +3824,14 @@
       }
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.name === "disc-buys") zetKoopSoort(e.target.value);
-      if (e.target.id === "disc-buyscope") zetKoopBereik();
+      if (e.target.id === "disc-buyscope") {
+        /* Van gerechten naar categorieen laat een lijst staan die over iets
+           anders ging -- net als bij Applies to. Van en naar All products
+           niet: daar kies je niets, dus raak je ook niets kwijt. */
+        if (koopBereikWas !== "all" && e.target.value !== "all" &&
+            koopBereikWas !== e.target.value) wisGekozen(PICKVAKKEN.buys);
+        zetKoopBereik();
+      }
       if (e.target.id === "disc-getqty") zetKrijgtZin();
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
 
