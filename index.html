@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=882" />
+  <link rel="stylesheet" href="styles.css?v=883" />
 </head>
 <body>
 
@@ -2010,17 +2010,22 @@
               <!-- Wat de klant moet doen om het te verdienen: genoeg stuks of
                    genoeg geld. Het blijft dezelfde korting, alleen de
                    voorwaarde verschilt -- daarom staat het hier en niet als
-                   een eigen soort in het keuzevenster. Bij een bedrag heet
-                   de kop Customer spends, want besteden is geen kopen. -->
+                   een eigen soort in het keuzevenster.
+
+                   De kop noemt allebei en blijft staan. Hij sloeg eerst om
+                   naar Customer spends zodra je een bedrag koos, maar dan
+                   verandert de vraag terwijl je hem aan het beantwoorden
+                   bent, en zie je pas wat er te kiezen valt als je het al
+                   gekozen hebt. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
-                <h3 class="subcard__title" data-buys-title>Customer buys</h3>
-                <!-- De kop erboven slaat om naar buys of spends, dus maken deze
-                     twee die zin af: "Customer buys a number of items",
-                     "Customer spends a minimum amount". Niet "certain items":
-                     daaronder staat al Any items from met Specific products,
-                     en dan vraagt het scherm twee keer hetzelfde terwijl het
-                     twee dingen bedoelt -- hoeveel er gekocht moet worden, en
-                     welke gerechten daarvoor meetellen. -->
+                <h3 class="subcard__title">Customer buys or spends</h3>
+                <!-- Deze twee maken de kop erboven af: "Customer buys or
+                     spends a number of items" of "... a minimum amount".
+                     Niet "certain items": daaronder staat al Any items from
+                     met Specific products, en dan vraagt het scherm twee keer
+                     hetzelfde terwijl het twee dingen bedoelt -- hoeveel er
+                     gekocht moet worden, en welke gerechten daarvoor
+                     meetellen. -->
                 <fieldset class="choices">
                   <legend class="sr-only">What the customer has to do</legend>
                   <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>A number of items</span></label>
@@ -8955,6 +8960,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=882"></script>
+  <script src="app.js?v=883"></script>
 </body>
 </html>

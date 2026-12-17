@@ -3211,9 +3211,6 @@
       discView.dataset.discBuys = soort;
       var knop = discView.querySelector('input[name="disc-buys"][value="' + soort + '"]');
       if (knop) knop.checked = true;
-      /* Een bedrag besteed je, dat koop je niet. */
-      discView.querySelector("[data-buys-title]").textContent =
-        soort === "amount" ? "Customer spends" : "Customer buys";
       trapStand();
       zetKoopBereik();
     }
