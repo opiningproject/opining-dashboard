@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=881" />
+  <link rel="stylesheet" href="styles.css?v=882" />
 </head>
 <body>
 
@@ -2014,10 +2014,17 @@
                    de kop Customer spends, want besteden is geen kopen. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
                 <h3 class="subcard__title" data-buys-title>Customer buys</h3>
+                <!-- De kop erboven slaat om naar buys of spends, dus maken deze
+                     twee die zin af: "Customer buys a number of items",
+                     "Customer spends a minimum amount". Niet "certain items":
+                     daaronder staat al Any items from met Specific products,
+                     en dan vraagt het scherm twee keer hetzelfde terwijl het
+                     twee dingen bedoelt -- hoeveel er gekocht moet worden, en
+                     welke gerechten daarvoor meetellen. -->
                 <fieldset class="choices">
                   <legend class="sr-only">What the customer has to do</legend>
-                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>Minimum quantity of items</span></label>
-                  <label class="choice"><input type="radio" name="disc-buys" value="amount" /><span>Minimum purchase amount</span></label>
+                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>A number of items</span></label>
+                  <label class="choice"><input type="radio" name="disc-buys" value="amount" /><span>A minimum amount</span></label>
                 </fieldset>
                 <div class="field-row">
                   <div class="field" data-when-buys="qty">
@@ -8948,6 +8955,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=881"></script>
+  <script src="app.js?v=882"></script>
 </body>
 </html>
