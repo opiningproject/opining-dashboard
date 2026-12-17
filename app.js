@@ -3215,6 +3215,7 @@
       discView.querySelector("[data-buys-title]").textContent =
         soort === "amount" ? "Customer spends" : "Customer buys";
       trapStand();
+      zetKoopBereik();
     }
 
     /* Waar de klant zijn bedrag of stuks aan moet besteden: alles, losse
@@ -3226,13 +3227,15 @@
         ? "categories" : "products";
     }
 
-    /* Bij All products telt alles mee, dus is er niets te kiezen en staat de
-       zoeker in de weg. Staat hij er wel, dan volgen de woorden erin de
-       keuze: zoeken naar een "product" terwijl je categorieen kiest klopt
-       niet met wat het venster laat zien. */
+    /* Weg bij een bedrag en bij All products. Een bedrag telt over de hele
+       mand -- daar valt niets te beperken, dus is er ook niets te kiezen --
+       en bij All products telt alles mee. Staat de zoeker er wel, dan volgen
+       de woorden erin de keuze: zoeken naar een "product" terwijl je
+       categorieen kiest klopt niet met wat het venster laat zien. */
     function zetKoopBereik() {
       var bereik = document.getElementById("disc-buyscope").value;
-      discView.querySelector("[data-buys-pick]").hidden = bereik === "all";
+      discView.querySelector("[data-buys-pick]").hidden =
+        bereik === "all" || discView.dataset.discBuys === "amount";
       var woord = koopWoord();
       var zoek = document.getElementById("disc-buysearch");
       zoek.placeholder = "Search " + woord;
@@ -3412,8 +3415,12 @@
         if (discView.dataset.discBuys === "amount" && !(koopBedrag() > 0)) {
           mist.push({ sleutel: "bedrag", tekst: "Minimum purchase amount must be more than 0" });
         }
-        /* Bij All products hoeft er niets gekozen te worden: dan telt alles. */
-        if (document.getElementById("disc-buyscope").value !== "all" && !pickNamen(PICKVAKKEN.buys).length) {
+        /* Alleen bij een aantal stuks met een beperking. Een bedrag telt over
+           de hele mand en All products telt alles: dan is er niets te kiezen,
+           dus ook niets te missen. */
+        if (discView.dataset.discBuys !== "amount" &&
+            document.getElementById("disc-buyscope").value !== "all" &&
+            !pickNamen(PICKVAKKEN.buys).length) {
           mist.push({
             sleutel: "buys",
             tekst: (koopWoord() === "categories" ? "Categories" : "Products") +

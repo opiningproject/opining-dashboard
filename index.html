@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=879" />
+  <link rel="stylesheet" href="styles.css?v=881" />
 </head>
 <body>
 
@@ -2003,6 +2003,10 @@
 
             <div class="card" data-disc-card="value">
               <h2 class="card__title" id="disc-value-title">Discount value</h2>
+              <!-- Alleen bij Buy X get Y, want alleen daar krijgt de klant
+                   iets te kiezen. Bij de andere soorten gaat er gewoon een
+                   bedrag af en is er niets om uit te leggen. -->
+              <p class="card__sub card__sub--bxgy">Once the customer buys these products or spends this amount, a pop-up appears in their cart with the products they can choose from.</p>
               <!-- Wat de klant moet doen om het te verdienen: genoeg stuks of
                    genoeg geld. Het blijft dezelfde korting, alleen de
                    voorwaarde verschilt -- daarom staat het hier en niet als
@@ -2027,7 +2031,10 @@
                       <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Amount must be more than 0
                     </p>
                   </div>
-                  <div class="field">
+                  <!-- Niet bij een bedrag: dat telt over de hele mand, dus is
+                     er niets om uit te kiezen. Een keuzelijst erboven zou
+                     beloven dat je het kunt beperken, en dat kan niet. -->
+                  <div class="field" data-when-buys="qty">
                     <label class="label" for="disc-buyscope">Any items from</label>
                     <select class="input" id="disc-buyscope">
                       <option value="some">Specific products</option>
@@ -8941,6 +8948,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=879"></script>
+  <script src="app.js?v=881"></script>
 </body>
 </html>

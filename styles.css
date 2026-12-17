@@ -5588,6 +5588,9 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .subcard__title + .field, .subcard__title + .field-row,
 .subcard__lead + .field, .subcard__lead + .field-row { margin-top: 14px; }
 .card__title + .subcard { margin-top: 14px; }
+/* Staat er een uitleg onder de kop, dan houdt het eerste blok afstand tot
+   die uitleg en niet tot de kop. */
+.card__sub + .subcard { margin-top: 14px; }
 .subcard + .subcard { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 
 /* Een trede: een bedrag met zijn eigen lijstje eronder. Hij springt in en
@@ -5610,6 +5613,8 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
   margin-top: 14px; padding-top: 0; border-top: 0;
 }
 /* "At a discounted value" zegt alleen iets als er een stuk boven staat. */
+.card__sub--bxgy { display: none; }
+[data-disc-type="bxgy"] .card__sub--bxgy { display: block; }
 .subcard__title--bxgy { display: none; }
 [data-disc-type="bxgy"] .subcard__title--bxgy { display: block; }
 
