@@ -875,6 +875,11 @@ select.input {
    stand en de knoppen naar de volgende regel te duwen. */
 .page-head[data-kort] .page-head__line { flex-wrap: nowrap; }
 .page-head[data-kort] .page-head__text { flex: 1 1 0; }
+/* Niet elke kop heeft die binnenregel: staat de naam er los in, zoals bij
+   een korting, dan is hij zelf het kind dat moet krimpen. Zonder dit bleef
+   hij op zijn volle lengte staan en zakte de knop eronder. */
+.page-head[data-kort] > h1,
+.page-head[data-kort] > h2 { flex: 1 1 0; }
 /* Een icon-btn is 40px; op de titelregel hoort hij bij de andere knoppen. */
 /* Op een smal scherm is dit het enige wat naast de titel overblijft, en
    drie grijze stipjes op een grijze balk zijn makkelijk aan te zien voor
