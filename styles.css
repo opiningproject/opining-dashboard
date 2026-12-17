@@ -4026,6 +4026,12 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-when-buys] { display: none; }
 [data-disc-buys="qty"] [data-when-buys="qty"],
 [data-disc-buys="amount"] [data-when-buys="amount"] { display: flex; }
+/* Koopt de klant stuks of besteedt hij een bedrag? Dat ligt vast zodra je
+   de soort kiest, dus de woorden in de kop en in de uitleg volgen die
+   keuze. Inline, want ze staan midden in een zin. */
+[data-buys-woord] { display: none; }
+[data-disc-buys="qty"] [data-buys-woord="qty"],
+[data-disc-buys="amount"] [data-buys-woord="amount"] { display: inline; }
 [data-disc-method="code"] [data-when-method="code"] { display: flex; }
 [data-disc-method="auto"] [data-when-method="auto"] { display: flex; }
 [data-disc-min="amount"] [data-when-min="amount"],

@@ -1742,7 +1742,7 @@
       document.getElementById("disc-getqty").value = "1";
       document.getElementById("disc-buyamount").value = "";
       document.getElementById("disc-buyscope").value = "some";
-      zetKoopSoort("qty");
+      zetKoopSoort(keuze.dataset.discBuys || "qty");
       zetKoopBereik();
       zetKrijgtZin();
       trapLeeg();
@@ -3204,13 +3204,12 @@
        krijgt. De dagen hebben geen veld -- daar staat een knop -- dus
        blijft het bij de regel eronder. */
     /* Genoeg stuks of genoeg geld: dezelfde korting, een andere voorwaarde.
-       Daarom staat deze keuze in het blok zelf en niet als een eigen soort
-       in het keuzevenster -- anders komt er een regel bij zodra er een
-       voorwaarde bij komt, en lijken ze in de lijst allemaal op elkaar. */
+       Welke het is kiest de winkelier in het keuzevenster -- Buy X get Y of
+       Spend X get Y -- en daarna ligt het vast voor dit scherm. Het staat
+       als data-disc-buys op de view; de kop, de uitleg en de velden lezen
+       het uit de stylesheet. */
     function zetKoopSoort(soort) {
       discView.dataset.discBuys = soort;
-      var knop = discView.querySelector('input[name="disc-buys"][value="' + soort + '"]');
-      if (knop) knop.checked = true;
       trapStand();
       zetKoopBereik();
     }
@@ -3827,7 +3826,6 @@
         zetGratis();
       }
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
-      if (e.target.name === "disc-buys") zetKoopSoort(e.target.value);
       if (e.target.id === "disc-buyscope") {
         /* Van gerechten naar categorieen laat een lijst staan die over iets
            anders ging -- net als bij Applies to. Van en naar All products

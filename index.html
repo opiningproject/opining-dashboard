@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=885" />
+  <link rel="stylesheet" href="styles.css?v=886" />
 </head>
 <body>
 
@@ -2006,30 +2006,17 @@
               <!-- Alleen bij Buy X get Y, want alleen daar krijgt de klant
                    iets te kiezen. Bij de andere soorten gaat er gewoon een
                    bedrag af en is er niets om uit te leggen. -->
-              <p class="card__sub card__sub--bxgy">Once the customer buys these products or spends this amount, a pop-up appears in their cart with the products they can choose from.</p>
-              <!-- Wat de klant moet doen om het te verdienen: genoeg stuks of
-                   genoeg geld. Het blijft dezelfde korting, alleen de
-                   voorwaarde verschilt -- daarom staat het hier en niet als
-                   een eigen soort in het keuzevenster.
-
-                   De kop noemt allebei en blijft staan. Hij sloeg eerst om
-                   naar Customer spends zodra je een bedrag koos, maar dan
-                   verandert de vraag terwijl je hem aan het beantwoorden
-                   bent, en zie je pas wat er te kiezen valt als je het al
-                   gekozen hebt. -->
+              <p class="card__sub card__sub--bxgy">Once the customer <span data-buys-woord="qty">buys these products</span><span data-buys-woord="amount">spends this amount</span>, a pop-up appears in their cart with the products they can choose from.</p>
+              <!-- Stuks of geld: dezelfde korting, een andere voorwaarde.
+                   Die vraag stond hier eerst als twee radio's, maar het
+                   keuzevenster stelt hem nu al -- Buy X get Y of Spend X get
+                   Y. Hem hier nog eens stellen zou hetzelfde zijn als vragen
+                   welke soort korting het is nadat je die gekozen hebt.
+                   Wisselen doe je door terug te gaan, net als bij de andere
+                   soorten. Het scherm blijft voor allebei hetzelfde; alleen
+                   data-disc-buys verschilt. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
-                <h3 class="subcard__title">Customer buys or spends</h3>
-                <!-- Deze twee maken de kop erboven af: "Customer buys
-                     certain products" of "... spends a minimum amount".
-                     Certain products, want zo kent de klant deze korting van
-                     bezorgsites -- 1 pizza gratis bij 1 pizza -- en dat gaat
-                     over welke gerechten het zijn, niet over een getal. Hoe
-                     veel er gekocht moet worden staat eronder bij Quantity. -->
-                <fieldset class="choices">
-                  <legend class="sr-only">What the customer has to do</legend>
-                  <label class="choice"><input type="radio" name="disc-buys" value="qty" checked /><span>Certain products</span></label>
-                  <label class="choice"><input type="radio" name="disc-buys" value="amount" /><span>A minimum amount</span></label>
-                </fieldset>
+                <h3 class="subcard__title">Customer <span data-buys-woord="qty">buys</span><span data-buys-woord="amount">spends</span></h3>
                 <div class="field-row">
                   <div class="field" data-when-buys="qty">
                     <label class="label" for="disc-buyqty">Quantity</label>
@@ -7804,11 +7791,24 @@
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
-        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Buy X get Y" data-disc-type="bxgy">
+        <!-- Twee regels, een formulier. De winkelier denkt in "1 pizza
+             gratis bij 1 pizza" of in "gratis toetje vanaf 20 euro", niet in
+             een kortingsregel met een drempel; achter een radio in een scherm
+             dat Buy X get Y heet vond niemand die tweede. Beide knoppen
+             openen hetzelfde scherm, alleen met een andere voorwaarde. -->
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Buy X get Y" data-disc-type="bxgy" data-disc-buys="qty">
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
           <span class="row__text">
             <span class="row__title">Buy X get Y</span>
-            <span class="row__meta">Give something free or cheaper when someone buys or spends enough</span>
+            <span class="row__meta">Give something free or cheaper when someone buys certain products</span>
+          </span>
+          <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Spend X get Y" data-disc-type="bxgy" data-disc-buys="amount">
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-coins"/></svg>
+          <span class="row__text">
+            <span class="row__title">Spend X get Y</span>
+            <span class="row__meta">Give something free or cheaper when someone spends enough</span>
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
@@ -8959,6 +8959,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=885"></script>
+  <script src="app.js?v=886"></script>
 </body>
 </html>
