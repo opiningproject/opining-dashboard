@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=888" />
+  <link rel="stylesheet" href="styles.css?v=889" />
 </head>
 <body>
 
@@ -2096,14 +2096,18 @@
                   <div class="field" data-disc-kind>
                     <label class="label sr-only" for="disc-kind">Kind of discount</label>
                     <select class="input" id="disc-kind">
-                      <option value="pct">Percentage</option>
-                      <option value="fix">Fixed amount</option>
-                      <!-- Gratis is geen getal, dus hoort er ook geen veld bij.
-                           Alleen bij Buy X get Y: een gerecht gratis weggeven
-                           hoort bij wat je erbij krijgt, niet bij een korting
-                           op de kaart. app.js zet hem weg bij de andere
-                           soorten. -->
+                      <!-- Gratis staat voorop en is bij Buy X get Y wat er
+                           meestal staat: een weggevertje is gewoonlijk gratis.
+                           Het is geen getal, dus hoort er ook geen veld bij.
+                           Bij de andere soorten zet app.js hem weg -- een
+                           gerecht gratis weggeven hoort bij wat je erbij
+                           krijgt, niet bij een korting op de kaart. -->
                       <option value="free">Free</option>
+                      <option value="pct">Percentage</option>
+                      <!-- Een vast bedrag past niet bij een weggevertje: dan
+                           kun je 5 euro korting geven op een gerecht van 4.
+                           app.js zet hem weg bij Buy X get Y. -->
+                      <option value="fix">Fixed amount</option>
                     </select>
                   </div>
                   <div class="field" data-disc-valfield>
@@ -2128,6 +2132,16 @@
                     </p>
                   </div>
                 </div>
+                <!-- Mag de klant kiezen, dan kiest hij het duurste. Daarom
+                     valt de korting op het goedkoopste gerecht uit zijn
+                     keuze. Dat staat er niet om de klant te wantrouwen maar
+                     omdat de winkelier anders op een rekening stuit die hij
+                     niet zag aankomen -- en hij kan het hier niet instellen,
+                     dus moet hij het hier lezen. -->
+                <p class="hint hint--bxgy">
+                  <span data-val-woord="free">The cheapest of the products they choose is the one they get for free.</span>
+                  <span data-val-woord="pct">The discount goes to the cheapest of the products they choose.</span>
+                </p>
               </div>
               <div class="subcard" data-trapvak hidden>
                 <!-- Meer bedragen: hoe meer er in de mand zit, hoe meer er te
@@ -8959,6 +8973,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=888"></script>
+  <script src="app.js?v=889"></script>
 </body>
 </html>

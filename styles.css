@@ -4032,6 +4032,14 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-buys-woord] { display: none; }
 [data-disc-buys="qty"] [data-buys-woord="qty"],
 [data-disc-buys="amount"] [data-buys-woord="amount"] { display: inline; }
+/* De regel over het goedkoopste gerecht hoort alleen bij een weggevertje;
+   bij de andere soorten valt er niets te kiezen. De woorden erin volgen
+   gratis of percentage. */
+.hint--bxgy { display: none; }
+[data-disc-type="bxgy"] .hint--bxgy { display: block; }
+[data-val-woord] { display: none; }
+[data-disc-val="free"] [data-val-woord="free"],
+[data-disc-val="pct"] [data-val-woord="pct"] { display: inline; }
 [data-disc-method="code"] [data-when-method="code"] { display: flex; }
 [data-disc-method="auto"] [data-when-method="auto"] { display: flex; }
 [data-disc-min="amount"] [data-when-min="amount"],

@@ -1684,8 +1684,14 @@
       /* Gratis hoort bij wat je erbij krijgt. Bij de andere soorten staat de
          regel er niet, en blijft hij ook niet staan van een vorige keer. */
       var gratisOptie = discView.querySelector('#disc-kind option[value="free"]');
+      var bedragOptie = discView.querySelector('#disc-kind option[value="fix"]');
       gratisOptie.hidden = soort !== "bxgy";
-      if (soort !== "bxgy" && gratis()) zetWaardeSoort("pct");
+      /* Twee keuzes bij een weggevertje: gratis of een percentage eraf. Een
+         vast bedrag hoort er niet bij -- 5 euro korting op een gerecht van 4
+         is geen korting maar geld toeleggen. */
+      bedragOptie.hidden = soort === "bxgy";
+      if (soort === "bxgy") zetWaardeSoort("free");
+      else if (gratis()) zetWaardeSoort("pct");
       zetGratis();
       /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
          niet in euros achterblijven van een vorige keer. */
@@ -2829,6 +2835,9 @@
        leeg vak: zolang het er staat vraagt het om een percentage, en 100%
        intypen is dezelfde afspraak twee keer opschrijven. */
     function zetGratis() {
+      /* Ook de regel eronder leest hier mee: gratis of een percentage zegt
+         iets anders over het goedkoopste gerecht. */
+      discView.dataset.discVal = document.getElementById("disc-kind").value;
       discView.querySelector("[data-disc-valfield]").hidden = gratis();
     }
 
@@ -3060,9 +3069,12 @@
       if (rij.dataset.valkind === "free") { zetWaardeSoort("free"); return; }
       if (!rij.dataset.val) return;
       document.getElementById("disc-value").value = rij.dataset.val;
-      /* Een oude regel kan nog euros dragen; bij gerechten kan dat niet meer. */
-      zetWaardeSoort(discView.dataset.discType === "products"
-        ? "pct" : (rij.dataset.valkind || "pct"));
+      /* Een oude regel kan nog euros dragen. Bij gerechten kan dat niet meer,
+         en bij een weggevertje ook niet; dan wordt het een percentage. */
+      var bewaard = rij.dataset.valkind || "pct";
+      var soortNu = discView.dataset.discType;
+      if (bewaard === "fix" && (soortNu === "products" || soortNu === "bxgy")) bewaard = "pct";
+      zetWaardeSoort(bewaard);
       zetStapKnoppen();
     }
 
