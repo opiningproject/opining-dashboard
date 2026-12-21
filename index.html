@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=893" />
+  <link rel="stylesheet" href="styles.css?v=894" />
 </head>
 <body>
 
@@ -2120,10 +2120,16 @@
                      keuze. Dat staat er niet om de klant te wantrouwen maar
                      omdat de winkelier anders op een rekening stuit die hij
                      niet zag aankomen -- en hij kan het hier niet instellen,
-                     dus moet hij het hier lezen. -->
+                     dus moet hij het hier lezen.
+
+                     De voorwaarde staat er voorop, want bij een lijst met
+                     gerechten van dezelfde prijs gebeurt er niets bijzonders.
+                     Zonder die eerste woorden leest de regel als een
+                     beperking die altijd geldt, en gaat de winkelier zoeken
+                     naar iets wat er niet is. -->
                 <p class="hint hint--bxgy">
-                  <span data-val-woord="free">The cheapest of the products they choose is the one they get for free.</span>
-                  <span data-val-woord="half">The cheapest of the products they choose is the one they get at half price.</span>
+                  <span data-val-woord="free">If the list contains products with different prices, the cheapest one they choose is the one they get for free.</span>
+                  <span data-val-woord="half">If the list contains products with different prices, the cheapest one they choose is the one they get at half price.</span>
                 </p>
               </div>
               <div class="subcard" data-trapvak hidden>
@@ -8956,6 +8962,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=893"></script>
+  <script src="app.js?v=894"></script>
 </body>
 </html>
