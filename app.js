@@ -3251,22 +3251,13 @@
         ? "categories" : "products";
     }
 
-    /* All products: alles doet mee, dus valt er niets aan te wijzen. Dat kan
-       alleen bij een aantal stuks -- bij een bedrag is de lijst de beloning,
-       en "alles" zou betekenen dat de klant de kaart leeg mag kiezen. */
-    function koopAlles() {
-      return discView.dataset.discBuys !== "amount" &&
-        document.getElementById("disc-buyscope").value === "all";
-    }
-
-    /* Weg bij een bedrag en bij All products. Een bedrag telt over de hele
-       mand -- daar valt niets te beperken, dus is er ook niets te kiezen --
-       en bij All products telt alles mee. Staat de zoeker er wel, dan volgen
-       de woorden erin de keuze: zoeken naar een "product" terwijl je
-       categorieen kiest klopt niet met wat het venster laat zien. */
+    /* De lijst staat er altijd: een campagne zonder gerechten bestaat niet
+       meer sinds All products weg is. De woorden erin volgen de keuze --
+       zoeken naar een "product" terwijl je categorieen kiest klopt niet met
+       wat het venster laat zien. */
     function zetKoopBereik() {
       var bereik = document.getElementById("disc-buyscope").value;
-      discView.querySelector("[data-buys-pick]").hidden = koopAlles();
+      discView.querySelector("[data-buys-pick]").hidden = false;
       var woord = koopWoord();
       var zoek = document.getElementById("disc-buysearch");
       zoek.placeholder = "Search " + woord;
@@ -3436,9 +3427,8 @@
         if (discView.dataset.discBuys === "amount" && !(koopBedrag() > 0)) {
           mist.push({ sleutel: "bedrag", tekst: "Minimum purchase amount must be more than 0" });
         }
-        /* Een campagne zonder gerechten is geen campagne. Alleen bij All
-           products valt er niets te missen: dan doet alles mee. */
-        if (!koopAlles() && !pickNamen(PICKVAKKEN.buys).length) {
+        /* Een campagne zonder gerechten is geen campagne. */
+        if (!pickNamen(PICKVAKKEN.buys).length) {
           mist.push({
             sleutel: "buys",
             tekst: (koopWoord() === "categories" ? "Categories" : "Products") +
@@ -3666,7 +3656,8 @@
         vulVak(PICKVAKKEN.buys, rij.dataset.items);
         document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
         document.getElementById("disc-buyamount").value = rij.dataset.buyamount || "";
-        document.getElementById("disc-buyscope").value = rij.dataset.buyscope || "some";
+        document.getElementById("disc-buyscope").value =
+          rij.dataset.buyscope === "categories" ? "categories" : "some";
         zetKoopSoort(rij.dataset.buysmode || "qty");
         zetKoopBereik();
         trapHerstel(rij.dataset.traps);
@@ -3838,10 +3829,8 @@
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
       if (e.target.id === "disc-buyscope") {
         /* Van gerechten naar categorieen laat een lijst staan die over iets
-           anders ging -- net als bij Applies to. Van en naar All products
-           niet: daar kies je niets, dus raak je ook niets kwijt. */
-        if (koopBereikWas !== "all" && e.target.value !== "all" &&
-            koopBereikWas !== e.target.value) wisGekozen(PICKVAKKEN.buys);
+           anders ging -- net als bij Applies to. */
+        if (koopBereikWas !== e.target.value) wisGekozen(PICKVAKKEN.buys);
         zetKoopBereik();
       }
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
