@@ -4036,7 +4036,9 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    bij de andere soorten valt er niets te kiezen. De woorden erin volgen
    gratis of percentage. */
 .hint--bxgy { display: none; }
-[data-disc-type="bxgy"] .hint--bxgy { display: block; }
+/* De regel hoort bij de hele rij, niet bij een veld, dus staat hij er los
+   onder: binnen een veld is die afstand 6px, hier wat ruimer. */
+[data-disc-type="bxgy"] .hint--bxgy { display: block; margin-top: 10px; }
 [data-val-woord] { display: none; }
 [data-disc-val="free"] [data-val-woord="free"],
 [data-disc-val="pct"] [data-val-woord="pct"] { display: inline; }
