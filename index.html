@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=890" />
+  <link rel="stylesheet" href="styles.css?v=891" />
 </head>
 <body>
 
@@ -1929,8 +1929,8 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
                       <td class="num">96</td>
                     </tr>
-                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-items="Iced Latte" data-buyqty="1" data-getqty="1" data-val="50" data-valkind="pct" data-start="2026-08-18" data-starttime="16:00">
-                      <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at 50% off</span></span></td>
+                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-items="Iced Latte" data-buyqty="1" data-getqty="1" data-val="" data-valkind="half" data-start="2026-08-18" data-starttime="16:00">
+                      <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at half price</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
                       <td class="num">71</td>
@@ -2096,17 +2096,17 @@
                   <div class="field" data-disc-kind>
                     <label class="label sr-only" for="disc-kind">Kind of discount</label>
                     <select class="input" id="disc-kind">
-                      <!-- Gratis staat voorop en is bij Buy X get Y wat er
-                           meestal staat: een weggevertje is gewoonlijk gratis.
-                           Het is geen getal, dus hoort er ook geen veld bij.
-                           Bij de andere soorten zet app.js hem weg -- een
-                           gerecht gratis weggeven hoort bij wat je erbij
-                           krijgt, niet bij een korting op de kaart. -->
-                      <option value="free">Free</option>
+                      <!-- Twee lijstjes in een. Bij een weggevertje kies je
+                           tussen gratis en half, en verder niets: allebei
+                           zijn het geen getal, dus hoort er ook geen veld bij.
+                           Dat scheelt de vraag "hoeveel procent?" op een plek
+                           waar het antwoord in de praktijk altijd de helft of
+                           alles is. Bij de andere soorten gaat het wel om een
+                           getal; daar staan percentage en bedrag. app.js zet
+                           per soort het andere paar weg. -->
+                      <option value="free" data-voor="bxgy">Free</option>
+                      <option value="half" data-voor="bxgy">Half price</option>
                       <option value="pct">Percentage</option>
-                      <!-- Een vast bedrag past niet bij een weggevertje: dan
-                           kun je 5 euro korting geven op een gerecht van 4.
-                           app.js zet hem weg bij Buy X get Y. -->
                       <option value="fix">Fixed amount</option>
                     </select>
                   </div>
@@ -2140,7 +2140,7 @@
                      dus moet hij het hier lezen. -->
                 <p class="hint hint--bxgy">
                   <span data-val-woord="free">The cheapest of the products they choose is the one they get for free.</span>
-                  <span data-val-woord="pct">The discount goes to the cheapest of the products they choose.</span>
+                  <span data-val-woord="half">The cheapest of the products they choose is the one they get at half price.</span>
                 </p>
               </div>
               <div class="subcard" data-trapvak hidden>
@@ -8973,6 +8973,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=890"></script>
+  <script src="app.js?v=891"></script>
 </body>
 </html>

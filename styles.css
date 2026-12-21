@@ -4041,7 +4041,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="bxgy"] .hint--bxgy { display: block; margin-top: 10px; }
 [data-val-woord] { display: none; }
 [data-disc-val="free"] [data-val-woord="free"],
-[data-disc-val="pct"] [data-val-woord="pct"] { display: inline; }
+[data-disc-val="half"] [data-val-woord="half"] { display: inline; }
 [data-disc-method="code"] [data-when-method="code"] { display: flex; }
 [data-disc-method="auto"] [data-when-method="auto"] { display: flex; }
 [data-disc-min="amount"] [data-when-min="amount"],

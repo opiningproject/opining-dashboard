@@ -1681,17 +1681,15 @@
        van de waardekaart; verder is het scherm voor alle vier hetzelfde. */
     function zetDiscSoort(soort) {
       discView.dataset.discType = soort;
-      /* Gratis hoort bij wat je erbij krijgt. Bij de andere soorten staat de
-         regel er niet, en blijft hij ook niet staan van een vorige keer. */
-      var gratisOptie = discView.querySelector('#disc-kind option[value="free"]');
-      var bedragOptie = discView.querySelector('#disc-kind option[value="fix"]');
-      gratisOptie.hidden = soort !== "bxgy";
-      /* Twee keuzes bij een weggevertje: gratis of een percentage eraf. Een
-         vast bedrag hoort er niet bij -- 5 euro korting op een gerecht van 4
-         is geen korting maar geld toeleggen. */
-      bedragOptie.hidden = soort === "bxgy";
+      /* De lijst draagt twee lijstjes: free en half horen bij een
+         weggevertje, percentage en bedrag bij de andere soorten. Je ziet er
+         altijd maar een paar; wat je erbij krijgt hoort niet thuis bij een
+         korting op de kaart, en andersom. */
+      discView.querySelectorAll("#disc-kind option").forEach(function (optie) {
+        optie.hidden = (optie.dataset.voor === "bxgy") !== (soort === "bxgy");
+      });
       if (soort === "bxgy") zetWaardeSoort("free");
-      else if (gratis()) zetWaardeSoort("pct");
+      else if (zonderGetal()) zetWaardeSoort("pct");
       zetGratis();
       /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
          niet in euros achterblijven van een vorige keer. */
@@ -2831,6 +2829,16 @@
       return document.getElementById("disc-kind").value === "free";
     }
 
+    function halve() {
+      return document.getElementById("disc-kind").value === "half";
+    }
+
+    /* Gratis en half staan allebei al in het woord: er valt niets in te
+       vullen en dus ook niets na te kijken. */
+    function zonderGetal() {
+      return gratis() || halve();
+    }
+
     /* Gratis is geen getal. Het veld eronder weghalen scheelt niet alleen een
        leeg vak: zolang het er staat vraagt het om een percentage, en 100%
        intypen is dezelfde afspraak twee keer opschrijven. */
@@ -2838,7 +2846,7 @@
       /* Ook de regel eronder leest hier mee: gratis of een percentage zegt
          iets anders over het goedkoopste gerecht. */
       discView.dataset.discVal = document.getElementById("disc-kind").value;
-      discView.querySelector("[data-disc-valfield]").hidden = gratis();
+      discView.querySelector("[data-disc-valfield]").hidden = zonderGetal();
     }
 
     /* ---- Het getal met een tikje bijstellen ---------------------------- */
@@ -3064,9 +3072,14 @@
     }
 
     function herstelWaarde(rij) {
-      /* Eerst dit, want gratis bewaart geen getal: op een leeg getal afgaan
-         zou de keuze laten vallen. */
+      /* Eerst dit, want gratis en half bewaren geen getal: op een leeg getal
+         afgaan zou de keuze laten vallen. Een oude ruil die nog een
+         percentage draagt wordt half -- meer valt er daar niet te kiezen, en
+         anders opent de lijst leeg. */
       if (rij.dataset.valkind === "free") { zetWaardeSoort("free"); return; }
+      if (rij.dataset.valkind === "half" || discView.dataset.discType === "bxgy") {
+        zetWaardeSoort("half"); return;
+      }
       if (!rij.dataset.val) return;
       document.getElementById("disc-value").value = rij.dataset.val;
       /* Een oude regel kan nog euros dragen. Bij gerechten kan dat niet meer,
@@ -3097,6 +3110,7 @@
       var getal = Number(document.getElementById("disc-value").value) || 0;
       var pct = document.getElementById("disc-kind").value === "pct";
       var eraf = gratis() || (pct && getal >= 100) ? "free"
+               : halve() ? "at half price"
                : "at " + (pct ? getal + "%" : "\u20AC " + getal.toFixed(2).replace(".", ",")) + " off";
       /* Met treden erbij een plus achter het bedrag: dan zie je in de lijst
          dat er boven dit bedrag nog iets gebeurt. */
@@ -3409,7 +3423,7 @@
       /* Een korting van niets is geen korting. Gratis is de uitzondering:
          daar staat het bedrag al in het woord. */
       var getal = parseFloat(discWaardeVeld.value);
-      if (gratis()) {
+      if (zonderGetal()) {
         /* Niets in te vullen, dus niets na te kijken. */
       } else if (!discWaardeVeld.value.trim()) {
         mist.push({ sleutel: "value", tekst: "Discount value can’t be blank" });
@@ -3834,7 +3848,7 @@
 
     discView.addEventListener("change", function (e) {
       if (e.target.id === "disc-kind") {
-        if (e.target.value !== "free") discUnit.textContent = e.target.value === "pct" ? "%" : "€";
+        if (!zonderGetal()) discUnit.textContent = e.target.value === "pct" ? "%" : "€";
         zetGratis();
       }
       if (e.target.name === "disc-min") discView.dataset.discMin = e.target.value;
