@@ -4000,7 +4000,6 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-card] { display: none; }
 [data-disc-type="products"] [data-disc-card="value"],
 [data-disc-type="bxgy"] [data-disc-card="buys"],
-[data-disc-type="bxgy"] [data-disc-card="gets"],
 [data-disc-type="bxgy"] [data-disc-card="value"],
 [data-disc-type="cart"] [data-disc-card="value"],
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }

@@ -1743,12 +1743,10 @@
       /* En een afspraak begint bij een voor een, niet bij wat je de vorige
          keer afsprak. */
       document.getElementById("disc-buyqty").value = "1";
-      document.getElementById("disc-getqty").value = "1";
       document.getElementById("disc-buyamount").value = "";
       document.getElementById("disc-buyscope").value = "some";
       zetKoopSoort(keuze.dataset.discBuys || "qty");
       zetKoopBereik();
-      zetKrijgtZin();
       trapLeeg();
       discDagenLeeg();
       discRij = null;
@@ -2303,7 +2301,8 @@
       /* Het koopvak van een Buy X get Y heeft sinds kort zijn eigen keuze,
          dus volgt het die en niet de gemengde lijst. */
       if (pickActief === PICKVAKKEN.buys) {
-        return document.getElementById("disc-buyscope").value === "categories"
+        return discView.dataset.discBuys !== "amount" &&
+          document.getElementById("disc-buyscope").value === "categories"
           ? "categories" : "products";
       }
       if (pickActief !== PICKVAKKEN.target) return "mixed";
@@ -3118,7 +3117,7 @@
       var voorwaarde = discView.dataset.discBuys === "amount"
         ? "Spend \u20AC " + (koopBedrag() || 0).toFixed(2).replace(".", ",") + meer
         : "Buy " + stuks("disc-buyqty");
-      return voorwaarde + ", get " + stuks("disc-getqty") + " " + eraf;
+      return voorwaarde + ", get 1 item " + eraf;
     }
 
     /* Waar een korting vanaf gaat, in een paar woorden: de naam zelf als het
@@ -3244,9 +3243,20 @@
        gerechten of hele categorieen. */
     var koopBereikWas = "some";
 
+    /* Bij een bedrag staat de keuzelijst er niet, dus gaat het daar altijd
+       over gerechten. */
     function koopWoord() {
-      return document.getElementById("disc-buyscope").value === "categories"
+      return discView.dataset.discBuys !== "amount" &&
+        document.getElementById("disc-buyscope").value === "categories"
         ? "categories" : "products";
+    }
+
+    /* All products: alles doet mee, dus valt er niets aan te wijzen. Dat kan
+       alleen bij een aantal stuks -- bij een bedrag is de lijst de beloning,
+       en "alles" zou betekenen dat de klant de kaart leeg mag kiezen. */
+    function koopAlles() {
+      return discView.dataset.discBuys !== "amount" &&
+        document.getElementById("disc-buyscope").value === "all";
     }
 
     /* Weg bij een bedrag en bij All products. Een bedrag telt over de hele
@@ -3256,8 +3266,7 @@
        categorieen kiest klopt niet met wat het venster laat zien. */
     function zetKoopBereik() {
       var bereik = document.getElementById("disc-buyscope").value;
-      discView.querySelector("[data-buys-pick]").hidden =
-        bereik === "all" || discView.dataset.discBuys === "amount";
+      discView.querySelector("[data-buys-pick]").hidden = koopAlles();
       var woord = koopWoord();
       var zoek = document.getElementById("disc-buysearch");
       zoek.placeholder = "Search " + woord;
@@ -3377,20 +3386,10 @@
 
     /* Tot tien in woorden, daarboven in cijfers: "choose fourteen of the
        following" leest slechter dan 14, en zo ver komt een gerecht toch niet. */
-    var TELWOORDEN = ["zero", "one", "two", "three", "four", "five",
-                      "six", "seven", "eight", "nine", "ten"];
-
-    function zetKrijgtZin() {
-      var n = Math.max(1, Number(document.getElementById("disc-getqty").value) || 1);
-      discView.querySelector("[data-gets-lead]").textContent =
-        "Customers can choose " + (TELWOORDEN[n] || n) + " of the following products.";
-    }
-
     var DISC_FOUTEN = {
       value:  { veld: function () { return discWaardeVeld; } },
       target: { veld: function () { return document.getElementById("disc-search"); } },
       buys:   { veld: function () { return document.getElementById("disc-buysearch"); } },
-      gets:   { veld: function () { return document.getElementById("disc-getsearch"); } },
       bedrag: { veld: function () { return document.getElementById("disc-buyamount"); } },
       trap:   { veld: function () { return null; } },
       dagen:  { veld: function () { return null; } }
@@ -3437,20 +3436,14 @@
         if (discView.dataset.discBuys === "amount" && !(koopBedrag() > 0)) {
           mist.push({ sleutel: "bedrag", tekst: "Minimum purchase amount must be more than 0" });
         }
-        /* Alleen bij een aantal stuks met een beperking. Een bedrag telt over
-           de hele mand en All products telt alles: dan is er niets te kiezen,
-           dus ook niets te missen. */
-        if (discView.dataset.discBuys !== "amount" &&
-            document.getElementById("disc-buyscope").value !== "all" &&
-            !pickNamen(PICKVAKKEN.buys).length) {
+        /* Een campagne zonder gerechten is geen campagne. Alleen bij All
+           products valt er niets te missen: dan doet alles mee. */
+        if (!koopAlles() && !pickNamen(PICKVAKKEN.buys).length) {
           mist.push({
             sleutel: "buys",
             tekst: (koopWoord() === "categories" ? "Categories" : "Products") +
-                   " the customer buys must be added"
+                   " in this campaign must be added"
           });
-        }
-        if (!pickNamen(PICKVAKKEN.gets).length) {
-          mist.push({ sleutel: "gets", tekst: "Products the customer gets must be added" });
         }
         /* Een trede met een leeg bedrag of zonder gerechten gaat nooit open.
            Eenmaal melden per soort fout: drie lege treden zijn een probleem,
@@ -3570,15 +3563,15 @@
         return;
       }
       if (discView.dataset.discType === "bxgy") {
-        var koopt = pickNamen(PICKVAKKEN.buys);
-        var krijgt = pickNamen(PICKVAKKEN.gets);
+        var meedoen = pickNamen(PICKVAKKEN.buys);
         var afspraak = discRuil();
         var nieuwBxgy = !discRij;
         var ruilrij = discDoelRij("bxgy");
-        ruilrij.dataset.buys = koopt.join(";");
-        ruilrij.dataset.items = krijgt.join(";");
+        ruilrij.dataset.items = meedoen.join(";");
+        /* Een rij van voor de samenvoeging draagt nog twee lijsten. */
+        delete ruilrij.dataset.buys;
+        delete ruilrij.dataset.getqty;
         ruilrij.dataset.buyqty = document.getElementById("disc-buyqty").value;
-        ruilrij.dataset.getqty = document.getElementById("disc-getqty").value;
         ruilrij.dataset.buysmode = discView.dataset.discBuys;
         ruilrij.dataset.buyamount = document.getElementById("disc-buyamount").value;
         ruilrij.dataset.buyscope = document.getElementById("disc-buyscope").value;
@@ -3667,18 +3660,15 @@
         vulVak(PICKVAKKEN.target, rij.dataset.items);
         titel = "Amount off products";
       }
-      /* Bij Buy X get Y staan er twee keuzes op de rij: wat de klant koopt
-         en wat hij daarvoor krijgt, elk met zijn eigen aantal. */
+      /* Bij Buy X get Y staat er een lijst op de rij: de gerechten die
+         meedoen. De klant koopt eruit en krijgt zijn tweede eruit. */
       if (soort === "bxgy") {
-        vulVak(PICKVAKKEN.buys, rij.dataset.buys);
-        vulVak(PICKVAKKEN.gets, rij.dataset.items);
+        vulVak(PICKVAKKEN.buys, rij.dataset.items);
         document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
-        document.getElementById("disc-getqty").value = rij.dataset.getqty || 1;
         document.getElementById("disc-buyamount").value = rij.dataset.buyamount || "";
         document.getElementById("disc-buyscope").value = rij.dataset.buyscope || "some";
         zetKoopSoort(rij.dataset.buysmode || "qty");
         zetKoopBereik();
-        zetKrijgtZin();
         trapHerstel(rij.dataset.traps);
       }
       if (soort === "cart") titel = "Amount off order";
@@ -3840,12 +3830,6 @@
       document.getElementById("disc-code").value = codeBlok(8, codeTeller);
     });
 
-    /* Ook tijdens het typen, niet pas als je eruit klikt: de zin staat er
-       vlak boven, dus zie je hem anders achterlopen op wat je intikt. */
-    discView.addEventListener("input", function (e) {
-      if (e.target.id === "disc-getqty") zetKrijgtZin();
-    });
-
     discView.addEventListener("change", function (e) {
       if (e.target.id === "disc-kind") {
         if (!zonderGetal()) discUnit.textContent = e.target.value === "pct" ? "%" : "€";
@@ -3860,7 +3844,6 @@
             koopBereikWas !== e.target.value) wisGekozen(PICKVAKKEN.buys);
         zetKoopBereik();
       }
-      if (e.target.id === "disc-getqty") zetKrijgtZin();
       if (e.target.id === "disc-cap") discView.dataset.discCap = e.target.checked ? "on" : "off";
 
     });

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=891" />
+  <link rel="stylesheet" href="styles.css?v=892" />
 </head>
 <body>
 
@@ -1929,7 +1929,7 @@
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Categories"><title>Categories</title><use href="#i-categories"/></svg></span></td>
                       <td class="num">96</td>
                     </tr>
-                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-buys="Chicken Sandwich" data-items="Iced Latte" data-buyqty="1" data-getqty="1" data-val="" data-valkind="half" data-start="2026-08-18" data-starttime="16:00">
+                    <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-items="Chicken Sandwich;Iced Latte" data-buyqty="1" data-val="" data-valkind="half" data-start="2026-08-18" data-starttime="16:00">
                       <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at half price</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
                       <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
@@ -2014,9 +2014,16 @@
                    welke soort korting het is nadat je die gekozen hebt.
                    Wisselen doe je door terug te gaan, net als bij de andere
                    soorten. Het scherm blijft voor allebei hetzelfde; alleen
-                   data-disc-buys verschilt. -->
+                   data-disc-buys verschilt.
+
+                   Een lijst, niet twee. De klant koopt uit deze gerechten en
+                   krijgt zijn tweede uit dezelfde lijst -- zo kent hij het van
+                   de bezorgsites. Twee lijsten lieten de winkelier dezelfde
+                   tien gerechten twee keer aanklikken, en lieten ruimte voor
+                   een afspraak die hij niet bedoelde. Bij een bedrag is deze
+                   lijst de beloning: daar valt niets te kopen. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
-                <h3 class="subcard__title">Customer <span data-buys-woord="qty">buys</span><span data-buys-woord="amount">spends</span></h3>
+                <h3 class="subcard__title">Include this campaign in the following products</h3>
                 <div class="field-row">
                   <div class="field" data-when-buys="qty">
                     <label class="label" for="disc-buyqty">Quantity</label>
@@ -2055,37 +2062,7 @@
                   </button>
                   <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
                   <p class="field__error" data-disc-error="buys" hidden>
-                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-disc-error-text>Products the customer buys must be added</span>
-                  </p>
-                </div>
-              </div>
-
-              <div class="subcard" data-disc-card="gets" data-pickset="gets">
-                <h3 class="subcard__title">Customer gets</h3>
-                <!-- Wat hier staat is een keuze, geen boodschappenlijst: de
-                     klant krijgt er een uit, niet alles. Het aantal hieronder
-                     zegt hoeveel, dus zegt de zin het ook -- anders staat er
-                     "one" boven een veld waar 2 in staat. app.js schrijft hem. -->
-                <p class="subcard__lead" data-gets-lead>Customers can choose one of the following products.</p>
-                <div class="field field--kort">
-                  <label class="label" for="disc-getqty">Quantity</label>
-                  <input class="input" id="disc-getqty" type="number" value="1" min="1" />
-                </div>
-                <div class="field">
-                  <label class="label sr-only" for="disc-getsearch">Search products</label>
-                  <div class="withbtn">
-                    <span class="psearch__field">
-                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
-                      <input id="disc-getsearch" type="search" placeholder="Search products" data-pick-search />
-                    </span>
-                    <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
-                  </div>
-                  <button class="btn btn--ghost pickadd" type="button" data-pick-browse data-pick-add-label>
-                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
-                  </button>
-                  <ul class="picked" id="disc-getpicked" hidden data-pick-picked></ul>
-                  <p class="field__error" data-disc-error="gets" hidden>
-                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Products the customer gets must be added
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-disc-error-text>Products in this campaign must be added</span>
                   </p>
                 </div>
               </div>
@@ -8973,6 +8950,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=891"></script>
+  <script src="app.js?v=892"></script>
 </body>
 </html>
