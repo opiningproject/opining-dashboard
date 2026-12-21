@@ -2840,7 +2840,11 @@ button.codes__more:hover, .codes__more[aria-expanded="true"] { background: var(-
 .affix--step .input::-webkit-outer-spin-button,
 .affix--step .input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .affix--step .input { -moz-appearance: textfield; }
-.stepper {
+/* Alleen de pijltjes in een invoerveld zweven; .stepper heet verder ook het
+   getalvakje naast een schuif (Online Store), en dat hoort gewoon in de rij
+   te blijven staan. Zonder deze afbakening dreef dat vakje naar de rechter
+   schermrand, buiten de kaart. */
+.affix--step .stepper {
   position: absolute; right: 4px;
   display: flex; gap: 2px;
 }
