@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=895" />
+  <link rel="stylesheet" href="styles.css?v=896" />
 </head>
 <body>
 
@@ -153,6 +153,7 @@
     <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.6 13.4a3.9 3.9 0 0 0 5.6 0l2.6-2.6a3.9 3.9 0 0 0-5.6-5.6l-1.3 1.3"/><path d="M13.4 10.6a3.9 3.9 0 0 0-5.6 0l-2.6 2.6a3.9 3.9 0 0 0 5.6 5.6l1.3-1.3"/></symbol>
     <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.6 8.4-4 3.6 4 3.6M15.4 8.4l4 3.6-4 3.6M13.4 5.4l-2.8 13.2"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="6.4" height="6.4" rx="1.3"/><rect x="14.4" y="3.2" width="6.4" height="6.4" rx="1.3"/><rect x="3.2" y="14.4" width="6.4" height="6.4" rx="1.3"/><path d="M14.4 14.4h2.6M20.8 14.4v2.6M14.4 17.6v3.2M17.6 20.8h3.2"/></symbol>
     <symbol id="i-dots-v" viewBox="0 0 20 20" fill="currentColor" stroke="none"><circle cx="10" cy="4.7" r="1.15"/><circle cx="10" cy="10" r="1.15"/><circle cx="10" cy="15.3" r="1.15"/></symbol>
     <symbol id="i-eye" viewBox="0 0 20 20"><path d="M2.4 10S5.3 4.8 10 4.8 17.6 10 17.6 10 14.7 15.2 10 15.2 2.4 10 2.4 10Z"/><circle cx="10" cy="10" r="2.5"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 20 20">
@@ -3692,6 +3693,8 @@
             <svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>Opening Hours</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="reservations" data-title="Reservations" data-icon="i-calendar">
             <svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><span>Reservations</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="nav__item" href="#" data-set="tables" data-title="QR ordering" data-icon="i-qr">
+            <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><span>QR ordering</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="zones" data-title="Delivery zones" data-icon="i-pin">
             <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Delivery zones</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="payments" data-title="Payments" data-icon="i-card">
@@ -3748,6 +3751,9 @@
                     data-sub-lead="Your payment methods, tax ID and billing address.">
               <svg class="icon" aria-hidden="true"><use href="#i-billing"/></svg>Billing profile
             </button>
+          </div>
+          <div class="page-head__tools" data-set-tools="tables" hidden>
+            <button class="btn btn--primary page-head__action" type="button" id="qr-add">Add table</button>
           </div>
           <div class="page-head__tools" data-set-tools="zones" hidden>
             <button class="btn btn--primary page-head__action" type="button" id="zone-add">Add zone</button>
@@ -5891,6 +5897,51 @@
         </section>
 
         <!-- ---------- SETTINGS: delivery zones ---------- -->
+        <!-- Gasten scannen de code op hun tafel en bestellen van hun eigen
+             telefoon. Wat de winkelier hier doet is tafels benoemen; de code
+             in de link is wat de bestelling straks aan een tafel knoopt. -->
+        <section class="view" data-set-view="tables" hidden>
+          <div class="card">
+            <div class="card__headrow">
+              <h3 class="card__title">QR ordering</h3>
+              <label class="switch"><input type="checkbox" checked id="qr-on" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Take orders from tables</span></label>
+            </div>
+            <p class="card__sub">Guests scan the code on their table and order from their own phone. The order arrives with the table on it, so you know where to bring it.</p>
+          </div>
+
+          <div class="panel" id="qr-panel">
+            <div class="panel__head">
+              <h3 class="panel__title">Tables</h3>
+              <!-- Een vel per tafel, met het tafelnummer er leesbaar bij.
+                   Codes stuk voor stuk downloaden is wat niemand wil. -->
+              <button class="btn btn--soft btn--sm" type="button" id="qr-print">
+                <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Print QR codes
+              </button>
+            </div>
+            <div class="table-wrap">
+              <table class="table table--tafels">
+                <thead>
+                  <tr>
+                    <th>Table</th>
+                    <th>Link</th>
+                    <th><span class="sr-only">QR code</span></th>
+                    <th><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody data-qr-rijen></tbody>
+              </table>
+            </div>
+            <p class="panel__empty" data-qr-leeg hidden>No tables yet. Add one and it gets its own code.</p>
+          </div>
+
+          <!-- Waarom de code een reeks tekens is en niet gewoon het
+               tafelnummer: anders bestelt iemand vanaf de bank op tafel 7. -->
+          <p class="note">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <span>Each table gets a code of its own, not its number. That way the link can&rsquo;t be guessed from another table&rsquo;s code, so nobody orders to a table they are not sitting at.</span>
+          </p>
+        </section>
+
         <section class="view" data-set-view="zones" hidden>
           <div class="panel">
             <!-- Geen tabs en geen filters: een gebied zoek je op zijn postcode,
@@ -8316,6 +8367,43 @@
     </div>
   </div>
 
+  <div class="dialog" id="tafel-dialog" hidden>
+    <div class="dialog__scrim" data-dialog-close></div>
+    <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="tafel-dialog-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="tafel-dialog-title">Add table</h2>
+      </div>
+      <div class="dialog__body">
+        <div class="field">
+          <label class="label" for="tafel-naam">Table name</label>
+          <input class="input" id="tafel-naam" type="text" autocomplete="off" placeholder="e.g. Table 12" />
+          <p class="hint">Guests see this on their screen, so name it the way you call it.</p>
+          <p class="field__error" id="tafel-naam-fout" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>A table needs a name.</span>
+          </p>
+        </div>
+        <!-- De code staat erbij maar hoef je niet te verzinnen: hij wordt
+             gemaakt, en opnieuw maken kan als een sticker kwijt is. -->
+        <div class="field">
+          <span class="label-row">
+            <span class="label">Link</span>
+            <button class="linkbtn" type="button" id="tafel-nieuwe-code">New code</button>
+          </span>
+          <p class="mono" id="tafel-link"></p>
+          <p class="hint">Printing a new code makes the old sticker stop working.</p>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
+        <button class="btn btn--primary btn--sm" type="button" id="tafel-bewaar">Add table</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alleen voor de printer: app.js vult hem vlak voor het afdrukken, en de
+       stylesheet laat bij het printen alleen dit zien. -->
+  <div id="qr-vellen" aria-hidden="true"></div>
+
   <div class="dialog" id="zone-dialog" hidden>
     <div class="dialog__scrim" data-dialog-close></div>
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="zone-dialog-title">
@@ -8962,6 +9050,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=895"></script>
+  <script src="app.js?v=896"></script>
 </body>
 </html>

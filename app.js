@@ -7612,6 +7612,210 @@
     }
   });
 
+  /* ---- Tafels en hun QR-codes -------------------------------------------
+     Een QR-code is niet meer dan een link in beeldvorm. Die link draagt de
+     code van de tafel, en daaraan hangt de keuken straks de bestelling op.
+
+     De code is met opzet een reeks tekens en niet het tafelnummer: bij /t/1,
+     /t/2, /t/3 bestelt iemand vanaf de bank op tafel 7.
+
+     Let op: het vierkant hieronder is een tekening van een QR-code, geen
+     werkende. Een echte vraagt Reed-Solomon-correctie en maskering -- dat is
+     een bibliotheek, geen paar regels, en zonder camera valt hier niet na te
+     gaan of hij leest. Voor het ontwerp gaat het om het scherm eromheen; bij
+     het echte bouwen komt er een encoder onder qrSvg en verandert er verder
+     niets aan. */
+  var qrPaneel = document.getElementById("qr-panel");
+
+  if (qrPaneel) {
+    var qrRijen  = qrPaneel.querySelector("[data-qr-rijen]");
+    var qrLeeg   = qrPaneel.querySelector("[data-qr-leeg]");
+    var qrVellen = document.getElementById("qr-vellen");
+    var qrPrint  = document.getElementById("qr-print");
+    var tafelVenster  = document.getElementById("tafel-dialog");
+    var tafelNaam     = document.getElementById("tafel-naam");
+    var tafelLink     = document.getElementById("tafel-link");
+    var tafelNaamFout = document.getElementById("tafel-naam-fout");
+    var tafelTitel    = document.getElementById("tafel-dialog-title");
+    var tafelKnop     = document.getElementById("tafel-bewaar");
+
+    var QR_HOST = "d2w1hd-rw.myopining.com";
+    /* Geen 0 en O, geen 1 en l: die worden verkeerd overgetikt door de gast
+       wiens camera het niet doet en die de link met de hand intikt. */
+    var QR_TEKENS = "23456789abcdefghjkmnpqrstuvwxyz";
+
+    var tafels = [
+      { naam: "Table 1", code: "k4rt" },
+      { naam: "Table 2", code: "9xmb" },
+      { naam: "Table 3", code: "p2hq" },
+      { naam: "Terrace 1", code: "vn7d" }
+    ];
+
+    var tafelBewerkt = null;
+    var tafelCode = "";
+
+    function qrLink(code) { return QR_HOST + "/t/" + code; }
+
+    function qrBezet(code) {
+      return tafels.some(function (t) { return t.code === code && t !== tafelBewerkt; });
+    }
+
+    function qrNieuweCode() {
+      var code;
+      do {
+        code = "";
+        for (var i = 0; i < 4; i++) {
+          code += QR_TEKENS.charAt(Math.floor(Math.random() * QR_TEKENS.length));
+        }
+      } while (qrBezet(code));
+      return code;
+    }
+
+    var QR_VAKJES = 25;
+
+    /* Hetzelfde patroon bij dezelfde code, zodat een herdruk er niet ineens
+       anders uitziet dan de sticker die er al hangt. */
+    function qrGetal(tekst, i) {
+      var h = 2166136261, n;
+      for (n = 0; n < tekst.length; n++) {
+        h ^= tekst.charCodeAt(n);
+        h = (h * 16777619) >>> 0;
+      }
+      h = (h ^ (i * 2654435761)) >>> 0;
+      h ^= h >>> 15;
+      h = (h * 2246822507) >>> 0;
+      h ^= h >>> 13;
+      return h >>> 0;
+    }
+
+    /* De drie hoekblokken die elke QR-code heeft, met hun witte rand. */
+    function qrHoek(raster, ox, oy) {
+      for (var y = -1; y <= 7; y++) {
+        for (var x = -1; x <= 7; x++) {
+          var gy = oy + y, gx = ox + x;
+          if (gy < 0 || gx < 0 || gy >= QR_VAKJES || gx >= QR_VAKJES) continue;
+          if (x < 0 || y < 0 || x > 6 || y > 6) { raster[gy][gx] = 0; continue; }
+          var ring = x === 0 || x === 6 || y === 0 || y === 6;
+          var kern = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+          raster[gy][gx] = ring || kern ? 1 : 0;
+        }
+      }
+    }
+
+    function qrSvg(code, px) {
+      var tekst = qrLink(code), raster = [], x, y, d = "";
+      for (y = 0; y < QR_VAKJES; y++) {
+        raster[y] = [];
+        for (x = 0; x < QR_VAKJES; x++) {
+          raster[y][x] = qrGetal(tekst, y * QR_VAKJES + x) % 100 < 45 ? 1 : 0;
+        }
+      }
+      qrHoek(raster, 0, 0);
+      qrHoek(raster, QR_VAKJES - 7, 0);
+      qrHoek(raster, 0, QR_VAKJES - 7);
+      for (y = 0; y < QR_VAKJES; y++) {
+        for (x = 0; x < QR_VAKJES; x++) {
+          if (raster[y][x]) d += "M" + x + " " + y + "h1v1h-1z";
+        }
+      }
+      /* Een QR-code hoort een rustige rand te houden, anders leest hij niet
+         op een vol tafelkaartje; vandaar de marge in de viewBox. */
+      var zijde = QR_VAKJES + 4;
+      return '<svg class="qr" viewBox="-2 -2 ' + zijde + ' ' + zijde +
+        '" width="' + px + '" height="' + px + '" role="img" aria-label="QR code for ' + tekst + '">' +
+        '<rect x="-2" y="-2" width="' + zijde + '" height="' + zijde + '" fill="#ffffff"/>' +
+        '<path d="' + d + '" fill="#1a1a1a"/></svg>';
+    }
+
+    function qrVeilig(tekst) {
+      return String(tekst).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function qrTeken() {
+      qrRijen.innerHTML = tafels.map(function (t) {
+        var naam = qrVeilig(t.naam);
+        return '<tr data-code="' + t.code + '">' +
+          '<td><span class="cell__title">' + naam + '</span></td>' +
+          '<td><span class="mono">' + qrVeilig(qrLink(t.code)) + '</span></td>' +
+          '<td><span class="qr__thumb">' + qrSvg(t.code, 44) + '</span></td>' +
+          '<td><span class="rowact">' +
+            '<button class="icon-btn" type="button" data-tafel-bewerk aria-label="Edit ' + naam + '">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>' +
+            '<button class="icon-btn" type="button" data-tafel-weg aria-label="Remove ' + naam + '">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>' +
+          '</span></td></tr>';
+      }).join("");
+      qrLeeg.hidden = tafels.length > 0;
+      qrPaneel.querySelector(".table-wrap").hidden = tafels.length === 0;
+      qrPrint.disabled = tafels.length === 0;
+
+      /* De vellen staan altijd klaar; de knop hoeft dan alleen nog de printer
+         te openen en niets meer uit te rekenen. */
+      qrVellen.innerHTML = tafels.map(function (t) {
+        return '<div class="qrvel">' +
+          '<p class="qrvel__winkel">Opining</p>' +
+          '<p class="qrvel__tafel">' + qrVeilig(t.naam) + '</p>' +
+          qrSvg(t.code, 260) +
+          '<p class="qrvel__doen">Scan to see the menu and order</p>' +
+          '<p class="qrvel__link">' + qrVeilig(qrLink(t.code)) + '</p>' +
+        '</div>';
+      }).join("");
+    }
+
+    function tafelOpen(tafel) {
+      tafelBewerkt = tafel;
+      tafelCode = tafel ? tafel.code : qrNieuweCode();
+      tafelNaam.value = tafel ? tafel.naam : "";
+      tafelNaamFout.hidden = true;
+      tafelTitel.textContent = tafel ? "Edit table" : "Add table";
+      tafelKnop.textContent = tafel ? "Save table" : "Add table";
+      tafelLink.textContent = qrLink(tafelCode);
+      tafelVenster.hidden = false;
+      tafelNaam.focus();
+    }
+
+    document.getElementById("tafel-nieuwe-code").addEventListener("click", function () {
+      tafelCode = qrNieuweCode();
+      tafelLink.textContent = qrLink(tafelCode);
+    });
+
+    tafelKnop.addEventListener("click", function () {
+      var naam = tafelNaam.value.trim();
+      tafelNaamFout.hidden = !!naam;
+      if (!naam) { tafelNaam.focus(); return; }
+      var bewerkt = tafelBewerkt;
+      if (bewerkt) {
+        bewerkt.naam = naam;
+        bewerkt.code = tafelCode;
+      } else {
+        tafels.push({ naam: naam, code: tafelCode });
+      }
+      tafelBewerkt = null;
+      tafelVenster.hidden = true;
+      qrTeken();
+      showToast(bewerkt ? "Table updated" : "Table added");
+    });
+
+    qrPrint.addEventListener("click", function () { window.print(); });
+
+    document.addEventListener("click", function (e) {
+      if (e.target.closest("#qr-add")) { tafelOpen(null); return; }
+      var rij = e.target.closest("[data-qr-rijen] tr");
+      if (!rij) return;
+      var tafel = tafels.filter(function (t) { return t.code === rij.dataset.code; })[0];
+      if (!tafel) return;
+      if (e.target.closest("[data-tafel-bewerk]")) { tafelOpen(tafel); return; }
+      if (e.target.closest("[data-tafel-weg]")) {
+        tafels.splice(tafels.indexOf(tafel), 1);
+        qrTeken();
+        showToast("Table removed");
+      }
+    });
+
+    qrTeken();
+  }
+
   /* Een knop met data-toast bevestigt zichzelf. Zo staat in de HTML wat er
      gebeurt, zonder voor elke knop een eigen regel JavaScript. */
   document.addEventListener("click", function (e) {
