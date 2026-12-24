@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=896" />
+  <link rel="stylesheet" href="styles.css?v=897" />
 </head>
 <body>
 
@@ -5912,10 +5912,10 @@
           <div class="panel" id="qr-panel">
             <div class="panel__head">
               <h3 class="panel__title">Tables</h3>
-              <!-- Een vel per tafel, met het tafelnummer er leesbaar bij.
-                   Codes stuk voor stuk downloaden is wat niemand wil. -->
-              <button class="btn btn--soft btn--sm" type="button" id="qr-print">
-                <svg class="icon" aria-hidden="true"><use href="#i-file"/></svg>Print QR codes
+              <!-- Alles in een zip, want een voor een downloaden is bij
+                   veertig tafels geen doen. -->
+              <button class="btn btn--soft btn--sm" type="button" id="qr-download">
+                <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download all
               </button>
             </div>
             <div class="table-wrap">
@@ -5938,7 +5938,7 @@
                tafelnummer: anders bestelt iemand vanaf de bank op tafel 7. -->
           <p class="note">
             <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
-            <span>Each table gets a code of its own, not its number. That way the link can&rsquo;t be guessed from another table&rsquo;s code, so nobody orders to a table they are not sitting at.</span>
+            <span>Each table gets a code of its own, not its number. That way the link can&rsquo;t be guessed from another table&rsquo;s code, so nobody orders to a table they are not sitting at. Codes download as SVG, so they stay sharp at any size and go straight into your own table card or menu design.</span>
           </p>
         </section>
 
@@ -8400,10 +8400,6 @@
     </div>
   </div>
 
-  <!-- Alleen voor de printer: app.js vult hem vlak voor het afdrukken, en de
-       stylesheet laat bij het printen alleen dit zien. -->
-  <div id="qr-vellen" aria-hidden="true"></div>
-
   <div class="dialog" id="zone-dialog" hidden>
     <div class="dialog__scrim" data-dialog-close></div>
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="zone-dialog-title">
@@ -9050,6 +9046,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=896"></script>
+  <script src="app.js?v=897"></script>
 </body>
 </html>

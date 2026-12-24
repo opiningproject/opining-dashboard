@@ -7630,8 +7630,7 @@
   if (qrPaneel) {
     var qrRijen  = qrPaneel.querySelector("[data-qr-rijen]");
     var qrLeeg   = qrPaneel.querySelector("[data-qr-leeg]");
-    var qrVellen = document.getElementById("qr-vellen");
-    var qrPrint  = document.getElementById("qr-print");
+    var qrKnop   = document.getElementById("qr-download");
     var tafelVenster  = document.getElementById("tafel-dialog");
     var tafelNaam     = document.getElementById("tafel-naam");
     var tafelLink     = document.getElementById("tafel-link");
@@ -7702,7 +7701,7 @@
       }
     }
 
-    function qrSvg(code, px) {
+    function qrPad(code) {
       var tekst = qrLink(code), raster = [], x, y, d = "";
       for (y = 0; y < QR_VAKJES; y++) {
         raster[y] = [];
@@ -7718,13 +7717,146 @@
           if (raster[y][x]) d += "M" + x + " " + y + "h1v1h-1z";
         }
       }
-      /* Een QR-code hoort een rustige rand te houden, anders leest hij niet
-         op een vol tafelkaartje; vandaar de marge in de viewBox. */
-      var zijde = QR_VAKJES + 4;
-      return '<svg class="qr" viewBox="-2 -2 ' + zijde + ' ' + zijde +
-        '" width="' + px + '" height="' + px + '" role="img" aria-label="QR code for ' + tekst + '">' +
-        '<rect x="-2" y="-2" width="' + zijde + '" height="' + zijde + '" fill="#ffffff"/>' +
-        '<path d="' + d + '" fill="#1a1a1a"/></svg>';
+      return d;
+    }
+
+    /* Een QR-code hoort een rustige rand te houden, anders leest hij niet op
+       een vol tafelkaartje; vandaar de marge in de viewBox. */
+    var QR_ZIJDE = QR_VAKJES + 4;
+
+    function qrVlak(code) {
+      return '<rect x="-2" y="-2" width="' + QR_ZIJDE + '" height="' + QR_ZIJDE + '" fill="#ffffff"/>' +
+        '<path d="' + qrPad(code) + '" fill="#1a1a1a"/>';
+    }
+
+    function qrSvg(code, px) {
+      return '<svg class="qr" viewBox="-2 -2 ' + QR_ZIJDE + ' ' + QR_ZIJDE +
+        '" width="' + px + '" height="' + px + '" role="img" aria-label="QR code for ' +
+        qrLink(code) + '">' + qrVlak(code) + '</svg>';
+    }
+
+    var QR_REGEL = String.fromCharCode(10);
+
+    /* Als los bestand heeft het vierkant twee dingen extra nodig: xmlns,
+       anders opent het nergens, en een maat in millimeters, want het gaat
+       naar een ontwerp dat gedrukt wordt. 40 mm is ongeveer wat een code op
+       een tafelkaartje groot is; schalen kan altijd nog, het blijft scherp. */
+    function qrBestand(code) {
+      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + QR_ZIJDE +
+        ' ' + QR_ZIJDE + '" width="40mm" height="40mm">' + QR_REGEL +
+        '  <title>' + qrLink(code) + '</title>' + QR_REGEL +
+        '  ' + qrVlak(code) + QR_REGEL + '</svg>' + QR_REGEL;
+    }
+
+    /* ---- Een zip in elkaar zetten ---------------------------------------
+       Zonder compressie: elk bestand gaat erin zoals het is. Dat scheelt een
+       pakket van een paar honderd regels, en een handvol tekeningen is toch
+       al klein. Verder is het gewoon wat de zip-afspraak voorschrijft: per
+       bestand een kop, daarna een inhoudsopgave, en helemaal achteraan waar
+       die opgave begint. */
+    function zipBytes(tekst) {
+      var uit = [], i, c;
+      for (i = 0; i < tekst.length; i++) {
+        c = tekst.charCodeAt(i);
+        if (c < 128) uit.push(c);
+        else if (c < 2048) uit.push(192 | (c >> 6), 128 | (c & 63));
+        else uit.push(224 | (c >> 12), 128 | ((c >> 6) & 63), 128 | (c & 63));
+      }
+      return new Uint8Array(uit);
+    }
+
+    var ZIP_CRC = (function () {
+      var tabel = [], n, k, c;
+      for (n = 0; n < 256; n++) {
+        c = n;
+        for (k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+        tabel[n] = c >>> 0;
+      }
+      return tabel;
+    })();
+
+    function zipCrc(bytes) {
+      var c = 0xFFFFFFFF, i;
+      for (i = 0; i < bytes.length; i++) c = ZIP_CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+      return (c ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function zipDelen(bestanden) {
+      var stukken = [], centraal = [], offset = 0, totaal = 0;
+      var paren = bestanden.map(function (b) {
+        return { naam: zipBytes(b.naam), data: zipBytes(b.tekst) };
+      });
+
+      paren.forEach(function (p) {
+        p.crc = zipCrc(p.data);
+        var kop = new Uint8Array(30 + p.naam.length);
+        var d = new DataView(kop.buffer);
+        d.setUint32(0, 0x04034b50, true);
+        d.setUint16(4, 20, true);
+        d.setUint16(6, 0x0800, true);   /* naam in UTF-8 */
+        d.setUint16(8, 0, true);        /* opgeslagen, niet ingepakt */
+        d.setUint16(10, 0, true);
+        d.setUint16(12, 0x21, true);    /* 1 januari 1980: een zip kent geen leeg */
+        d.setUint32(14, p.crc, true);
+        d.setUint32(18, p.data.length, true);
+        d.setUint32(22, p.data.length, true);
+        d.setUint16(26, p.naam.length, true);
+        d.setUint16(28, 0, true);
+        kop.set(p.naam, 30);
+        p.offset = offset;
+        offset += kop.length + p.data.length;
+        stukken.push(kop, p.data);
+      });
+
+      paren.forEach(function (p) {
+        var rij = new Uint8Array(46 + p.naam.length);
+        var d = new DataView(rij.buffer);
+        d.setUint32(0, 0x02014b50, true);
+        d.setUint16(4, 20, true);
+        d.setUint16(6, 20, true);
+        d.setUint16(8, 0x0800, true);
+        d.setUint16(10, 0, true);
+        d.setUint16(12, 0, true);
+        d.setUint16(14, 0x21, true);
+        d.setUint32(16, p.crc, true);
+        d.setUint32(20, p.data.length, true);
+        d.setUint32(24, p.data.length, true);
+        d.setUint16(28, p.naam.length, true);
+        d.setUint32(42, p.offset, true);
+        rij.set(p.naam, 46);
+        centraal.push(rij);
+        totaal += rij.length;
+      });
+
+      var eind = new Uint8Array(22);
+      var de = new DataView(eind.buffer);
+      de.setUint32(0, 0x06054b50, true);
+      de.setUint16(8, paren.length, true);
+      de.setUint16(10, paren.length, true);
+      de.setUint32(12, totaal, true);
+      de.setUint32(16, offset, true);
+      return stukken.concat(centraal, [eind]);
+    }
+
+    /* De naam van de tafel plus zijn code: twee tafels mogen hetzelfde heten
+       zonder dat hun bestanden elkaar overschrijven, en je ziet aan de naam
+       welke code erin zit. */
+    function qrBestandsnaam(tafel) {
+      var kaal = tafel.naam.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return (kaal || "table") + "-" + tafel.code + ".svg";
+    }
+
+    function qrBewaar(naam, inhoud, soort) {
+      var blob = inhoud instanceof Blob ? inhoud : new Blob([inhoud], { type: soort });
+      var adres = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = adres;
+      a.download = naam;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      /* Pas opruimen als de browser het bestand heeft opgepakt. */
+      setTimeout(function () { URL.revokeObjectURL(adres); }, 1000);
     }
 
     function qrVeilig(tekst) {
@@ -7740,6 +7872,8 @@
           '<td><span class="mono">' + qrVeilig(qrLink(t.code)) + '</span></td>' +
           '<td><span class="qr__thumb">' + qrSvg(t.code, 44) + '</span></td>' +
           '<td><span class="rowact">' +
+            '<button class="icon-btn" type="button" data-tafel-svg aria-label="Download the code for ' + naam + '">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>' +
             '<button class="icon-btn" type="button" data-tafel-bewerk aria-label="Edit ' + naam + '">' +
               '<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>' +
             '<button class="icon-btn" type="button" data-tafel-weg aria-label="Remove ' + naam + '">' +
@@ -7748,19 +7882,7 @@
       }).join("");
       qrLeeg.hidden = tafels.length > 0;
       qrPaneel.querySelector(".table-wrap").hidden = tafels.length === 0;
-      qrPrint.disabled = tafels.length === 0;
-
-      /* De vellen staan altijd klaar; de knop hoeft dan alleen nog de printer
-         te openen en niets meer uit te rekenen. */
-      qrVellen.innerHTML = tafels.map(function (t) {
-        return '<div class="qrvel">' +
-          '<p class="qrvel__winkel">Opining</p>' +
-          '<p class="qrvel__tafel">' + qrVeilig(t.naam) + '</p>' +
-          qrSvg(t.code, 260) +
-          '<p class="qrvel__doen">Scan to see the menu and order</p>' +
-          '<p class="qrvel__link">' + qrVeilig(qrLink(t.code)) + '</p>' +
-        '</div>';
-      }).join("");
+      qrKnop.disabled = tafels.length === 0;
     }
 
     function tafelOpen(tafel) {
@@ -7797,7 +7919,13 @@
       showToast(bewerkt ? "Table updated" : "Table added");
     });
 
-    qrPrint.addEventListener("click", function () { window.print(); });
+    qrKnop.addEventListener("click", function () {
+      var delen = zipDelen(tafels.map(function (t) {
+        return { naam: qrBestandsnaam(t), tekst: qrBestand(t.code) };
+      }));
+      qrBewaar("qr-codes.zip", new Blob(delen, { type: "application/zip" }));
+      showToast(tafels.length + (tafels.length === 1 ? " code downloaded" : " codes downloaded"));
+    });
 
     document.addEventListener("click", function (e) {
       if (e.target.closest("#qr-add")) { tafelOpen(null); return; }
@@ -7805,6 +7933,10 @@
       if (!rij) return;
       var tafel = tafels.filter(function (t) { return t.code === rij.dataset.code; })[0];
       if (!tafel) return;
+      if (e.target.closest("[data-tafel-svg]")) {
+        qrBewaar(qrBestandsnaam(tafel), qrBestand(tafel.code), "image/svg+xml");
+        return;
+      }
       if (e.target.closest("[data-tafel-bewerk]")) { tafelOpen(tafel); return; }
       if (e.target.closest("[data-tafel-weg]")) {
         tafels.splice(tafels.indexOf(tafel), 1);

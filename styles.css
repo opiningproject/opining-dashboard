@@ -5683,33 +5683,12 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
   border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden;
 }
 .qr__thumb .qr { display: block; width: 100%; height: 100%; }
-/* De titel links, de printknop rechts: anders plakken ze tegen elkaar en
+/* De titel links, de downloadknop rechts: anders plakken ze tegen elkaar en
    lijkt de knop bij het woord Tables te horen. */
-#qr-print { margin-left: auto; }
+#qr-download { margin-left: auto; }
 /* Op een telefoon duwt de link het vierkant en de knoppen van het scherm af.
    De link is daar het minst nodig: wie hem wil zien opent de tafel, en wie
    hem wil gebruiken scant hem. */
 @media (max-width: 560px) {
   .table--tafels td:nth-child(2), .table--tafels th:nth-child(2) { display: none; }
-}
-/* De printvellen bestaan op het scherm niet; ze zijn er alleen voor papier. */
-#qr-vellen { display: none; }
-
-@media print {
-  /* Een sticker op tafel heeft geen zijbalk en geen knoppen nodig. */
-  body > *:not(#qr-vellen) { display: none !important; }
-  #qr-vellen { display: block; }
-  .qrvel {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 14px; height: 100vh; text-align: center; page-break-after: always;
-  }
-  .qrvel:last-child { page-break-after: auto; }
-  .qrvel__winkel { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
-  /* De naam groot, want wie het vel ophangt moet van een meter afstand zien
-     welke tafel het is. */
-  .qrvel__tafel { font-size: 34px; font-weight: 600; }
-  .qrvel .qr { width: 260px; height: 260px; }
-  .qrvel__doen { font-size: 17px; }
-  /* Voor de gast die liever tikt dan scant, of wiens camera niets doet. */
-  .qrvel__link { font-size: 11px; color: #555555; }
 }
