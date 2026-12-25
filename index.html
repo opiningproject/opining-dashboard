@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=898" />
+  <link rel="stylesheet" href="styles.css?v=899" />
 </head>
 <body>
 
@@ -5901,16 +5901,6 @@
              telefoon. Wat de winkelier hier doet is tafels benoemen; de code
              in de link is wat de bestelling straks aan een tafel knoopt. -->
         <section class="view" data-set-view="tables" hidden>
-          <div class="card">
-            <div class="card__headrow card__headrow--uitleg">
-              <div class="card__kolom">
-                <h3 class="card__title">QR ordering</h3>
-                <p class="card__sub">Guests scan the code on their table and order from their own phone. The order arrives with the table on it, so you know where to bring it.</p>
-              </div>
-              <label class="switch"><input type="checkbox" checked id="qr-on" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Take orders from tables</span></label>
-            </div>
-          </div>
-
           <div class="panel" id="qr-panel">
             <div class="panel__head">
               <h3 class="panel__title">Tables</h3>
@@ -5933,7 +5923,7 @@
                 <tbody data-qr-rijen></tbody>
               </table>
             </div>
-            <p class="panel__empty" data-qr-leeg hidden>No tables yet. Add one and it gets its own code.</p>
+            <p class="panel__empty" data-qr-leeg hidden>No tables yet. Add one and it gets a code of its own, for guests to scan and order from their phone.</p>
           </div>
 
           <!-- Waarom de code een reeks tekens is en niet gewoon het
@@ -9048,6 +9038,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=898"></script>
+  <script src="app.js?v=899"></script>
 </body>
 </html>

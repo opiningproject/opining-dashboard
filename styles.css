@@ -5683,14 +5683,6 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
   border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden;
 }
 .qr__thumb .qr { display: block; width: 100%; height: 100%; }
-/* Een kop met uitleg naast een schakelaar: de uitleg hoort naast het vakje
-   op te houden en er niet onderdoor te lopen, want dan lijkt de regel het
-   vakje te raken. De ruimte ertussen is ruimer dan gewoonlijk, zodat het
-   vakje duidelijk bij de hele kop hoort en niet bij de laatste regel. */
-.card__headrow--uitleg { align-items: flex-start; gap: 24px; }
-.card__kolom { flex: 1 1 auto; min-width: 0; }
-.card__kolom + .switch { flex: none; margin-top: 2px; }
-
 /* De titel links, de downloadknop rechts: anders plakken ze tegen elkaar en
    lijkt de knop bij het woord Tables te horen. */
 #qr-download { margin-left: auto; }
