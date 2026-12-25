@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=897" />
+  <link rel="stylesheet" href="styles.css?v=898" />
 </head>
 <body>
 
@@ -5902,11 +5902,13 @@
              in de link is wat de bestelling straks aan een tafel knoopt. -->
         <section class="view" data-set-view="tables" hidden>
           <div class="card">
-            <div class="card__headrow">
-              <h3 class="card__title">QR ordering</h3>
+            <div class="card__headrow card__headrow--uitleg">
+              <div class="card__kolom">
+                <h3 class="card__title">QR ordering</h3>
+                <p class="card__sub">Guests scan the code on their table and order from their own phone. The order arrives with the table on it, so you know where to bring it.</p>
+              </div>
               <label class="switch"><input type="checkbox" checked id="qr-on" /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Take orders from tables</span></label>
             </div>
-            <p class="card__sub">Guests scan the code on their table and order from their own phone. The order arrives with the table on it, so you know where to bring it.</p>
           </div>
 
           <div class="panel" id="qr-panel">
@@ -9046,6 +9048,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=897"></script>
+  <script src="app.js?v=898"></script>
 </body>
 </html>
