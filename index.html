@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=899" />
+  <link rel="stylesheet" href="styles.css?v=901" />
 </head>
 <body>
 
@@ -5916,8 +5916,6 @@
                   <tr>
                     <th>Table</th>
                     <th>Link</th>
-                    <th><span class="sr-only">QR code</span></th>
-                    <th><span class="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody data-qr-rijen></tbody>
@@ -8379,13 +8377,17 @@
         <div class="field">
           <span class="label-row">
             <span class="label">Link</span>
-            <button class="linkbtn" type="button" id="tafel-nieuwe-code">New code</button>
+            <span class="label-row__acties">
+              <button class="linkbtn" type="button" id="tafel-svg" data-tafel-bestaat>Download SVG</button>
+              <button class="linkbtn" type="button" id="tafel-nieuwe-code">New code</button>
+            </span>
           </span>
           <p class="mono" id="tafel-link"></p>
           <p class="hint">Printing a new code makes the old sticker stop working.</p>
         </div>
       </div>
       <div class="dialog__foot">
+        <button class="btn btn--danger btn--sm" type="button" id="tafel-weg" data-tafel-bestaat>Remove table</button>
         <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
         <button class="btn btn--primary btn--sm" type="button" id="tafel-bewaar">Add table</button>
       </div>
@@ -9038,6 +9040,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=899"></script>
+  <script src="app.js?v=901"></script>
 </body>
 </html>

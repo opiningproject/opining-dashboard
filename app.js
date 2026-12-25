@@ -7623,7 +7623,7 @@
      werkende. Een echte vraagt Reed-Solomon-correctie en maskering -- dat is
      een bibliotheek, geen paar regels, en zonder camera valt hier niet na te
      gaan of hij leest. Voor het ontwerp gaat het om het scherm eromheen; bij
-     het echte bouwen komt er een encoder onder qrSvg en verandert er verder
+     het echte bouwen komt er een encoder onder qrPad en verandert er verder
      niets aan. */
   var qrPaneel = document.getElementById("qr-panel");
 
@@ -7727,12 +7727,6 @@
     function qrVlak(code) {
       return '<rect x="-2" y="-2" width="' + QR_ZIJDE + '" height="' + QR_ZIJDE + '" fill="#ffffff"/>' +
         '<path d="' + qrPad(code) + '" fill="#1a1a1a"/>';
-    }
-
-    function qrSvg(code, px) {
-      return '<svg class="qr" viewBox="-2 -2 ' + QR_ZIJDE + ' ' + QR_ZIJDE +
-        '" width="' + px + '" height="' + px + '" role="img" aria-label="QR code for ' +
-        qrLink(code) + '">' + qrVlak(code) + '</svg>';
     }
 
     var QR_REGEL = String.fromCharCode(10);
@@ -7870,15 +7864,7 @@
         return '<tr data-code="' + t.code + '">' +
           '<td><span class="cell__title">' + naam + '</span></td>' +
           '<td><span class="mono">' + qrVeilig(qrLink(t.code)) + '</span></td>' +
-          '<td><span class="qr__thumb">' + qrSvg(t.code, 44) + '</span></td>' +
-          '<td><span class="rowact">' +
-            '<button class="icon-btn" type="button" data-tafel-svg aria-label="Download the code for ' + naam + '">' +
-              '<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>' +
-            '<button class="icon-btn" type="button" data-tafel-bewerk aria-label="Edit ' + naam + '">' +
-              '<svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button>' +
-            '<button class="icon-btn" type="button" data-tafel-weg aria-label="Remove ' + naam + '">' +
-              '<svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>' +
-          '</span></td></tr>';
+          '</tr>';
       }).join("");
       qrLeeg.hidden = tafels.length > 0;
       qrPaneel.querySelector(".table-wrap").hidden = tafels.length === 0;
@@ -7893,6 +7879,11 @@
       tafelTitel.textContent = tafel ? "Edit table" : "Add table";
       tafelKnop.textContent = tafel ? "Save table" : "Add table";
       tafelLink.textContent = qrLink(tafelCode);
+      /* Bij een nieuwe tafel bestaat er nog niets om te downloaden of weg te
+         halen; die twee komen pas als de tafel er is. */
+      tafelVenster.querySelectorAll("[data-tafel-bestaat]").forEach(function (el) {
+        el.hidden = !tafel;
+      });
       tafelVenster.hidden = false;
       tafelNaam.focus();
     }
@@ -7900,6 +7891,31 @@
     document.getElementById("tafel-nieuwe-code").addEventListener("click", function () {
       tafelCode = qrNieuweCode();
       tafelLink.textContent = qrLink(tafelCode);
+    });
+
+    document.getElementById("tafel-svg").addEventListener("click", function () {
+      if (!tafelBewerkt) return;
+      qrBewaar(qrBestandsnaam(tafelBewerkt), qrBestand(tafelBewerkt.code), "image/svg+xml");
+    });
+
+    /* Een code die al gedrukt is en op tafel ligt, gooi je niet weg met een
+       losse klik. Vandaar de vraag, en vandaar dat hij zegt wat er met de
+       sticker gebeurt die er al hangt. */
+    document.getElementById("tafel-weg").addEventListener("click", function () {
+      var tafel = tafelBewerkt;
+      if (!tafel) return;
+      vraag({
+        titel: "Remove " + tafel.naam + "?",
+        tekst: "The code stops working right away, so a guest who scans the sticker on this table can no longer order.",
+        knop: "Remove table",
+        actie: function () {
+          tafels.splice(tafels.indexOf(tafel), 1);
+          tafelBewerkt = null;
+          tafelVenster.hidden = true;
+          qrTeken();
+          showToast("Table removed");
+        }
+      });
     });
 
     tafelKnop.addEventListener("click", function () {
@@ -7932,17 +7948,7 @@
       var rij = e.target.closest("[data-qr-rijen] tr");
       if (!rij) return;
       var tafel = tafels.filter(function (t) { return t.code === rij.dataset.code; })[0];
-      if (!tafel) return;
-      if (e.target.closest("[data-tafel-svg]")) {
-        qrBewaar(qrBestandsnaam(tafel), qrBestand(tafel.code), "image/svg+xml");
-        return;
-      }
-      if (e.target.closest("[data-tafel-bewerk]")) { tafelOpen(tafel); return; }
-      if (e.target.closest("[data-tafel-weg]")) {
-        tafels.splice(tafels.indexOf(tafel), 1);
-        qrTeken();
-        showToast("Table removed");
-      }
+      if (tafel) tafelOpen(tafel);
     });
 
     qrTeken();

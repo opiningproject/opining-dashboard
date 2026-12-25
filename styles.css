@@ -1370,7 +1370,8 @@ select.input {
 .table tbody tr { transition: background var(--dur) var(--ease); }
 /* Ook een rij in het archief slaat zijn bestelling open. */
 .table--archive tbody tr, .table--corders tbody tr,
-.table--riders tbody tr, .table--disc tbody tr { cursor: pointer; }
+.table--riders tbody tr, .table--disc tbody tr,
+.table--tafels tbody tr { cursor: pointer; }
 /* De schakelaar in de laatste kolom is zijn eigen knop: daar klik je de rij
    niet mee open. */
 .table--riders .switch { cursor: pointer; }
@@ -2068,6 +2069,7 @@ select.input {
 .panel__foot { display: flex; align-items: center; gap: 10px; padding: 14px 22px; border-top: 1px solid var(--border); }
 /* Niets gevonden: de kolomkop blijft staan, zodat je ziet waarin je zocht. */
 .panel__empty { padding: 30px 22px; border-top: 1px solid var(--border); text-align: center; color: var(--text-muted); }
+.table-wrap[hidden] + .panel__empty { border-top: 0; }
 
 /* Paginering. De actieve richting krijgt accentkleur, de doodlopende
    kant blijft zichtbaar maar uitgeschakeld. */
@@ -4173,6 +4175,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Het label links, de verwijzing ernaast rechts op dezelfde regel: zo staat
    "Generate random code" niet onder het veld dat hij vult. */
 .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+.label-row__acties { display: flex; align-items: baseline; gap: 14px; }
 .label-row .linkbtn { margin-top: 0; text-decoration: none; }
 .label-row .linkbtn:hover { text-decoration: underline; }
 
@@ -5674,15 +5677,16 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 [data-disc-type="bxgy"] .disc-elig { display: none; }
 
 /* ---- Tafels en hun QR-codes ---------------------------------------------
-   Het vierkant in de rij is klein maar hoort er wel te staan: zo ziet de
-   winkelier in een oogopslag dat elke tafel een eigen code heeft, zonder
-   erop te klikken. */
-.table--tafels td:nth-child(3), .table--tafels th:nth-child(3) { width: 1%; }
-.qr__thumb {
-  display: block; width: 44px; height: 44px;
-  border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden;
-}
-.qr__thumb .qr { display: block; width: 100%; height: 100%; }
+   Het vierkant zelf staat niet in de lijst: je herkent een code niet aan
+   zijn patroon, dus daar kijken is geen controle. Wie hem wil zien, opent
+   de tafel of downloadt hem. */
+/* Weghalen staat los van bewaren: de ruimte ertussen maakt dat je ze niet
+   per ongeluk verwisselt. */
+#tafel-weg { margin-right: auto; }
+/* Een vraag hoort boven het venster te staan dat hem stelt. Zonder dit valt
+   hij achter een venster dat verderop in de html staat, en lijkt er niets te
+   gebeuren -- zoals bij Remove table, dat vanuit het tafelvenster vraagt. */
+#confirm-dialog { z-index: calc(var(--z-toast) + 1); }
 /* De titel links, de downloadknop rechts: anders plakken ze tegen elkaar en
    lijkt de knop bij het woord Tables te horen. */
 #qr-download { margin-left: auto; }
