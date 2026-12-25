@@ -5676,13 +5676,14 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .dtype .icon { width: 20px; height: 20px; color: var(--text); }
 [data-disc-type="bxgy"] .disc-elig { display: none; }
 
+/* Een verwijzing naar het helpartikel hoort onder het blok waar hij over
+   gaat, niet aan de linkerkant alsof er nog iets volgt. */
+.meer { text-align: center; }
+
 /* ---- Tafels en hun QR-codes ---------------------------------------------
    Het vierkant zelf staat niet in de lijst: je herkent een code niet aan
    zijn patroon, dus daar kijken is geen controle. Wie hem wil zien, opent
    de tafel of downloadt hem. */
-/* Weghalen staat los van bewaren: de ruimte ertussen maakt dat je ze niet
-   per ongeluk verwisselt. */
-#tafel-weg { margin-right: auto; }
 /* Een vraag hoort boven het venster te staan dat hem stelt. Zonder dit valt
    hij achter een venster dat verderop in de html staat, en lijkt er niets te
    gebeuren -- zoals bij Remove table, dat vanuit het tafelvenster vraagt. */

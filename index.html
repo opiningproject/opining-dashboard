@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=903" />
+  <link rel="stylesheet" href="styles.css?v=905" />
 </head>
 <body>
 
@@ -5928,7 +5928,7 @@
           <!-- Waarom de code een reeks tekens is, en wat je met het bestand
                kunt: dat hoort in het helpartikel en niet op het scherm. De
                pagina erachter wordt later ingesteld. -->
-          <p><a class="link" href="#">Learn more</a></p>
+          <p class="meer"><a class="link" href="#">Learn more</a></p>
         </section>
 
         <section class="view" data-set-view="zones" hidden>
@@ -8361,6 +8361,9 @@
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="tafel-dialog-title">
       <div class="dialog__head">
         <h2 class="dialog__title" id="tafel-dialog-title">Add table</h2>
+        <span class="dialog__acts">
+          <span class="sort" data-tafel-bestaat hidden><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item sort__item--danger" type="button" role="menuitem" id="tafel-weg"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove table</button></span></span>
+        </span>
       </div>
       <div class="dialog__body">
         <div class="field">
@@ -8386,7 +8389,6 @@
         </div>
       </div>
       <div class="dialog__foot">
-        <button class="btn btn--danger btn--sm" type="button" id="tafel-weg" data-tafel-bestaat>Remove table</button>
         <button class="btn btn--ghost btn--sm" type="button" data-dialog-close>Cancel</button>
         <button class="btn btn--primary btn--sm" type="button" id="tafel-bewaar">Add table</button>
       </div>
@@ -9039,6 +9041,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=903"></script>
+  <script src="app.js?v=905"></script>
 </body>
 </html>
