@@ -7864,7 +7864,12 @@
         return '<tr data-code="' + t.code + '">' +
           '<td><span class="cell__title">' + naam + '</span></td>' +
           '<td><span class="mono">' + qrVeilig(qrLink(t.code)) + '</span></td>' +
-          '</tr>';
+          '<td><span class="rowact">' +
+            '<button class="icon-btn" type="button" data-tafel-kijk aria-label="See what guests at ' + naam + ' get">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg></button>' +
+            '<button class="icon-btn" type="button" data-tafel-svg aria-label="Download the code for ' + naam + '">' +
+              '<svg class="icon" aria-hidden="true"><use href="#i-download"/></svg></button>' +
+          '</span></td></tr>';
       }).join("");
       qrLeeg.hidden = tafels.length > 0;
       qrPaneel.querySelector(".table-wrap").hidden = tafels.length === 0;
@@ -7948,7 +7953,15 @@
       var rij = e.target.closest("[data-qr-rijen] tr");
       if (!rij) return;
       var tafel = tafels.filter(function (t) { return t.code === rij.dataset.code; })[0];
-      if (tafel) tafelOpen(tafel);
+      if (!tafel) return;
+      if (e.target.closest("[data-tafel-svg]")) {
+        qrBewaar(qrBestandsnaam(tafel), qrBestand(tafel.code), "image/svg+xml");
+        return;
+      }
+      /* Het oog opent wat de gast ziet na het scannen. Die pagina bestaat nog
+         niet; zodra hij er is, wijst dit erheen. */
+      if (e.target.closest("[data-tafel-kijk]")) return;
+      tafelOpen(tafel);
     });
 
     qrTeken();
