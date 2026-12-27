@@ -5720,3 +5720,17 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 /* Het adres eronder is een regel die je overtikt, dus hij hoort niet in
    drieën te breken; dit venster mag daarvoor breder zijn dan de rest. */
 #rider-code-dialog .dialog__card { max-width: 560px; }
+
+/* De stand en de knop die hem uit zet horen bij elkaar, dus staan ze in
+   een cel. De puntjes komen pas tevoorschijn als je op de regel staat:
+   anders staat er bij vijf bezorgers vijf keer een knop te wachten. */
+.duty { display: inline-flex; align-items: center; gap: 8px; }
+.duty__meer { visibility: hidden; }
+.table--riders tbody tr:hover .duty__meer,
+.duty__meer:focus-within { visibility: visible; }
+@media (hover: none) { .duty__meer { visibility: visible; } }
+
+.table td.seen { color: var(--text-muted); }
+/* Aan staan en toch stilstaan: vrijwel altijd iemand die vergeten is uit
+   te loggen, dus die tijd mag opvallen. */
+.table td.seen--stil { color: var(--warning-fg); }

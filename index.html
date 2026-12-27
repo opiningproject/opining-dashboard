@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=912" />
+  <link rel="stylesheet" href="styles.css?v=914" />
 </head>
 <body>
 
@@ -1694,49 +1694,55 @@
                       <th>Hours</th>
                       <th>Deliveries</th>
                       <th>Cash collected</th>
+                      <th>Last activity</th>
                       <th>On duty</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr data-on="yes" data-mail="youssef.amrani@gmail.com" data-since="16:40">
+                    <tr data-on="yes" data-mail="youssef.amrani@gmail.com" data-since="16:40" data-seen="4">
                       <td>Youssef Amrani</td>
                       <td>+31 6 1452 2453</td>
                       <td data-hours="5:10|27:45|118:20|592:40">5:10</td>
                       <td data-rides="12|58|241|1180">12</td>
                       <td data-cash="&euro; 148,50|&euro; 705,25|&euro; 2.980,40|&euro; 14.210,75">&euro; 148,50</td>
-                      <td><span class="badge badge--active">Active</span></td>
+                      <td class="seen"></td>
+                      <td><span class="duty"><span class="badge badge--active">Active</span><span class="sort duty__meer"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" data-rider-off><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Set off duty</button></span></span></span></td>
                     </tr>
-                    <tr data-on="yes" data-mail="nina.bakker@outlook.com" data-since="17:02">
+                    <tr data-on="yes" data-mail="nina.bakker@outlook.com" data-since="17:02" data-seen="12">
                       <td>Nina Bakker</td>
                       <td>+31 6 2298 1174</td>
                       <td data-hours="4:25|22:10|96:45|468:15">4:25</td>
                       <td data-rides="9|44|198|905">9</td>
                       <td data-cash="&euro; 96,25|&euro; 512,80|&euro; 2.244,15|&euro; 10.868,30">&euro; 96,25</td>
-                      <td><span class="badge badge--active">Active</span></td>
+                      <td class="seen"></td>
+                      <td><span class="duty"><span class="badge badge--active">Active</span><span class="sort duty__meer"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" data-rider-off><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Set off duty</button></span></span></span></td>
                     </tr>
-                    <tr data-on="yes" data-mail="ruben.dewit@gmail.com" data-since="17:15">
+                    <tr data-on="yes" data-mail="ruben.dewit@gmail.com" data-since="17:15" data-seen="2">
                       <td>Ruben de Wit</td>
                       <td>+31 6 3841 5502</td>
                       <td data-hours="4:05|19:50|88:30|431:05">4:05</td>
                       <td data-rides="8|39|176|842">8</td>
                       <td data-cash="&euro; 72,00|&euro; 388,45|&euro; 1.903,60|&euro; 9.517,05">&euro; 72,00</td>
-                      <td><span class="badge badge--active">Active</span></td>
+                      <td class="seen"></td>
+                      <td><span class="duty"><span class="badge badge--active">Active</span><span class="sort duty__meer"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" data-rider-off><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Set off duty</button></span></span></span></td>
                     </tr>
-                    <tr data-on="yes" data-mail="emma.post@gmail.com" data-since="18:05">
+                    <tr data-on="yes" data-mail="emma.post@gmail.com" data-since="18:05" data-seen="95">
                       <td>Emma Post</td>
                       <td>+31 6 5567 9930</td>
                       <td data-hours="3:15|16:20|71:15|303:50">3:15</td>
                       <td data-rides="6|31|142|588">6</td>
                       <td data-cash="&euro; 41,80|&euro; 254,60|&euro; 1.188,95|&euro; 5.942,20">&euro; 41,80</td>
-                      <td><span class="badge badge--active">Active</span></td>
+                      <td class="seen"></td>
+                      <td><span class="duty"><span class="badge badge--active">Active</span><span class="sort duty__meer"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" data-rider-off><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Set off duty</button></span></span></span></td>
                     </tr>
-                    <tr data-on="no" data-mail="t.yildiz@hotmail.com">
+                    <tr data-on="no" data-mail="t.yildiz@hotmail.com" data-seen="190">
                       <td>Tarik Yildiz</td>
                       <td>+31 6 7712 4408</td>
                       <td data-hours="1:40|9:05|45:40|214:25">1:40</td>
                       <td data-rides="3|17|88|396">3</td>
                       <td data-cash="&euro; 18,90|&euro; 131,70|&euro; 702,35|&euro; 3.480,90">&euro; 18,90</td>
-                      <td><span class="badge badge--muted">Offline</span></td>
+                      <td class="seen"></td>
+                      <td><span class="duty"><span class="badge badge--muted">Offline</span><span class="sort duty__meer"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" data-rider-off><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>Set off duty</button></span></span></span></td>
                     </tr>
                   </tbody>
                 </table>
@@ -7551,20 +7557,19 @@
           <dt>Email</dt><dd id="rider-mail"></dd>
         </dl>
       </div>
-      <!-- Een stand, niet twee. Of hij voor jou rijdt is hetzelfde als of
-           zijn uren lopen; dat uit elkaar trekken zou betekenen dat ze uit
-           elkaar kunnen lopen. -->
-      <div class="field" id="rider-duty">
-        <label class="label" for="rider-on">On duty</label>
-        <select class="input" id="rider-on">
-          <option value="yes">Active</option>
-          <option value="no">Offline</option>
-        </select>
+      <!-- Aan zetten kan hij alleen zelf, in de app: hij is er of hij is er
+           niet. Wat de eigenaar wel moet kunnen is hem uit zetten, want wie
+           na zijn laatste rit vergeet uit te loggen laat zijn uren
+           doorlopen tot sluitingstijd. -->
+      <div class="field">
+        <span class="label-row">
+          <span class="label">On duty</span>
+          <button class="linkbtn" type="button" id="rider-off" hidden>Set off duty</button>
+        </span>
         <p class="hint" id="rider-app"></p>
       </div>
       <div class="dialog__foot">
-        <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
-        <button class="btn btn--primary" type="button" id="rider-save">Save</button>
+        <button class="btn btn--primary" type="button" data-dialog-close>Done</button>
       </div>
     </div>
   </div>
@@ -9141,6 +9146,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=912"></script>
+  <script src="app.js?v=914"></script>
 </body>
 </html>

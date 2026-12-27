@@ -5926,7 +5926,6 @@
   if (riderVenster) {
     var riderTel = document.getElementById("rider-phone");
     var riderMail = document.getElementById("rider-mail");
-    var riderKnop = document.getElementById("rider-save");
     var riderTitel = document.getElementById("rider-title");
     /* De rij die openstaat. Aanmaken kan hier niet: een bezorger meldt
        zich zelf aan met de code. */
@@ -5973,17 +5972,59 @@
       if (riderRij) naarArchief(riderRij.cells[0].textContent.trim());
     });
 
-    /* Hij rijdt voor meer zaken dan deze, dus "aan" gaat alleen over jou:
-       of hij nu voor jou klaarstaat, en daarmee of zijn uren bij jou
-       lopen. */
+    /* ---- Hoe lang geleden hij iets deed --------------------------------
+       Dit is de kolom die de volgorde bepaalt, en niet toevallig: iemand
+       die aan staat maar al twee uur stilstaat is vrijwel altijd iemand
+       die vergeten is uit te loggen. Daarom staat die hier bovenaan en
+       springt zijn tijd eruit. */
+    var RIDER_STIL = 60;
+
+    function riderGeleden(min) {
+      min = Number(min) || 0;
+      if (min < 1) return "just now";
+      if (min < 60) return min + " min ago";
+      var uren = Math.round(min / 60);
+      if (uren < 24) return uren + (uren === 1 ? " hour ago" : " hours ago");
+      var dagen = Math.round(uren / 24);
+      return dagen + (dagen === 1 ? " day ago" : " days ago");
+    }
+
+    function riderTeken(rij) {
+      var aan = rij.dataset.on !== "no";
+      var min = Number(rij.dataset.seen) || 0;
+      var cel = rij.querySelector(".seen");
+      cel.textContent = riderGeleden(min);
+      cel.classList.toggle("seen--stil", aan && min >= RIDER_STIL);
+      /* Wie uit staat valt niets meer uit te zetten. */
+      rij.querySelector(".duty__meer").hidden = !aan;
+    }
+
     function riderStand(rij) {
       var aan = rij.dataset.on !== "no";
+      var geleden = riderGeleden(rij.dataset.seen);
+      document.getElementById("rider-off").hidden = !aan;
       document.getElementById("rider-app").textContent = !aan
-        ? "Not riding for you right now."
-        : rij.dataset.since
-          ? "On duty for your store since " + rij.dataset.since + "."
-          : "On duty for your store.";
+        ? "Not riding for you right now. Last activity " + geleden + "."
+        : (rij.dataset.since
+            ? "On duty for your store since " + rij.dataset.since + ". "
+            : "On duty for your store. ") + "Last activity " + geleden + ".";
     }
+
+    /* Uit zetten doet de eigenaar; aan zetten kan alleen de bezorger zelf,
+       in de app. Daarom staat er een knop en geen keuzelijst: de ene kant
+       op aanbieden zou een stand beloven die hier niet te maken is. */
+    function riderUit(rij) {
+      zetRijStand(rij, false);
+      delete rij.dataset.since;
+      riderTeken(rij);
+      showToast(rij.cells[0].textContent.trim() + " is off duty");
+    }
+
+    /* De laatste activiteit bepaalt de volgorde, nieuwste bovenaan. */
+    var riderLijst = document.querySelector('[data-view="deliverers"] tbody');
+    Array.prototype.slice.call(riderLijst.rows)
+      .sort(function (a, b) { return (Number(a.dataset.seen) || 0) - (Number(b.dataset.seen) || 0); })
+      .forEach(function (rij) { riderLijst.appendChild(rij); riderTeken(rij); });
 
     function riderOpen(rij) {
       riderRij = rij;
@@ -5992,7 +6033,6 @@
       /* Zijn eigen naam boven zijn eigen gegevens; wie er nog niet is heeft
          er nog geen, dus dan staat er wat je aan het doen bent. */
       riderTitel.textContent = rij.cells[0].textContent.trim();
-      document.getElementById("rider-on").value = rij.dataset.on !== "no" ? "yes" : "no";
       riderStand(rij);
       riderVenster.hidden = false;
     }
@@ -6019,22 +6059,21 @@
       document.getElementById("rider-code-dialog").hidden = false;
     });
     /* Een rij opent zichzelf. */
-    document.addEventListener("click", function (e) {
-      var rij = e.target.closest('[data-view="deliverers"] tbody tr');
-      if (rij) riderOpen(rij);
+    document.getElementById("rider-off").addEventListener("click", function () {
+      if (!riderRij) return;
+      riderUit(riderRij);
+      riderStand(riderRij);
     });
 
-    /* Zijn naam, nummer en mail staan in zijn eigen account, dus hier valt
-       alleen te bewaren of hij voor jou rijdt. */
-    riderKnop.addEventListener("click", function () {
-      if (!riderRij) return;
-      var aan = document.getElementById("rider-on").value === "yes";
-      var naam = riderRij.cells[0].textContent.trim();
-      zetRijStand(riderRij, aan);
-      if (!aan) delete riderRij.dataset.since;
-      riderVenster.hidden = true;
-      showToast(naam + (aan ? " is on duty" : " is off duty"));
+    document.addEventListener("click", function (e) {
+      var rij = e.target.closest('[data-view="deliverers"] tbody tr');
+      if (!rij) return;
+      if (e.target.closest("[data-rider-off]")) { riderUit(rij); return; }
+      /* De puntjes horen bij de regel maar openen hem niet. */
+      if (e.target.closest(".sort")) return;
+      riderOpen(rij);
     });
+
 
     /* Ritten en opgehaald geld gaan over een periode; elke cel draagt de vier
        standen bij zich, gescheiden door een streep. */
