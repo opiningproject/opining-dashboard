@@ -4175,7 +4175,6 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Het label links, de verwijzing ernaast rechts op dezelfde regel: zo staat
    "Generate random code" niet onder het veld dat hij vult. */
 .label-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-.label-row__acties { display: flex; align-items: baseline; gap: 14px; }
 .label-row .linkbtn { margin-top: 0; text-decoration: none; }
 .label-row .linkbtn:hover { text-decoration: underline; }
 

@@ -7612,6 +7612,122 @@
     }
   });
 
+  /* ---- Een QR-code tekenen ----------------------------------------------
+     Twee plekken gebruiken dit: de tafels hieronder en de inlogcode van de
+     bezorgersapp. Een QR-code is niet meer dan een link in beeldvorm, dus
+     wat ze delen is het tekenen en het wegschrijven; waar de link heen
+     wijst weet elk van beide zelf.
+
+     Let op: het vierkant hieronder is een tekening van een QR-code, geen
+     werkende. Een echte vraagt Reed-Solomon-correctie en maskering -- dat is
+     een bibliotheek, geen paar regels, en zonder camera valt hier niet na te
+     gaan of hij leest. Voor het ontwerp gaat het om het scherm eromheen; bij
+     het echte bouwen komt er een encoder onder qrPad en verandert er verder
+     niets aan. */
+  var QR_HOST = "d2w1hd-rw.myopining.com";
+  /* Geen 0 en O, geen 1 en l: die worden verkeerd overgetikt door de gast
+     wiens camera het niet doet en die de link met de hand intikt. */
+  var QR_TEKENS = "23456789abcdefghjkmnpqrstuvwxyz";
+
+  var QR_VAKJES = 25;
+
+  /* Hetzelfde patroon bij dezelfde code, zodat een herdruk er niet ineens
+     anders uitziet dan de sticker die er al hangt. */
+  function qrGetal(tekst, i) {
+    var h = 2166136261, n;
+    for (n = 0; n < tekst.length; n++) {
+      h ^= tekst.charCodeAt(n);
+      h = (h * 16777619) >>> 0;
+    }
+    h = (h ^ (i * 2654435761)) >>> 0;
+    h ^= h >>> 15;
+    h = (h * 2246822507) >>> 0;
+    h ^= h >>> 13;
+    return h >>> 0;
+  }
+
+  /* De drie hoekblokken die elke QR-code heeft, met hun witte rand. */
+  function qrHoek(raster, ox, oy) {
+    for (var y = -1; y <= 7; y++) {
+      for (var x = -1; x <= 7; x++) {
+        var gy = oy + y, gx = ox + x;
+        if (gy < 0 || gx < 0 || gy >= QR_VAKJES || gx >= QR_VAKJES) continue;
+        if (x < 0 || y < 0 || x > 6 || y > 6) { raster[gy][gx] = 0; continue; }
+        var ring = x === 0 || x === 6 || y === 0 || y === 6;
+        var kern = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+        raster[gy][gx] = ring || kern ? 1 : 0;
+      }
+    }
+  }
+
+  function qrPad(link) {
+    var tekst = link, raster = [], x, y, d = "";
+    for (y = 0; y < QR_VAKJES; y++) {
+      raster[y] = [];
+      for (x = 0; x < QR_VAKJES; x++) {
+        raster[y][x] = qrGetal(tekst, y * QR_VAKJES + x) % 100 < 45 ? 1 : 0;
+      }
+    }
+    qrHoek(raster, 0, 0);
+    qrHoek(raster, QR_VAKJES - 7, 0);
+    qrHoek(raster, 0, QR_VAKJES - 7);
+    for (y = 0; y < QR_VAKJES; y++) {
+      for (x = 0; x < QR_VAKJES; x++) {
+        if (raster[y][x]) d += "M" + x + " " + y + "h1v1h-1z";
+      }
+    }
+    return d;
+  }
+
+  /* Een QR-code hoort een rustige rand te houden, anders leest hij niet op
+     een vol tafelkaartje; vandaar de marge in de viewBox. */
+  var QR_ZIJDE = QR_VAKJES + 4;
+
+  function qrVlak(link) {
+    return '<rect x="-2" y="-2" width="' + QR_ZIJDE + '" height="' + QR_ZIJDE + '" fill="#ffffff"/>' +
+      '<path d="' + qrPad(link) + '" fill="#1a1a1a"/>';
+  }
+
+  var QR_REGEL = String.fromCharCode(10);
+
+  /* Als los bestand heeft het vierkant twee dingen extra nodig: xmlns,
+     anders opent het nergens, en een maat in millimeters, want het gaat
+     naar een ontwerp dat gedrukt wordt. 40 mm is ongeveer wat een code op
+     een tafelkaartje groot is; schalen kan altijd nog, het blijft scherp. */
+  function qrBestand(link, mm) {
+    var maat = (mm || 40) + "mm";
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + QR_ZIJDE +
+      ' ' + QR_ZIJDE + '" width="' + maat + '" height="' + maat + '">' + QR_REGEL +
+      '  <title>' + link + '</title>' + QR_REGEL +
+      '  ' + qrVlak(link) + QR_REGEL + '</svg>' + QR_REGEL;
+  }
+
+  function qrBewaar(naam, inhoud, soort) {
+    var blob = inhoud instanceof Blob ? inhoud : new Blob([inhoud], { type: soort });
+    var adres = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = adres;
+    a.download = naam;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    /* Pas opruimen als de browser het bestand heeft opgepakt. */
+    setTimeout(function () { URL.revokeObjectURL(adres); }, 1000);
+  }
+
+  function qrVeilig(tekst) {
+    return String(tekst).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  /* Een reeks van n tekens, voor een tafel of voor de zaak zelf. */
+  function qrSleutel(n) {
+    var uit = "";
+    for (var i = 0; i < n; i++) {
+      uit += QR_TEKENS.charAt(Math.floor(Math.random() * QR_TEKENS.length));
+    }
+    return uit;
+  }
+
   /* ---- Tafels en hun QR-codes -------------------------------------------
      Een QR-code is niet meer dan een link in beeldvorm. Die link draagt de
      code van de tafel, en daaraan hangt de keuken straks de bestelling op.
@@ -7638,11 +7754,6 @@
     var tafelTitel    = document.getElementById("tafel-dialog-title");
     var tafelKnop     = document.getElementById("tafel-bewaar");
 
-    var QR_HOST = "d2w1hd-rw.myopining.com";
-    /* Geen 0 en O, geen 1 en l: die worden verkeerd overgetikt door de gast
-       wiens camera het niet doet en die de link met de hand intikt. */
-    var QR_TEKENS = "23456789abcdefghjkmnpqrstuvwxyz";
-
     var tafels = [
       { naam: "Table 1", code: "k4rt" },
       { naam: "Table 2", code: "9xmb" },
@@ -7661,85 +7772,8 @@
 
     function qrNieuweCode() {
       var code;
-      do {
-        code = "";
-        for (var i = 0; i < 4; i++) {
-          code += QR_TEKENS.charAt(Math.floor(Math.random() * QR_TEKENS.length));
-        }
-      } while (qrBezet(code));
+      do { code = qrSleutel(4); } while (qrBezet(code));
       return code;
-    }
-
-    var QR_VAKJES = 25;
-
-    /* Hetzelfde patroon bij dezelfde code, zodat een herdruk er niet ineens
-       anders uitziet dan de sticker die er al hangt. */
-    function qrGetal(tekst, i) {
-      var h = 2166136261, n;
-      for (n = 0; n < tekst.length; n++) {
-        h ^= tekst.charCodeAt(n);
-        h = (h * 16777619) >>> 0;
-      }
-      h = (h ^ (i * 2654435761)) >>> 0;
-      h ^= h >>> 15;
-      h = (h * 2246822507) >>> 0;
-      h ^= h >>> 13;
-      return h >>> 0;
-    }
-
-    /* De drie hoekblokken die elke QR-code heeft, met hun witte rand. */
-    function qrHoek(raster, ox, oy) {
-      for (var y = -1; y <= 7; y++) {
-        for (var x = -1; x <= 7; x++) {
-          var gy = oy + y, gx = ox + x;
-          if (gy < 0 || gx < 0 || gy >= QR_VAKJES || gx >= QR_VAKJES) continue;
-          if (x < 0 || y < 0 || x > 6 || y > 6) { raster[gy][gx] = 0; continue; }
-          var ring = x === 0 || x === 6 || y === 0 || y === 6;
-          var kern = x >= 2 && x <= 4 && y >= 2 && y <= 4;
-          raster[gy][gx] = ring || kern ? 1 : 0;
-        }
-      }
-    }
-
-    function qrPad(code) {
-      var tekst = qrLink(code), raster = [], x, y, d = "";
-      for (y = 0; y < QR_VAKJES; y++) {
-        raster[y] = [];
-        for (x = 0; x < QR_VAKJES; x++) {
-          raster[y][x] = qrGetal(tekst, y * QR_VAKJES + x) % 100 < 45 ? 1 : 0;
-        }
-      }
-      qrHoek(raster, 0, 0);
-      qrHoek(raster, QR_VAKJES - 7, 0);
-      qrHoek(raster, 0, QR_VAKJES - 7);
-      for (y = 0; y < QR_VAKJES; y++) {
-        for (x = 0; x < QR_VAKJES; x++) {
-          if (raster[y][x]) d += "M" + x + " " + y + "h1v1h-1z";
-        }
-      }
-      return d;
-    }
-
-    /* Een QR-code hoort een rustige rand te houden, anders leest hij niet op
-       een vol tafelkaartje; vandaar de marge in de viewBox. */
-    var QR_ZIJDE = QR_VAKJES + 4;
-
-    function qrVlak(code) {
-      return '<rect x="-2" y="-2" width="' + QR_ZIJDE + '" height="' + QR_ZIJDE + '" fill="#ffffff"/>' +
-        '<path d="' + qrPad(code) + '" fill="#1a1a1a"/>';
-    }
-
-    var QR_REGEL = String.fromCharCode(10);
-
-    /* Als los bestand heeft het vierkant twee dingen extra nodig: xmlns,
-       anders opent het nergens, en een maat in millimeters, want het gaat
-       naar een ontwerp dat gedrukt wordt. 40 mm is ongeveer wat een code op
-       een tafelkaartje groot is; schalen kan altijd nog, het blijft scherp. */
-    function qrBestand(code) {
-      return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 ' + QR_ZIJDE +
-        ' ' + QR_ZIJDE + '" width="40mm" height="40mm">' + QR_REGEL +
-        '  <title>' + qrLink(code) + '</title>' + QR_REGEL +
-        '  ' + qrVlak(code) + QR_REGEL + '</svg>' + QR_REGEL;
     }
 
     /* ---- Een zip in elkaar zetten ---------------------------------------
@@ -7840,24 +7874,6 @@
       return (kaal || "table") + "-" + tafel.code + ".svg";
     }
 
-    function qrBewaar(naam, inhoud, soort) {
-      var blob = inhoud instanceof Blob ? inhoud : new Blob([inhoud], { type: soort });
-      var adres = URL.createObjectURL(blob);
-      var a = document.createElement("a");
-      a.href = adres;
-      a.download = naam;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      /* Pas opruimen als de browser het bestand heeft opgepakt. */
-      setTimeout(function () { URL.revokeObjectURL(adres); }, 1000);
-    }
-
-    function qrVeilig(tekst) {
-      return String(tekst).replace(/&/g, "&amp;").replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
     function qrTeken() {
       qrRijen.innerHTML = tafels.map(function (t) {
         var naam = qrVeilig(t.naam);
@@ -7900,7 +7916,8 @@
 
     document.getElementById("tafel-svg").addEventListener("click", function () {
       if (!tafelBewerkt) return;
-      qrBewaar(qrBestandsnaam(tafelBewerkt), qrBestand(tafelBewerkt.code), "image/svg+xml");
+      qrBewaar(qrBestandsnaam(tafelBewerkt),
+        qrBestand(qrLink(tafelBewerkt.code)), "image/svg+xml");
     });
 
     /* Een code die al gedrukt is en op tafel ligt, gooi je niet weg met een
@@ -7942,7 +7959,7 @@
 
     qrKnop.addEventListener("click", function () {
       var delen = zipDelen(tafels.map(function (t) {
-        return { naam: qrBestandsnaam(t), tekst: qrBestand(t.code) };
+        return { naam: qrBestandsnaam(t), tekst: qrBestand(qrLink(t.code)) };
       }));
       qrBewaar("qr-codes.zip", new Blob(delen, { type: "application/zip" }));
       showToast(tafels.length + (tafels.length === 1 ? " code downloaded" : " codes downloaded"));
@@ -7955,7 +7972,7 @@
       var tafel = tafels.filter(function (t) { return t.code === rij.dataset.code; })[0];
       if (!tafel) return;
       if (e.target.closest("[data-tafel-svg]")) {
-        qrBewaar(qrBestandsnaam(tafel), qrBestand(tafel.code), "image/svg+xml");
+        qrBewaar(qrBestandsnaam(tafel), qrBestand(qrLink(tafel.code)), "image/svg+xml");
         return;
       }
       /* Het oog opent wat de gast ziet na het scannen. Die pagina bestaat nog

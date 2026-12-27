@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=905" />
+  <link rel="stylesheet" href="styles.css?v=907" />
 </head>
 <body>
 
@@ -8362,7 +8362,7 @@
       <div class="dialog__head">
         <h2 class="dialog__title" id="tafel-dialog-title">Add table</h2>
         <span class="dialog__acts">
-          <span class="sort" data-tafel-bestaat hidden><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item sort__item--danger" type="button" role="menuitem" id="tafel-weg"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove table</button></span></span>
+          <span class="sort" data-tafel-bestaat hidden><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item" type="button" role="menuitem" id="tafel-svg"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download SVG</button><button class="sort__item sort__item--danger" type="button" role="menuitem" id="tafel-weg"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove table</button></span></span>
         </span>
       </div>
       <div class="dialog__body">
@@ -8379,10 +8379,7 @@
         <div class="field">
           <span class="label-row">
             <span class="label">Link</span>
-            <span class="label-row__acties">
-              <button class="linkbtn" type="button" id="tafel-svg" data-tafel-bestaat>Download SVG</button>
-              <button class="linkbtn" type="button" id="tafel-nieuwe-code">New code</button>
-            </span>
+            <button class="linkbtn" type="button" id="tafel-nieuwe-code">New code</button>
           </span>
           <p class="mono" id="tafel-link"></p>
           <p class="hint">Printing a new code makes the old sticker stop working.</p>
@@ -9041,6 +9038,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=905"></script>
+  <script src="app.js?v=907"></script>
 </body>
 </html>
