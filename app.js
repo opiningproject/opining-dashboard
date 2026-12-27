@@ -5984,6 +5984,35 @@
       if (riderRij) naarArchief(riderRij.cells[0].textContent.trim());
     });
 
+    /* Aan staan is ingelogd zijn: een bezorger zet zichzelf aan door de
+       code bij de balie te scannen. Twee standen bijhouden zou betekenen
+       dat ze uit elkaar kunnen lopen, en dan weet je niet meer welke de
+       uren bepaalt. */
+    function riderSessie(rij) {
+      var vak = document.getElementById("rider-sess");
+      var knop = document.getElementById("rider-uit");
+      var regel = document.getElementById("rider-app");
+      vak.hidden = !rij;
+      if (!rij) return;
+      var aan = rij.dataset.on !== "no";
+      knop.hidden = !aan;
+      regel.textContent = !aan ? "Not signed in."
+        : rij.dataset.since
+          ? "Signed in since " + rij.dataset.since + ", on their own phone."
+          : "Signed in on their own phone.";
+    }
+
+    function riderNieuwePin() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function riderZetPin(code) {
+      riderPin = code;
+      document.getElementById("rider-pin").textContent = code;
+    }
+
+    var riderPin = "";
+
     function riderOpen(rij) {
       riderRij = rij;
       riderNaam.value = rij ? rij.cells[0].textContent.trim() : "";
@@ -5997,11 +6026,31 @@
         !rij || rij.dataset.on !== "no" ? "yes" : "no";
       document.getElementById("rider-view").hidden = !rij;
 
+      /* Een nieuwe bezorger krijgt zijn code meteen te zien: anders maakt
+         de eigenaar hem aan en heeft hij niets om door te geven. */
+      riderZetPin(rij ? rij.dataset.pin : riderNieuwePin());
+      riderSessie(rij);
+
       riderFout(riderNaam, riderNaamFout, false);
       riderFout(riderTel, riderTelFout, false);
       riderVenster.hidden = false;
       zetCursor(riderNaam);
     }
+
+    document.getElementById("rider-pin-nieuw").addEventListener("click", function () {
+      riderZetPin(riderNieuwePin());
+    });
+
+    /* Uitloggen is hem uit zetten: zijn dienst stopt, en daarmee tellen
+       zijn uren niet door. */
+    document.getElementById("rider-uit").addEventListener("click", function () {
+      if (!riderRij) return;
+      document.getElementById("rider-on").value = "no";
+      zetRijStand(riderRij, false);
+      delete riderRij.dataset.since;
+      riderSessie(riderRij);
+      showToast(riderRij.cells[0].textContent.trim() + " signed out");
+    });
 
     document.getElementById("rider-add").addEventListener("click", function () {
       riderOpen(null);
@@ -6025,6 +6074,7 @@
       if (riderRij) {
         riderRij.cells[0].textContent = naam;
         riderRij.cells[1].textContent = tel;
+        riderRij.dataset.pin = riderPin;
         riderTitel.textContent = naam;
         zetRijStand(riderRij, document.getElementById("rider-on").value === "yes");
         
@@ -6035,11 +6085,16 @@
 
       var lijst = document.querySelector('[data-view="deliverers"] tbody');
       var rij = document.createElement("tr");
-      rij.dataset.on = "yes";
+      /* Hij heeft de app nog nooit geopend, dus hij staat uit tot hij de
+         code bij de balie scant. Meteen op Active zetten zou een dienst
+         laten lopen die niemand draait. */
+      rij.dataset.on = "no";
+      rij.dataset.pin = riderPin;
       rij.innerHTML = "<td></td><td></td>" +
+        '<td data-hours="0:00|0:00|0:00|0:00">0:00</td>' +
         '<td data-rides="0|0|0|0">0</td>' +
         '<td data-cash="&euro; 0,00|&euro; 0,00|&euro; 0,00|&euro; 0,00">&euro; 0,00</td>' +
-        '<td><span class="badge badge--active">Active</span></td>';
+        '<td><span class="badge badge--muted">Offline</span></td>';
       rij.cells[0].textContent = naam;
       rij.cells[1].textContent = tel;
       lijst.appendChild(rij);
@@ -6058,9 +6113,10 @@
 
     function zetPeriode() {
       var i = riderPeriodeNr;
-      document.querySelectorAll('[data-view="deliverers"] [data-rides], [data-view="deliverers"] [data-cash]')
+      document.querySelectorAll('[data-view="deliverers"] [data-rides],' +
+        ' [data-view="deliverers"] [data-cash], [data-view="deliverers"] [data-hours]')
         .forEach(function (cel) {
-          var standen = (cel.dataset.rides || cel.dataset.cash).split("|");
+          var standen = (cel.dataset.rides || cel.dataset.cash || cel.dataset.hours).split("|");
           cel.textContent = standen[i] !== undefined ? standen[i] : standen[0];
         });
     }
@@ -7982,6 +8038,50 @@
     });
 
     qrTeken();
+  }
+
+  /* ---- De inlogcode van de bezorgersapp --------------------------------
+     Een code aan de muur die iedereen binnenlaat is een wachtwoord dat aan
+     de muur hangt: wie hem fotografeert is bezorger. Daarom wijst deze
+     alleen de zaak aan. Wie je bent zeg je daarna met je eigen pincode, en
+     dat is wat "om 17:02 ingeklokt" tot meer maakt dan een vermoeden. */
+  var koerierVlak = document.getElementById("koerier-vlak");
+
+  if (koerierVlak) {
+    var koerierLink = document.getElementById("koerier-link");
+    var koerierCode = "m3qt8xzb";
+
+    function koerierAdres() {
+      return QR_HOST + "/app/" + koerierCode.slice(0, 4) + "-" + koerierCode.slice(4);
+    }
+
+    function koerierTeken() {
+      koerierLink.textContent = koerierAdres();
+      koerierVlak.innerHTML = '<svg viewBox="-2 -2 ' + QR_ZIJDE + ' ' + QR_ZIJDE +
+        '" role="img" aria-label="Sign-in code for the deliverer app">' +
+        qrVlak(koerierAdres()) + "</svg>";
+    }
+
+    koerierTeken();
+
+    document.getElementById("koerier-nieuw").addEventListener("click", function () {
+      vraag({
+        titel: "New sign-in code?",
+        tekst: "The code you printed stops working, so the new one has to be up before the next shift. Whoever is signed in right now stays signed in.",
+        knop: "New code",
+        actie: function () {
+          koerierCode = qrSleutel(8);
+          koerierTeken();
+          showToast("New sign-in code");
+        }
+      });
+    });
+
+    /* 60 mm in plaats van 40: deze hangt aan de muur en wordt van verder
+       weg gescand dan een code op een tafelkaartje. */
+    document.getElementById("koerier-svg").addEventListener("click", function () {
+      qrBewaar("deliverer-sign-in.svg", qrBestand(koerierAdres(), 60), "image/svg+xml");
+    });
   }
 
   /* Een knop met data-toast bevestigt zichzelf. Zo staat in de HTML wat er

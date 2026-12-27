@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=907" />
+  <link rel="stylesheet" href="styles.css?v=910" />
 </head>
 <body>
 
@@ -1691,43 +1691,49 @@
                     <tr>
                       <th>Deliverer</th>
                       <th>Phone</th>
+                      <th>Hours</th>
                       <th>Deliveries</th>
                       <th>Cash collected</th>
                       <th>On duty</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr data-on="yes">
+                    <tr data-on="yes" data-pin="4821" data-since="16:40">
                       <td>Youssef Amrani</td>
                       <td>+31 6 1452 2453</td>
+                      <td data-hours="5:10|27:45|118:20|592:40">5:10</td>
                       <td data-rides="12|58|241|1180">12</td>
                       <td data-cash="&euro; 148,50|&euro; 705,25|&euro; 2.980,40|&euro; 14.210,75">&euro; 148,50</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes">
+                    <tr data-on="yes" data-pin="7306" data-since="17:02">
                       <td>Nina Bakker</td>
                       <td>+31 6 2298 1174</td>
+                      <td data-hours="4:25|22:10|96:45|468:15">4:25</td>
                       <td data-rides="9|44|198|905">9</td>
                       <td data-cash="&euro; 96,25|&euro; 512,80|&euro; 2.244,15|&euro; 10.868,30">&euro; 96,25</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes">
+                    <tr data-on="yes" data-pin="2954" data-since="17:15">
                       <td>Ruben de Wit</td>
                       <td>+31 6 3841 5502</td>
+                      <td data-hours="4:05|19:50|88:30|431:05">4:05</td>
                       <td data-rides="8|39|176|842">8</td>
                       <td data-cash="&euro; 72,00|&euro; 388,45|&euro; 1.903,60|&euro; 9.517,05">&euro; 72,00</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes">
+                    <tr data-on="yes" data-pin="6187" data-since="18:05">
                       <td>Emma Post</td>
                       <td>+31 6 5567 9930</td>
+                      <td data-hours="3:15|16:20|71:15|303:50">3:15</td>
                       <td data-rides="6|31|142|588">6</td>
                       <td data-cash="&euro; 41,80|&euro; 254,60|&euro; 1.188,95|&euro; 5.942,20">&euro; 41,80</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="no">
+                    <tr data-on="no" data-pin="3472">
                       <td>Tarik Yildiz</td>
                       <td>+31 6 7712 4408</td>
+                      <td data-hours="1:40|9:05|45:40|214:25">1:40</td>
                       <td data-rides="3|17|88|396">3</td>
                       <td data-cash="&euro; 18,90|&euro; 131,70|&euro; 702,35|&euro; 3.480,90">&euro; 18,90</td>
                       <td><span class="badge badge--muted">Offline</span></td>
@@ -3697,6 +3703,8 @@
             <svg class="icon" aria-hidden="true"><use href="#i-qr"/></svg><span>QR ordering</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="zones" data-title="Delivery zones" data-icon="i-pin">
             <svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg><span>Delivery zones</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
+          <li><a class="nav__item" href="#" data-set="courier" data-title="Deliverer app" data-icon="i-deliverers">
+            <svg class="icon" aria-hidden="true"><use href="#i-deliverers"/></svg><span>Deliverer app</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="payments" data-title="Payments" data-icon="i-card">
             <svg class="icon" aria-hidden="true"><use href="#i-card"/></svg><span>Payments</span><svg class="icon nav__chev" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></li>
           <li><a class="nav__item" href="#" data-set="domain" data-title="Domain" data-icon="i-domain">
@@ -6022,6 +6030,71 @@
         </section>
 
         <!-- ---------- SETTINGS: payments ---------- -->
+        <!-- ---------- SETTINGS: deliverer app ---------- -->
+        <!-- Wie de bezorgers zijn staat onder Deliverers in het menu; hier
+             staat alleen wat voor allemaal tegelijk geldt. Twee plekken met
+             dezelfde namen erop zou betekenen dat je bij een nieuwe bezorger
+             moet raden welke van de twee. -->
+        <section class="view" data-set-view="courier" hidden>
+          <div class="card">
+            <h3 class="card__title">Sign-in code</h3>
+            <p class="card__sub">Hang this where your deliverers pick up their orders. Scanning it opens the app on their own phone; from there each of them types their own PIN, which you set on their page under Deliverers.</p>
+            <div class="koerier">
+              <div class="koerier__vlak" id="koerier-vlak"></div>
+              <div class="koerier__naast">
+                <p class="mono" id="koerier-link"></p>
+                <div class="koerier__knoppen">
+                  <button class="btn btn--soft btn--sm" type="button" id="koerier-svg">
+                    <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download SVG
+                  </button>
+                  <button class="btn btn--ghost btn--sm" type="button" id="koerier-nieuw">New code</button>
+                </div>
+                <p class="hint">A new code makes the printed one stop working. Whoever is signed in right now stays signed in.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- De uren komen uit in- en uitklokken, dus hangt de juistheid
+               ervan aan het uitklokken -- en dat is precies wat iemand aan
+               het eind van een drukke avond vergeet. Daarom sluit de app
+               de dienst zelf af in plaats van hem door te laten lopen. -->
+          <div class="card">
+            <h3 class="card__title">Shifts</h3>
+            <p class="card__sub">Hours are counted from the moment a deliverer signs in until they sign out.</p>
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Sign everyone out at closing time</span>
+                  <span class="row__meta">Uses the closing time from Opening Hours</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Sign everyone out at closing time</span></label>
+              </div>
+            </div>
+            <div class="field">
+              <label class="label" for="koerier-stil">End a shift after no deliveries for</label>
+              <select class="input input--smal" id="koerier-stil">
+                <option>30 minutes</option>
+                <option selected>1 hour</option>
+                <option>2 hours</option>
+                <option>Never</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 class="card__title">What the guest sees</h3>
+            <div class="rows">
+              <div class="row row--static">
+                <span class="row__text">
+                  <span class="row__title">Let guests follow their deliverer</span>
+                  <span class="row__meta">A map in the order confirmation, from the moment they leave with the order until they ring the bell</span>
+                </span>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Let guests follow their deliverer</span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="view" data-set-view="payments" data-verify="done" hidden>
           <div class="card" data-pay-state="off" hidden>
             <div class="promo">
@@ -7479,6 +7552,25 @@
         <p class="field__error" id="rider-phone-error" hidden>
           <svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Phone can&rsquo;t be blank.
         </p>
+      </div>
+      <!-- De app op zijn eigen telefoon. De code aan de muur wijst de zaak
+           aan, deze vier cijfers wijzen hem aan: anders is "om 17:02
+           ingeklokt" geen bewijs maar een vermoeden, en daar hangt zijn
+           loon aan. -->
+      <div class="field">
+        <span class="label-row">
+          <span class="label">App PIN</span>
+          <button class="linkbtn" type="button" id="rider-pin-nieuw">New PIN</button>
+        </span>
+        <p class="mono pin" id="rider-pin"></p>
+        <p class="hint">They scan the code at the counter and type this. Give them a new one if they lose their phone.</p>
+      </div>
+      <div class="field" id="rider-sess" hidden>
+        <span class="label-row">
+          <span class="label">Courier app</span>
+          <button class="linkbtn" type="button" id="rider-uit" hidden>Sign out</button>
+        </span>
+        <p class="hint" id="rider-app"></p>
       </div>
       <div class="field" id="rider-duty" hidden>
         <label class="label" for="rider-on">On duty</label>
@@ -9038,6 +9130,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=907"></script>
+  <script src="app.js?v=910"></script>
 </body>
 </html>
