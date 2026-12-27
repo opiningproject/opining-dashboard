@@ -5707,10 +5707,16 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .koerier__knoppen { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .input--smal { max-width: 220px; }
 
-/* Vier cijfers die iemand overtikt: uit elkaar, zodat je ze in een keer
-   leest en niet hoeft te tellen. */
-.pin { margin-top: 6px; font-size: 20px; letter-spacing: .22em; color: var(--text-strong); }
+/* Wat uit zijn eigen account komt, lees je hier alleen: twee kolommen,
+   zodat het een opsomming blijft en geen formulier lijkt. */
+.lees { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; margin-top: 8px; }
+.lees dt { color: var(--text-muted); }
+.lees dd { margin: 0; color: var(--text-strong); }
 
 @media (max-width: 560px) {
   .koerier { flex-direction: column; gap: 16px; }
 }
+
+/* Het adres eronder is een regel die je overtikt, dus hij hoort niet in
+   drieën te breken; dit venster mag daarvoor breder zijn dan de rest. */
+#rider-code-dialog .dialog__card { max-width: 560px; }

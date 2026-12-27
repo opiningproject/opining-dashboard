@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=910" />
+  <link rel="stylesheet" href="styles.css?v=912" />
 </head>
 <body>
 
@@ -1698,7 +1698,7 @@
                     </tr>
                   </thead>
                   <tbody>
-                    <tr data-on="yes" data-pin="4821" data-since="16:40">
+                    <tr data-on="yes" data-mail="youssef.amrani@gmail.com" data-since="16:40">
                       <td>Youssef Amrani</td>
                       <td>+31 6 1452 2453</td>
                       <td data-hours="5:10|27:45|118:20|592:40">5:10</td>
@@ -1706,7 +1706,7 @@
                       <td data-cash="&euro; 148,50|&euro; 705,25|&euro; 2.980,40|&euro; 14.210,75">&euro; 148,50</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes" data-pin="7306" data-since="17:02">
+                    <tr data-on="yes" data-mail="nina.bakker@outlook.com" data-since="17:02">
                       <td>Nina Bakker</td>
                       <td>+31 6 2298 1174</td>
                       <td data-hours="4:25|22:10|96:45|468:15">4:25</td>
@@ -1714,7 +1714,7 @@
                       <td data-cash="&euro; 96,25|&euro; 512,80|&euro; 2.244,15|&euro; 10.868,30">&euro; 96,25</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes" data-pin="2954" data-since="17:15">
+                    <tr data-on="yes" data-mail="ruben.dewit@gmail.com" data-since="17:15">
                       <td>Ruben de Wit</td>
                       <td>+31 6 3841 5502</td>
                       <td data-hours="4:05|19:50|88:30|431:05">4:05</td>
@@ -1722,7 +1722,7 @@
                       <td data-cash="&euro; 72,00|&euro; 388,45|&euro; 1.903,60|&euro; 9.517,05">&euro; 72,00</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="yes" data-pin="6187" data-since="18:05">
+                    <tr data-on="yes" data-mail="emma.post@gmail.com" data-since="18:05">
                       <td>Emma Post</td>
                       <td>+31 6 5567 9930</td>
                       <td data-hours="3:15|16:20|71:15|303:50">3:15</td>
@@ -1730,7 +1730,7 @@
                       <td data-cash="&euro; 41,80|&euro; 254,60|&euro; 1.188,95|&euro; 5.942,20">&euro; 41,80</td>
                       <td><span class="badge badge--active">Active</span></td>
                     </tr>
-                    <tr data-on="no" data-pin="3472">
+                    <tr data-on="no" data-mail="t.yildiz@hotmail.com">
                       <td>Tarik Yildiz</td>
                       <td>+31 6 7712 4408</td>
                       <td data-hours="1:40|9:05|45:40|214:25">1:40</td>
@@ -6038,18 +6038,18 @@
         <section class="view" data-set-view="courier" hidden>
           <div class="card">
             <h3 class="card__title">Sign-in code</h3>
-            <p class="card__sub">Hang this where your deliverers pick up their orders. Scanning it opens the app on their own phone; from there each of them types their own PIN, which you set on their page under Deliverers.</p>
+            <p class="card__sub">Hang this where your deliverers pick up their orders. A deliverer signs in to the Opining app with their own account; scanning this links that account to your store, so you can assign deliveries to them.</p>
             <div class="koerier">
-              <div class="koerier__vlak" id="koerier-vlak"></div>
+              <div class="koerier__vlak" data-koerier-vlak></div>
               <div class="koerier__naast">
-                <p class="mono" id="koerier-link"></p>
+                <p class="mono" data-koerier-link></p>
                 <div class="koerier__knoppen">
-                  <button class="btn btn--soft btn--sm" type="button" id="koerier-svg">
+                  <button class="btn btn--soft btn--sm" type="button" data-koerier-svg>
                     <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download SVG
                   </button>
                   <button class="btn btn--ghost btn--sm" type="button" id="koerier-nieuw">New code</button>
                 </div>
-                <p class="hint">A new code makes the printed one stop working. Whoever is signed in right now stays signed in.</p>
+                <p class="hint">A new code makes the printed one stop working. Deliverers who are already linked stay linked.</p>
               </div>
             </div>
           </div>
@@ -6060,14 +6060,14 @@
                de dienst zelf af in plaats van hem door te laten lopen. -->
           <div class="card">
             <h3 class="card__title">Shifts</h3>
-            <p class="card__sub">Hours are counted from the moment a deliverer signs in until they sign out.</p>
+            <p class="card__sub">Hours are counted from the moment a deliverer goes on duty for your store until they go off again.</p>
             <div class="rows">
               <div class="row row--static">
                 <span class="row__text">
-                  <span class="row__title">Sign everyone out at closing time</span>
+                  <span class="row__title">Take everyone off duty at closing time</span>
                   <span class="row__meta">Uses the closing time from Opening Hours</span>
                 </span>
-                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Sign everyone out at closing time</span></label>
+                <label class="switch row__switch"><input type="checkbox" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Take everyone off duty at closing time</span></label>
               </div>
             </div>
             <div class="field">
@@ -7534,54 +7534,65 @@
     <div class="dialog__scrim" data-dialog-close></div>
     <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="rider-title">
       <div class="dialog__head">
-        <h2 class="dialog__title" id="rider-title">Add deliverer</h2>
+        <h2 class="dialog__title" id="rider-title">Deliverer</h2>
         <span class="dialog__acts">
-          <button class="btn btn--ghost btn--sm" type="button" id="rider-view" hidden>View orders</button>
+          <button class="btn btn--ghost btn--sm" type="button" id="rider-view">View orders</button>
+          <span class="sort" id="rider-more"><button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="More actions"><svg class="icon" aria-hidden="true"><use href="#i-dots"/></svg></button><span class="sort__menu sort__menu--kort" role="menu" hidden><button class="sort__item sort__item--danger" type="button" role="menuitem" id="rider-weg"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>Remove from store</button></span></span>
         </span>
       </div>
+      <!-- Naam, telefoon en mail staan in zijn eigen Opining-account: hij
+           heeft ze zelf ingevuld en kan ze zelf wijzigen. Ze hier ook
+           wijzigbaar maken zou van een gegeven twee waarheden maken, en
+           bij de eerstvolgende verhuizing weet niemand meer welke klopt. -->
       <div class="field">
-        <label class="label" for="rider-name">Name</label>
-        <input class="input" id="rider-name" type="text" placeholder="e.g. Nina Bakker" aria-describedby="rider-name-error" />
-        <p class="field__error" id="rider-name-error" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Name can&rsquo;t be blank.
-        </p>
+        <span class="label">From their Opining account</span>
+        <dl class="lees">
+          <dt>Phone</dt><dd id="rider-phone"></dd>
+          <dt>Email</dt><dd id="rider-mail"></dd>
+        </dl>
       </div>
-      <div class="field">
-        <label class="label" for="rider-phone">Phone</label>
-        <input class="input" id="rider-phone" type="tel" inputmode="tel" placeholder="+31 6 1234 5678" autocomplete="tel" aria-describedby="rider-phone-error" />
-        <p class="field__error" id="rider-phone-error" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Phone can&rsquo;t be blank.
-        </p>
-      </div>
-      <!-- De app op zijn eigen telefoon. De code aan de muur wijst de zaak
-           aan, deze vier cijfers wijzen hem aan: anders is "om 17:02
-           ingeklokt" geen bewijs maar een vermoeden, en daar hangt zijn
-           loon aan. -->
-      <div class="field">
-        <span class="label-row">
-          <span class="label">App PIN</span>
-          <button class="linkbtn" type="button" id="rider-pin-nieuw">New PIN</button>
-        </span>
-        <p class="mono pin" id="rider-pin"></p>
-        <p class="hint">They scan the code at the counter and type this. Give them a new one if they lose their phone.</p>
-      </div>
-      <div class="field" id="rider-sess" hidden>
-        <span class="label-row">
-          <span class="label">Courier app</span>
-          <button class="linkbtn" type="button" id="rider-uit" hidden>Sign out</button>
-        </span>
-        <p class="hint" id="rider-app"></p>
-      </div>
-      <div class="field" id="rider-duty" hidden>
+      <!-- Een stand, niet twee. Of hij voor jou rijdt is hetzelfde als of
+           zijn uren lopen; dat uit elkaar trekken zou betekenen dat ze uit
+           elkaar kunnen lopen. -->
+      <div class="field" id="rider-duty">
         <label class="label" for="rider-on">On duty</label>
         <select class="input" id="rider-on">
           <option value="yes">Active</option>
           <option value="no">Offline</option>
         </select>
+        <p class="hint" id="rider-app"></p>
       </div>
       <div class="dialog__foot">
         <button class="btn btn--ghost" type="button" data-dialog-close>Cancel</button>
-        <button class="btn btn--primary" type="button" id="rider-save">Add deliverer</button>
+        <button class="btn btn--primary" type="button" id="rider-save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Een bezorger maakt zelf een Opining-account; deze code koppelt dat
+       account aan deze zaak. Daarom staat er geen formulier in: er valt
+       hier niemand aan te maken, alleen binnen te laten. -->
+  <div class="dialog" id="rider-code-dialog" hidden>
+    <div class="dialog__scrim" data-dialog-close></div>
+    <div class="dialog__card" role="dialog" aria-modal="true" aria-labelledby="rider-code-title">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="rider-code-title">Add deliverer</h2>
+      </div>
+      <p class="dialog__lead">Deliverers make their own account in the Opining app, so one of them can ride for several kitchens. Scanning this links their account to your store: from then on you can assign deliveries to them, and their name shows up on the order.</p>
+      <div class="koerier">
+        <div class="koerier__vlak" data-koerier-vlak></div>
+        <div class="koerier__naast">
+          <p class="mono" data-koerier-link></p>
+          <div class="koerier__knoppen">
+            <button class="btn btn--soft btn--sm" type="button" data-koerier-svg>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download SVG
+            </button>
+          </div>
+          <p class="hint">The same code sits in Settings &rsaquo; Deliverer app, where you can replace it.</p>
+        </div>
+      </div>
+      <div class="dialog__foot">
+        <button class="btn btn--primary" type="button" data-dialog-close>Done</button>
       </div>
     </div>
   </div>
@@ -9130,6 +9141,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=910"></script>
+  <script src="app.js?v=912"></script>
 </body>
 </html>

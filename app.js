@@ -5924,24 +5924,13 @@
   var riderVenster = document.getElementById("rider-dialog");
 
   if (riderVenster) {
-    var riderNaam = document.getElementById("rider-name");
     var riderTel = document.getElementById("rider-phone");
-    var riderNaamFout = document.getElementById("rider-name-error");
-    var riderTelFout = document.getElementById("rider-phone-error");
+    var riderMail = document.getElementById("rider-mail");
     var riderKnop = document.getElementById("rider-save");
     var riderTitel = document.getElementById("rider-title");
-    /* De rij die openstaat, of niets als er iemand bij komt. */
+    /* De rij die openstaat. Aanmaken kan hier niet: een bezorger meldt
+       zich zelf aan met de code. */
     var riderRij = null;
-
-    function riderFout(veld, melding, aan) {
-      melding.hidden = !aan;
-      veld.classList.toggle("input--error", aan);
-    }
-
-    /* Typen ruimt de melding op: die ging over de vorige poging. */
-    [[riderNaam, riderNaamFout], [riderTel, riderTelFout]].forEach(function (paar) {
-      paar[0].addEventListener("input", function () { riderFout(paar[0], paar[1], false); });
-    });
 
     /* De stand staat op de rij; het merkje in de laatste cel laat hem zien. */
     function zetRijStand(rij, aan) {
@@ -5984,76 +5973,50 @@
       if (riderRij) naarArchief(riderRij.cells[0].textContent.trim());
     });
 
-    /* Aan staan is ingelogd zijn: een bezorger zet zichzelf aan door de
-       code bij de balie te scannen. Twee standen bijhouden zou betekenen
-       dat ze uit elkaar kunnen lopen, en dan weet je niet meer welke de
-       uren bepaalt. */
-    function riderSessie(rij) {
-      var vak = document.getElementById("rider-sess");
-      var knop = document.getElementById("rider-uit");
-      var regel = document.getElementById("rider-app");
-      vak.hidden = !rij;
-      if (!rij) return;
+    /* Hij rijdt voor meer zaken dan deze, dus "aan" gaat alleen over jou:
+       of hij nu voor jou klaarstaat, en daarmee of zijn uren bij jou
+       lopen. */
+    function riderStand(rij) {
       var aan = rij.dataset.on !== "no";
-      knop.hidden = !aan;
-      regel.textContent = !aan ? "Not signed in."
+      document.getElementById("rider-app").textContent = !aan
+        ? "Not riding for you right now."
         : rij.dataset.since
-          ? "Signed in since " + rij.dataset.since + ", on their own phone."
-          : "Signed in on their own phone.";
+          ? "On duty for your store since " + rij.dataset.since + "."
+          : "On duty for your store.";
     }
-
-    function riderNieuwePin() {
-      return String(Math.floor(1000 + Math.random() * 9000));
-    }
-
-    function riderZetPin(code) {
-      riderPin = code;
-      document.getElementById("rider-pin").textContent = code;
-    }
-
-    var riderPin = "";
 
     function riderOpen(rij) {
       riderRij = rij;
-      riderNaam.value = rij ? rij.cells[0].textContent.trim() : "";
-      riderTel.value = rij ? rij.cells[1].textContent.trim() : "";
+      riderTel.textContent = rij.cells[1].textContent.trim();
+      riderMail.textContent = rij.dataset.mail || "";
       /* Zijn eigen naam boven zijn eigen gegevens; wie er nog niet is heeft
          er nog geen, dus dan staat er wat je aan het doen bent. */
-      riderTitel.textContent = rij ? rij.cells[0].textContent.trim() : "Add deliverer";
-      riderKnop.textContent = rij ? "Save" : "Add deliverer";
-      document.getElementById("rider-duty").hidden = !rij;
-      document.getElementById("rider-on").value =
-        !rij || rij.dataset.on !== "no" ? "yes" : "no";
-      document.getElementById("rider-view").hidden = !rij;
-
-      /* Een nieuwe bezorger krijgt zijn code meteen te zien: anders maakt
-         de eigenaar hem aan en heeft hij niets om door te geven. */
-      riderZetPin(rij ? rij.dataset.pin : riderNieuwePin());
-      riderSessie(rij);
-
-      riderFout(riderNaam, riderNaamFout, false);
-      riderFout(riderTel, riderTelFout, false);
+      riderTitel.textContent = rij.cells[0].textContent.trim();
+      document.getElementById("rider-on").value = rij.dataset.on !== "no" ? "yes" : "no";
+      riderStand(rij);
       riderVenster.hidden = false;
-      zetCursor(riderNaam);
     }
 
-    document.getElementById("rider-pin-nieuw").addEventListener("click", function () {
-      riderZetPin(riderNieuwePin());
-    });
-
-    /* Uitloggen is hem uit zetten: zijn dienst stopt, en daarmee tellen
-       zijn uren niet door. */
-    document.getElementById("rider-uit").addEventListener("click", function () {
+    /* Hem hier weghalen maakt zijn account niet kapot: hij rijdt bij de
+       buren gewoon door. Het is de koppeling met deze zaak die weggaat. */
+    document.getElementById("rider-weg").addEventListener("click", function () {
       if (!riderRij) return;
-      document.getElementById("rider-on").value = "no";
-      zetRijStand(riderRij, false);
-      delete riderRij.dataset.since;
-      riderSessie(riderRij);
-      showToast(riderRij.cells[0].textContent.trim() + " signed out");
+      var rij = riderRij, naam = rij.cells[0].textContent.trim();
+      vraag({
+        titel: "Remove " + naam + " from your store?",
+        tekst: "You can no longer assign deliveries to " + naam + ", and the hours ridden for you stay in the archive. Their Opining account and their work for other kitchens are untouched; they can link up again by scanning your code.",
+        knop: "Remove",
+        actie: function () {
+          rij.remove();
+          riderVenster.hidden = true;
+          showToast(naam + " removed");
+        }
+      });
     });
 
+    /* Er valt hier niemand aan te maken, alleen binnen te laten. */
     document.getElementById("rider-add").addEventListener("click", function () {
-      riderOpen(null);
+      document.getElementById("rider-code-dialog").hidden = false;
     });
     /* Een rij opent zichzelf. */
     document.addEventListener("click", function (e) {
@@ -6061,46 +6024,16 @@
       if (rij) riderOpen(rij);
     });
 
+    /* Zijn naam, nummer en mail staan in zijn eigen account, dus hier valt
+       alleen te bewaren of hij voor jou rijdt. */
     riderKnop.addEventListener("click", function () {
-      var naam = riderNaam.value.trim();
-      var tel = riderTel.value.trim();
-      riderFout(riderNaam, riderNaamFout, !naam);
-      riderFout(riderTel, riderTelFout, !tel);
-      if (!naam) { riderNaam.focus(); return; }
-      if (!tel) { riderTel.focus(); return; }
-
-      /* Een bestaande bezorger houdt zijn ritten en zijn stand; alleen de
-         twee velden uit het venster gaan erover. */
-      if (riderRij) {
-        riderRij.cells[0].textContent = naam;
-        riderRij.cells[1].textContent = tel;
-        riderRij.dataset.pin = riderPin;
-        riderTitel.textContent = naam;
-        zetRijStand(riderRij, document.getElementById("rider-on").value === "yes");
-        
-        riderVenster.hidden = true;
-        showToast(naam + " updated");
-        return;
-      }
-
-      var lijst = document.querySelector('[data-view="deliverers"] tbody');
-      var rij = document.createElement("tr");
-      /* Hij heeft de app nog nooit geopend, dus hij staat uit tot hij de
-         code bij de balie scant. Meteen op Active zetten zou een dienst
-         laten lopen die niemand draait. */
-      rij.dataset.on = "no";
-      rij.dataset.pin = riderPin;
-      rij.innerHTML = "<td></td><td></td>" +
-        '<td data-hours="0:00|0:00|0:00|0:00">0:00</td>' +
-        '<td data-rides="0|0|0|0">0</td>' +
-        '<td data-cash="&euro; 0,00|&euro; 0,00|&euro; 0,00|&euro; 0,00">&euro; 0,00</td>' +
-        '<td><span class="badge badge--muted">Offline</span></td>';
-      rij.cells[0].textContent = naam;
-      rij.cells[1].textContent = tel;
-      lijst.appendChild(rij);
-      
+      if (!riderRij) return;
+      var aan = document.getElementById("rider-on").value === "yes";
+      var naam = riderRij.cells[0].textContent.trim();
+      zetRijStand(riderRij, aan);
+      if (!aan) delete riderRij.dataset.since;
       riderVenster.hidden = true;
-      showToast(naam + " added");
+      showToast(naam + (aan ? " is on duty" : " is off duty"));
     });
 
     /* Ritten en opgehaald geld gaan over een periode; elke cel draagt de vier
@@ -8045,21 +7978,25 @@
      de muur hangt: wie hem fotografeert is bezorger. Daarom wijst deze
      alleen de zaak aan. Wie je bent zeg je daarna met je eigen pincode, en
      dat is wat "om 17:02 ingeklokt" tot meer maakt dan een vermoeden. */
-  var koerierVlak = document.getElementById("koerier-vlak");
+  var koerierVlakken = document.querySelectorAll("[data-koerier-vlak]");
 
-  if (koerierVlak) {
-    var koerierLink = document.getElementById("koerier-link");
+  if (koerierVlakken.length) {
     var koerierCode = "m3qt8xzb";
 
     function koerierAdres() {
       return QR_HOST + "/app/" + koerierCode.slice(0, 4) + "-" + koerierCode.slice(4);
     }
 
+    /* Dezelfde code staat bij de instellingen en in het venster waarmee je
+       er een bezorger bij haalt: een scherm, twee deuren. */
     function koerierTeken() {
-      koerierLink.textContent = koerierAdres();
-      koerierVlak.innerHTML = '<svg viewBox="-2 -2 ' + QR_ZIJDE + ' ' + QR_ZIJDE +
-        '" role="img" aria-label="Sign-in code for the deliverer app">' +
+      var vierkant = '<svg viewBox="-2 -2 ' + QR_ZIJDE + ' ' + QR_ZIJDE +
+        '" role="img" aria-label="Code that links a deliverer to this store">' +
         qrVlak(koerierAdres()) + "</svg>";
+      koerierVlakken.forEach(function (el) { el.innerHTML = vierkant; });
+      document.querySelectorAll("[data-koerier-link]").forEach(function (el) {
+        el.textContent = koerierAdres();
+      });
     }
 
     koerierTeken();
@@ -8079,7 +8016,8 @@
 
     /* 60 mm in plaats van 40: deze hangt aan de muur en wordt van verder
        weg gescand dan een code op een tafelkaartje. */
-    document.getElementById("koerier-svg").addEventListener("click", function () {
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("[data-koerier-svg]")) return;
       qrBewaar("deliverer-sign-in.svg", qrBestand(koerierAdres(), 60), "image/svg+xml");
     });
   }
