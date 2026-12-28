@@ -3235,6 +3235,10 @@
        het uit de stylesheet. */
     function zetKoopSoort(soort) {
       discView.dataset.discBuys = soort;
+      /* De keuzelijst staat er bij een bedrag niet, dus mag er ook geen
+         "half price" in blijven staan van een vorige keer: dan zou het
+         scherm gratis beloven en de korting iets anders doen. */
+      if (soort === "amount") zetWaardeSoort("free");
       trapStand();
       zetKoopBereik();
     }

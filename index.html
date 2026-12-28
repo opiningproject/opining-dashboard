@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=914" />
+  <link rel="stylesheet" href="styles.css?v=915" />
 </head>
 <body>
 
@@ -2019,7 +2019,10 @@
               <!-- Alleen bij Buy X get Y, want alleen daar krijgt de klant
                    iets te kiezen. Bij de andere soorten gaat er gewoon een
                    bedrag af en is er niets om uit te leggen. -->
-              <p class="card__sub card__sub--bxgy">Once the customer <span data-buys-woord="qty">buys these products</span><span data-buys-woord="amount">spends this amount</span>, a pop-up appears in their cart with the products they can choose from.</p>
+              <p class="card__sub card__sub--bxgy">
+                <span data-buys-woord="qty">Once the customer buys these products, a pop-up appears in their cart with the products they can choose from.</span>
+                <span data-buys-woord="amount">Once the customer spends this amount, a pop-up appears in their cart with the products they can choose from, and the one they pick is free. If the list contains products with different prices, the cheapest one they choose is the free one.</span>
+              </p>
               <!-- Stuks of geld: dezelfde korting, een andere voorwaarde.
                    Die vraag stond hier eerst als twee radio's, maar het
                    keuzevenster stelt hem nu al -- Buy X get Y of Spend X get
@@ -2086,7 +2089,13 @@
                 </div>
               </div>
 
-              <div class="subcard">
+              <!-- Bij Spend X get Y staat deze kaart er niet: wie een bedrag
+                   haalt krijgt zijn keuze gratis, en verder niets. Een
+                   keuzelijst met "Half price" erin zou een afspraak
+                   aanbieden die deze korting niet kent. Wat eronder stond
+                   over het goedkoopste gerecht is daarom naar de uitleg
+                   bovenaan verhuisd. -->
+              <div class="subcard subcard--value">
                 <h3 class="subcard__title subcard__title--bxgy">At a discounted value</h3>
                 <div class="field-row" data-disc-valrow>
                   <div class="field" data-disc-kind>
@@ -9146,6 +9155,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=914"></script>
+  <script src="app.js?v=915"></script>
 </body>
 </html>
