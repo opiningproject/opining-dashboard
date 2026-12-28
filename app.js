@@ -13014,4 +13014,112 @@
     if (ouder) ouder.setAttribute('aria-expanded', 'true');
   })();
 
+  /* ========================================================================
+     AUTOMATISCHE MAILS
+     Campagnes verstuur je zelf, deze lopen vanzelf. Daarom twee lijsten op
+     een pagina met een strook erboven, en niet een rij ertussen: een
+     automatische mail heeft geen datum en geen publiek maar een aanleiding.
+     ======================================================================== */
+  (function () {
+    var mailView = document.querySelector('[data-view="email-campaigns"]');
+    var rvwView  = document.querySelector('[data-view="auto-review"]');
+    if (!mailView || !rvwView) return;
+
+    var segKnoppen = mailView.querySelectorAll("[data-mailtab]");
+    var panelen    = mailView.querySelectorAll("[data-mailpane]");
+    var mailTab    = "campaigns";
+
+    function zetMailTab(naam) {
+      mailTab = naam;
+      segKnoppen.forEach(function (k) { k.classList.toggle("is-active", k.dataset.mailtab === naam); });
+      panelen.forEach(function (p) { p.hidden = p.dataset.mailpane !== naam; });
+      /* "New campaign" hoort bij de campagnelijst. Een automatische mail maak
+         je niet aan: de set ligt vast, je zet er een aan. */
+      pageAction.hidden = naam !== "campaigns";
+    }
+
+    mailView.addEventListener("click", function (e) {
+      var knop = e.target.closest("[data-mailtab]");
+      if (knop) { zetMailTab(knop.dataset.mailtab); return; }
+      if (e.target.closest('[data-autorow="review"]')) openRvw();
+    });
+
+    /* Terugkomen uit het instelscherm zet de pagina opnieuw op, inclusief de
+       actieknop; de strook moet dan staan waar je hem achterliet. */
+    document.addEventListener("pagina", function (e) {
+      if (e.detail === "email-campaigns") zetMailTab(mailTab);
+    });
+
+    /* ---- Het scherm van de reviewmail ---------------------------------- */
+    var rvwAan    = document.getElementById("rvw-on");
+    var rvwBody   = document.getElementById("rvw-body");
+    var rvwLink   = document.getElementById("rvw-link");
+    var rvwWaarsc = document.getElementById("rvw-warn");
+    var rvwWacht  = document.getElementById("rvw-delay");
+    var rvwBadge  = mailView.querySelector("[data-auto-badge]");
+    var rvwMeta   = mailView.querySelector("[data-auto-meta]");
+    var VERZONDEN = "212 sent in the last 30 days";
+
+    /* Zonder link wijst de mail nergens heen; dan hoort de schakelaar niet te
+       bedienen te zijn in plaats van aan te staan en niets te doen. */
+    function zetLinkStand() {
+      var leeg = !rvwLink.value.trim();
+      rvwWaarsc.hidden = !leeg;
+      rvwAan.disabled = leeg;
+      if (leeg) rvwAan.checked = false;
+    }
+
+    function zetRvwBody() { rvwBody.hidden = !rvwAan.checked; }
+
+    /* De regel in de lijst zegt wat er nu is ingesteld, niet wat er stond. */
+    function zetRvwRegel() {
+      var wanneer = rvwWacht.options[rvwWacht.selectedIndex].textContent;
+      var aan = rvwAan.checked;
+      rvwMeta.textContent = aan ? wanneer + " \u00b7 " + VERZONDEN : "Not sending";
+      rvwBadge.textContent = aan ? "Active" : "Off";
+      rvwBadge.classList.toggle("badge--active", aan);
+      rvwBadge.classList.toggle("badge--muted", !aan);
+    }
+
+    /* Tijdens het openen verandert er van alles, maar niet door de gebruiker;
+       dan valt er ook niets te bewaren. */
+    var rvwVullen = false;
+
+    function openRvw() {
+      rvwVullen = true;
+      zetLinkStand();
+      zetRvwBody();
+      openPageSub("auto-review", "Ask for a Google review");
+      setSavebar(false);
+      savebarClaim("autoreview");
+      setTimeout(function () { rvwVullen = false; }, 0);
+    }
+
+    rvwAan.addEventListener("change", zetRvwBody);
+    rvwLink.addEventListener("input", function () { zetLinkStand(); zetRvwBody(); });
+
+    function rvwWijziging(e) {
+      if (rvwVullen) return;
+      if (e && e.target && e.target.closest && e.target.closest("[data-rvw-test]")) return;
+      markUnsaved("Automatic email");
+    }
+    rvwView.addEventListener("input", rvwWijziging);
+    rvwView.addEventListener("change", rvwWijziging);
+
+    rvwView.addEventListener("click", function (e) {
+      if (!e.target.closest("[data-rvw-test]")) return;
+      showToast("Test email sent to you");
+    });
+
+    savebar.addEventListener("click", function (e) {
+      if (savebarEigenaar !== "autoreview") return;
+      var actie = e.target.closest("[data-save]");
+      if (!actie) return;
+      if (actie.dataset.save !== "save") { backToList(); return; }
+      zetRvwRegel();
+      backToList();
+      showToast(rvwAan.checked ? "Google review email saved" : "Google review email turned off");
+    });
+  })();
+
 })();

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=918" />
+  <link rel="stylesheet" href="styles.css?v=920" />
 </head>
 <body>
 
@@ -2426,7 +2426,16 @@
           </section>
           <!-- ---------- VIEW: email campaigns ---------- -->
           <section class="view" data-view="email-campaigns" hidden>
-            <div class="panel">
+            <!-- Twee lijsten, geen twee soorten rij. Een campagne verstuur je zelf
+                 en heeft dus een datum, een publiek en een status. Een automatische
+                 mail heeft dat alles niet: die wacht op iets dat een klant doet.
+                 Door elkaar in een tabel vult de ene kolommen die voor de andere
+                 leeg blijven. -->
+            <div class="tabs mailseg">
+              <button class="tab is-active" type="button" data-mailtab="campaigns">Campaigns</button>
+              <button class="tab" type="button" data-mailtab="automatic">Automatic emails</button>
+            </div>
+            <div class="panel" data-mailpane="campaigns">
               <div class="panel__head">
                 <div class="tabs">
                   <button class="tab is-active" type="button">All <span class="tab__count">5</span></button>
@@ -2503,6 +2512,25 @@
                 </table>
               </div>
             </div>
+
+            <!-- Nu een regel, straks meer (bestelbevestiging, verjaardag, we
+                 missen je). Een eigen menu-item onder Marketing zou er met een
+                 enkele regel onaf uitzien; als het er vier zijn, splitsen we. -->
+            <div class="card" data-mailpane="automatic" hidden>
+              <h2 class="card__title">Automatic emails</h2>
+              <p class="card__sub">You set these up once. After that they send on their own, to one customer at a time, when something happens to their order.</p>
+              <div class="rows">
+                <button class="row" type="button" data-autorow="review">
+                  <svg class="icon row__icon" aria-hidden="true"><use href="#i-mail"/></svg>
+                  <span class="row__text">
+                    <span class="row__title">Ask for a Google review</span>
+                    <span class="row__meta" data-auto-meta>4 hours after the order &middot; 212 sent in the last 30 days</span>
+                  </span>
+                  <span class="badge badge--active" data-auto-badge>Active</span>
+                  <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+                </button>
+              </div>
+            </div>
           </section>
 
           <!-- ---------- VIEW: campagne opstellen ---------- -->
@@ -2566,6 +2594,94 @@
               <button class="btn btn--primary" type="button" data-created="Campaign sent">Send to <span id="camp-count-btn">1.284</span> customers</button>
             </div>
           </section>
+          <!-- ---------- VIEW: automatische mail, de Google-review ----------
+               Geen campagne: er valt niemand te kiezen en niets te plannen.
+               Wat hier staat is wanneer hij afgaat, waar hij heen wijst en wat
+               erin staat. De schakelaar bovenaan zet het geheel aan of uit; wat
+               eronder hangt verdwijnt dan, zodat er geen instellingen staan die
+               niets doen. -->
+          <section class="view" data-view="auto-review" hidden>
+            <div class="card">
+              <div class="card__headrow">
+                <h2 class="card__title">Ask for a Google review</h2>
+                <label class="switch"><input type="checkbox" id="rvw-on" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Send this email automatically</span></label>
+              </div>
+              <p class="card__sub">Goes out once to a customer after their order was handed over, with a link straight to your review form on Google.</p>
+            </div>
+
+            <div class="card">
+              <h2 class="card__title">Where it points</h2>
+              <div class="field">
+                <label class="label" for="rvw-link">Google review link</label>
+                <input class="input" id="rvw-link" type="url" value="https://g.page/r/CQb2kE8vZ1xkEBM/review" placeholder="https://g.page/r/&hellip;/review" />
+                <p class="hint">Open your Google Business Profile, choose <b>Ask for reviews</b> and paste the link it gives you. It opens the review form with the stars already waiting.</p>
+              </div>
+              <!-- Zonder link wijst de mail nergens heen. Dan mag hij ook niet
+                   aanstaan: een schakelaar die "aan" zegt terwijl er niets
+                   gebeurt is erger dan een die niet te bedienen is. -->
+              <p class="alert" id="rvw-warn" hidden><svg class="icon" aria-hidden="true"><use href="#i-warning"/></svg>Without a link there is nowhere to send people, so this email stays off.</p>
+            </div>
+
+            <div class="autobody" id="rvw-body">
+              <div class="card">
+                <h2 class="card__title">When it sends</h2>
+                <div class="field">
+                  <label class="label" for="rvw-delay">After the order is delivered or collected</label>
+                  <select class="input" id="rvw-delay">
+                    <option value="2">2 hours after the order</option>
+                    <option value="4" selected>4 hours after the order</option>
+                    <option value="24">A day after the order</option>
+                    <option value="48">Two days after the order</option>
+                  </select>
+                  <p class="hint">Late enough that they have eaten, early enough that they still remember it.</p>
+                </div>
+                <!-- De rem. Zonder deze twee mailt de zaak haar vaste klant elke
+                     week om een review, en gaat er een de deur uit over een
+                     bestelling die misging. -->
+                <div class="field">
+                  <label class="label" for="rvw-repeat">Ask the same customer again after</label>
+                  <select class="input" id="rvw-repeat">
+                    <option value="3">3 months</option>
+                    <option value="6" selected>6 months</option>
+                    <option value="12">12 months</option>
+                    <option value="0">Never ask the same customer twice</option>
+                  </select>
+                </div>
+                <div class="rows">
+                  <div class="row row--static">
+                    <span class="row__text">
+                      <span class="row__title">Skip orders that went wrong</span>
+                      <span class="row__meta">Nothing is sent after an order that was cancelled, refunded or late</span>
+                    </span>
+                    <label class="switch row__switch"><input type="checkbox" id="rvw-skip" checked /><span class="switch__track" aria-hidden="true"></span><span class="sr-only">Skip orders that went wrong</span></label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h2 class="card__title">Content</h2>
+                <div class="field">
+                  <label class="label" for="rvw-subject">Subject</label>
+                  <input class="input" id="rvw-subject" type="text" value="How was your order?" maxlength="90" />
+                </div>
+                <div class="field">
+                  <label class="label" for="rvw-preview">Preview text</label>
+                  <input class="input" id="rvw-preview" type="text" value="It takes ten seconds and it helps us a lot" maxlength="120" />
+                </div>
+                <div class="field">
+                  <label class="label" for="rvw-text">Message</label>
+                  <textarea class="input" id="rvw-text" rows="7">Hi there,
+
+Thanks for ordering with us. If it was any good, would you tell Google? It takes about ten seconds and it is the single biggest help you can give a small kitchen.</textarea>
+                  <p class="hint">Your store name, logo, the review button and an unsubscribe link are added automatically.</p>
+                </div>
+                <div class="formfoot formfoot--bare">
+                  <button class="btn btn--soft" type="button" data-rvw-test>Send test email to me</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <!-- ---------- VIEW: analytics ---------- -->
           <section class="view" data-view="analytics" hidden>
             <!-- De periodekiezer hoort hier bij de hele pagina, niet bij een
@@ -9104,6 +9220,6 @@
     </button>
   </div>
 
-  <script src="app.js?v=918"></script>
+  <script src="app.js?v=920"></script>
 </body>
 </html>

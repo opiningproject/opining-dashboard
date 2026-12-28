@@ -4022,6 +4022,15 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    drempelbedrag of niet. De velden die bij een keuze horen staan er pas
    als die keuze gemaakt is. */
 .card__title + .seg { margin-top: 14px; }
+/* De strook boven de mailpagina hoort bij de pagina, niet bij het paneel
+   eronder; de gap van .view zet de lucht. Links houden, anders rekt hij
+   als flex-item mee tot aan de rand. */
+.mailseg { align-self: flex-start; }
+/* Alles wat onder de schakelaar van een automatische mail hangt. Een eigen
+   omhulsel, want het moet in een keer weg kunnen; dus neemt het de lucht
+   tussen de kaarten van .view over. */
+.autobody { display: flex; flex-direction: column; gap: 20px; }
+.formfoot--bare { margin-top: 18px; padding: 0; border: 0; }
 /* Ook als er een verborgen veld tussen de tabs en de uitleg staat. */
 .seg + .field, .seg + .hint, .seg ~ .hint { margin-top: 16px; }
 [data-when-method], [data-when-min], [data-when-cap], [data-when-end] { display: none; }
