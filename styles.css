@@ -4009,6 +4009,13 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="bxgy"] [data-disc-card="value"],
 [data-disc-type="cart"] [data-disc-card="value"],
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
+/* Bepaalde dagen hoort bij een korting die vanzelf op de kaart staat: die
+   kun je tot dinsdag beperken. Een voucher geef je weg en dan geldt hij;
+   hem ook nog eens aan weekdagen hangen levert alleen klanten op die bij
+   de kassa horen dat hun code vandaag niet telt. */
+[data-disc-type="products"] [data-disc-card="weekdays"],
+[data-disc-type="bxgy"] [data-disc-card="weekdays"],
+[data-disc-type="cart"] [data-disc-card="weekdays"] { display: block; }
 /* Kiezen waarop de korting slaat hoort bij losse gerechten; bij een hele
    bestelling of de bezorging valt er niets te kiezen, dus staat die kaart
    er alleen bij een productkorting. Bij Buy X get Y kiest de klant zelf

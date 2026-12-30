@@ -1694,6 +1694,10 @@
       /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
          niet in euros achterblijven van een vorige keer. */
       if (soort === "products") zetWaardeSoort("pct");
+      /* De dagenkaart staat er bij een voucher niet, dus mag er ook geen
+         dinsdag in blijven staan van een vorige keer: dan zou het scherm
+         de hele week beloven en de korting maar een dag gelden. */
+      if (soort === "order") discDagenLeeg();
       document.querySelector('label[for="disc-code"]').textContent = soort === "order" ? "Voucher code" : "Discount code";
       document.getElementById("disc-code-hint").textContent = soort === "order"
         ? "Customers enter this code at checkout. It takes money off their whole order."
