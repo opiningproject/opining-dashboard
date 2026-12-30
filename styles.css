@@ -4077,33 +4077,6 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Onder elkaar wijst een pijl naar rechts nergens heen. */
 @media (pointer: coarse) { [data-disc-end="on"] svg[data-when-end] { display: none; } }
 
-/* Samengaan met andere kortingen. De knop in de kaartkop opent een lijstje
-   met wat mag; wat je aanvinkt komt als regel in het vak eronder te staan,
-   met het kruisje om het weer uit te zetten. Zolang er niets aanstaat zegt
-   het vak dat deze korting alleen geldt. */
-.combo__menu { min-width: 300px; max-width: 340px; padding: 14px 16px; }
-.combo__menutitle { margin-bottom: 10px; font-size: var(--fs-md); font-weight: 600; color: var(--text-strong); }
-.combo__opt { align-items: flex-start; gap: 12px; margin-top: 0; padding: 8px 0; }
-.combo__opt > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.combo__opt b { font-size: var(--fs-md); font-weight: 500; }
-.combo__opt > span > span { font-size: var(--fs-sm); font-weight: 400; color: var(--text-muted); line-height: 1.4; }
-
-.combo__box { margin-top: 14px; padding: 4px 16px; border: 1px solid var(--border); border-radius: var(--r-md); }
-.combo__lead { padding: 12px 0; font-size: var(--fs-md); color: var(--text); }
-/* Elke regel draagt zijn eigen streep boven zich: zo staat er ook een lijn
-   tussen de zin en de eerste regel, en blijft het kloppen als er een regel
-   wegvalt. */
-.combo__row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--border); }
-.combo__icon { color: var(--text-muted); }
-.combo__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.combo__text b { font-size: var(--fs-md); font-weight: 500; color: var(--text-strong); }
-.combo__text > span { font-size: var(--fs-sm); color: var(--text-muted); }
-.combo__count { margin-left: auto; font-variant-numeric: tabular-nums; }
-.combo__del { flex: 0 0 auto; }
-/* Staat er niets aan, dan is er niets om op te sommen, en andersom. */
-[data-combos="none"] [data-combo-lead="some"],
-[data-combos="some"] [data-combo-lead="none"] { display: none; }
-
 /* Kiezen uit een lijst in een venster: bovenin zoeken, daaronder de rijen
    met een vinkje ervoor, en onderin hoeveel je er aangetikt hebt. De kop
    blijft staan terwijl de lijst eronder schuift. */
@@ -5600,8 +5573,7 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
 [data-disc-type="order"] .discmethod { display: none; }
 [data-disc-type="products"] .disc-elig,
 [data-disc-type="products"] .disc-minimum,
-[data-disc-type="products"] .disc-uses,
-[data-disc-type="products"] .disc-combos { display: none; }
+[data-disc-type="products"] .disc-uses { display: none; }
 
 /* Alleen een voucher heeft een eigen naam om in te vullen: zijn code. De
    rest heet naar wat hij doet -- die zin staat al in de lijst -- en gaat
@@ -5647,18 +5619,15 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .subcard__title--bxgy { display: none; }
 [data-disc-type="bxgy"] .subcard__title--bxgy { display: block; }
 
-/* Een Buy X get Y is de afspraak en verder niets: geen drempelbedrag, geen
-   gebruikslimiet, geen combinaties. Alleen wanneer hij loopt. */
+/* Een Buy X get Y is de afspraak en verder niets: geen drempelbedrag en
+   geen gebruikslimiet. Alleen wanneer hij loopt. */
 [data-disc-type="bxgy"] .disc-minimum,
-[data-disc-type="bxgy"] .disc-uses,
-[data-disc-type="bxgy"] .disc-combos { display: none; }
+[data-disc-type="bxgy"] .disc-uses { display: none; }
 
 /* Korting op de hele bestelling zonder code geldt voor iedereen die genoeg
    besteld heeft: een drempelbedrag hoort erbij, kiezen voor wie niet. En
    een limiet op het aantal keer hoort bij een code, niet bij iets dat
    vanzelf in het mandje staat. */
-/* En combineren hoeft hier niet gekozen te worden: dit is de korting op
-   het mandje zelf, niet een van de kortingen die daarin samenkomen. */
 /* Een korting op gerechten gaat altijd in procenten: een vast bedrag van
    een gerecht af is bij de ene pizza de helft en bij de andere een euro,
    en dat valt niet uit te leggen. Dan is er niets te kiezen, dus staat er
@@ -5667,7 +5636,6 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 [data-disc-type="products"] [data-disc-valrow] { grid-template-columns: 1fr; }
 
 [data-disc-type="cart"] .disc-elig,
-[data-disc-type="cart"] .disc-combos,
 [data-disc-type="cart"] .disc-uses { display: none; }
 
 /* Kortingen: de soort is alleen een teken (bord, categorie, cadeau, bon).

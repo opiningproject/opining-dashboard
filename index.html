@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=922" />
+  <link rel="stylesheet" href="styles.css?v=923" />
 </head>
 <body>
 
@@ -2286,62 +2286,6 @@
                 <input class="input" id="disc-captotal" type="number" value="100" min="1" />
               </div>
               <label class="choice choice--plain"><input type="checkbox" id="disc-once" /><span>Limit to one use per customer</span></label>
-            </div>
-
-            <div class="card disc-combos" data-combos="none">
-              <div class="card__headrow">
-                <h2 class="card__title">Combinations</h2>
-                <span class="sort">
-                  <button class="icon-btn sort__btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Edit combinations">
-                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>
-                  </button>
-                  <div class="sort__menu combo__menu" role="group" aria-label="Combinations" hidden>
-                    <p class="combo__menutitle">Allow this discount to combine with other discounts</p>
-          <label class="choice choice--plain combo__opt">
-            <input type="checkbox" data-combo="product" />
-            <span>
-              <b>Product discounts</b>
-              <span>Multiple can apply per order &middot; One per product (best value wins)</span>
-            </span>
-          </label>
-          <label class="choice choice--plain combo__opt">
-            <input type="checkbox" data-combo="order" />
-            <span>
-              <b>Voucher codes</b>
-              <span>Multiple can apply per order</span>
-            </span>
-          </label>
-                  </div>
-                </span>
-              </div>
-              <div class="combo__box">
-                <p class="combo__lead" data-combo-lead="none">This discount won&rsquo;t combine with other product discounts or voucher codes in the same cart.</p>
-                <p class="combo__lead" data-combo-lead="some">This discount can be combined with the following discounts in the same cart:</p>
-                <ul class="combo__list">
-                <li class="combo__row" data-combo-row="product" hidden>
-                  <svg class="icon combo__icon" aria-hidden="true"><use href="#i-discount"/></svg>
-                  <span class="combo__text">
-                    <b>Product discounts</b>
-                    <span>Multiple can apply per order &middot; One per product (best value wins)</span>
-                  </span>
-                  <span class="badge badge--muted combo__count">6</span>
-                  <button class="icon-btn combo__del" type="button" data-combo-off="product" aria-label="Do not combine with product discounts">
-                    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-                  </button>
-                </li>
-                <li class="combo__row" data-combo-row="order" hidden>
-                  <svg class="icon combo__icon" aria-hidden="true"><use href="#i-bag"/></svg>
-                  <span class="combo__text">
-                    <b>Voucher codes</b>
-                    <span>Multiple can apply per order</span>
-                  </span>
-                  <span class="badge badge--muted combo__count">2</span>
-                  <button class="icon-btn combo__del" type="button" data-combo-off="order" aria-label="Do not combine with voucher codes">
-                    <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
-                  </button>
-                </li>
-                </ul>
-              </div>
             </div>
 
             <div class="card">
@@ -9224,6 +9168,6 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
     </button>
   </div>
 
-  <script src="app.js?v=922"></script>
+  <script src="app.js?v=923"></script>
 </body>
 </html>
