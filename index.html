@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=924" />
+  <link rel="stylesheet" href="styles.css?v=925" />
 </head>
 <body>
 
@@ -1945,7 +1945,7 @@
                     <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-items="Chicken Sandwich;Iced Latte" data-buyqty="1" data-val="" data-valkind="half" data-start="2026-08-18" data-starttime="16:00">
                       <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at half price</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy X get Y"><title>Buy X get Y</title><use href="#i-gift"/></svg></span></td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Free gift"><title>Free gift</title><use href="#i-gift"/></svg></span></td>
                       <td class="num">71</td>
                     </tr>
                     <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="WELCOME5" data-val="5" data-valkind="fix" data-start="2027-01-05" data-starttime="00:00">
@@ -2023,7 +2023,7 @@
               <h2 class="card__title" id="disc-value-title"><span data-valttl="bxgy">The deal</span><span data-valttl="flat">Discount value</span></h2>
               <!-- Stuks of geld: dezelfde korting, een andere voorwaarde.
                    Die vraag stond hier eerst als twee radio's, maar het
-                   keuzevenster stelt hem nu al -- Buy X get Y of Spend X get
+                   keuzevenster stelt hem nu al -- 1+1 gratis of Spend X get
                    Y. Hem hier nog eens stellen zou hetzelfde zijn als vragen
                    welke soort korting het is nadat je die gekozen hebt.
                    Wisselen doe je door terug te gaan, net als bij de andere
@@ -7980,13 +7980,18 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
         <!-- Twee regels, een formulier. De winkelier denkt in "1 pizza
              gratis bij 1 pizza" of in "gratis toetje vanaf 20 euro", niet in
              een kortingsregel met een drempel; achter een radio in een scherm
-             dat Buy X get Y heet vond niemand die tweede. Beide knoppen
-             openen hetzelfde scherm, alleen met een andere voorwaarde. -->
-        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Buy X get Y" data-disc-type="bxgy" data-disc-buys="qty">
+             met een abstracte naam vond niemand die tweede. Beide knoppen
+             openen hetzelfde scherm, alleen met een andere voorwaarde.
+
+             "Buy X get Y" is hoe het in een kassasysteem heet, niet hoe de
+             winkelier het noemt. Hij kent 1+1 gratis. Dat de aantallen en
+             het bedrag binnen verstelbaar zijn staat eronder, want de naam
+             noemt het gewone geval en het scherm doet de rest. -->
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Buy 1, get 1 free" data-disc-type="bxgy" data-disc-buys="qty">
           <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
           <span class="row__text">
-            <span class="row__title">Buy X get Y</span>
-            <span class="row__meta">Give something free or cheaper when someone buys certain products</span>
+            <span class="row__title">Buy 1, get 1 free</span>
+            <span class="row__meta">Someone orders from a list and gets another item from it free. Buy 2, or half price, works too</span>
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
@@ -9181,6 +9186,6 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
     </button>
   </div>
 
-  <script src="app.js?v=924"></script>
+  <script src="app.js?v=925"></script>
 </body>
 </html>

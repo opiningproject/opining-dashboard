@@ -3131,7 +3131,7 @@
        woord waarop je erop kunt filteren. */
     var DISC_SOORTEN = {
       products: { teken: "i-menu-item", naam: "Products",     filter: "Products" },
-      bxgy:     { teken: "i-gift",      naam: "Buy X get Y",  filter: "Free gifts" },
+      bxgy:     { teken: "i-gift",      naam: "Free gift",    filter: "Free gifts" },
       cart:     { teken: "i-orders",    naam: "Order total",  filter: "Order totals" },
       order:    { teken: "i-ticket",    naam: "Voucher code", filter: "Vouchers" }
     };
@@ -3202,7 +3202,7 @@
        krijgt. De dagen hebben geen veld -- daar staat een knop -- dus
        blijft het bij de regel eronder. */
     /* Genoeg stuks of genoeg geld: dezelfde korting, een andere voorwaarde.
-       Welke het is kiest de winkelier in het keuzevenster -- Buy X get Y of
+       Welke het is kiest de winkelier in het keuzevenster -- 1+1 gratis of
        Spend X get Y -- en daarna ligt het vast voor dit scherm. Het staat
        als data-disc-buys op de view; de kop, de uitleg en de velden lezen
        het uit de stylesheet. */
