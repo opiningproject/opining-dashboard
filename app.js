@@ -2658,8 +2658,8 @@
       return [].map.call(segGekozen.querySelectorAll(".picked__row"), function (r) { return r.dataset.naam; });
     }
 
-    /* Welke van de twee je aan het kiezen bent, of niets bij All en
-       Returning: dan valt er niemand aan te wijzen. */
+    /* Welke van de twee je aan het kiezen bent, of niets bij All: dan valt
+       er niemand aan te wijzen. */
     function segSoort() { return KIEZERS[segWie.value] || null; }
 
     function segVul() {
