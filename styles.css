@@ -5610,6 +5610,21 @@ tr:hover .domact, .domact:focus-visible { visibility: visible; }
    beide rasters gelijk uitkomt. */
 symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 
+/* Niet elk teken loopt even ver door in zijn vak. Twee vlakken over
+   elkaar blijven op ongeveer 65% van het vierkant en een muntstapel op
+   57%, terwijl een pakje, een bon of een bestelling tot 75 a 80% komen.
+   Naast elkaar in een rij lijken die twee dan kleiner, terwijl het vakje
+   even groot is. Daar waar ze naast de andere staan -- het keuzevenster
+   en de kolom Type -- krijgen ze een tikje mee. Niet in het menu bij
+   Duplicate: daar staat hetzelfde teken naast een prullenbak die zijn
+   vak wel vult, en dan klopt het weer.
+
+   Opschalen maakt de lijn net zo hard mee dikker, dus gaat die evenveel
+   omlaag. Via --sw en niet via stroke-width, zodat het op het 20- en het
+   24-raster allebei uitkomt. */
+.icon--up { transform: scale(var(--up, 1.16)); --sw: calc(1.72 / var(--up, 1.16)); }
+.icon--up--coins { --up: 1.3; }
+
 /* Wat de klant koopt, wat hij krijgt en hoeveel eraf gaat zijn drie stukken
    van een afspraak, geen drie losse onderwerpen: ze staan in een kaart met
    een streep ertussen. Bij de andere soorten is er maar een stuk, en dan

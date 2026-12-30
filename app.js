@@ -3163,8 +3163,13 @@
       order:    { teken: "i-ticket",    naam: "Voucher code", filter: "Vouchers" }
     };
 
+    /* Twee tekens vullen hun vak minder ver dan de rest; in de kolom
+       staan ze naast de andere, dus krijgen ze hetzelfde tikje mee als
+       in het keuzevenster. */
+    var ICOON_OP = { "i-copy": " icon--up", "i-coins": " icon--up icon--up--coins" };
+
     function discTeken(vorm, naam) {
-      return '<span class="dtype"><svg class="icon" role="img" aria-label="' + naam +
+      return '<span class="dtype"><svg class="icon' + (ICOON_OP[vorm] || "") + '" role="img" aria-label="' + naam +
         '"><title>' + naam + '</title><use href="#' + vorm + '"/></svg></span>';
     }
 
