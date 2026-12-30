@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=923" />
+  <link rel="stylesheet" href="styles.css?v=924" />
 </head>
 <body>
 
@@ -2015,14 +2015,12 @@
             </div>
 
             <div class="card" data-disc-card="value">
-              <h2 class="card__title" id="disc-value-title">Discount value</h2>
-              <!-- Alleen bij Buy X get Y, want alleen daar krijgt de klant
-                   iets te kiezen. Bij de andere soorten gaat er gewoon een
-                   bedrag af en is er niets om uit te leggen. -->
-              <p class="card__sub card__sub--bxgy">
-                <span data-buys-woord="qty">Once the customer buys these products, a pop-up appears in their cart with the products they can choose from.</span>
-                <span data-buys-woord="amount">Once the customer spends this amount, a pop-up appears in their cart with the products they can choose from, and the one they pick is free.</span>
-              </p>
+              <!-- "Discount value" klopt bij een korting die een bedrag afhaalt.
+                   Bij een weggevertje staat in deze kaart niet wat eraf gaat maar
+                   wat de klant moet doen en wat hij ervoor terugkrijgt; dan is
+                   "waarde" de verkeerde kop. Twee koppen in een, de stylesheet
+                   laat de juiste zien. -->
+              <h2 class="card__title" id="disc-value-title"><span data-valttl="bxgy">The deal</span><span data-valttl="flat">Discount value</span></h2>
               <!-- Stuks of geld: dezelfde korting, een andere voorwaarde.
                    Die vraag stond hier eerst als twee radio's, maar het
                    keuzevenster stelt hem nu al -- Buy X get Y of Spend X get
@@ -2039,6 +2037,12 @@
                    een afspraak die hij niet bedoelde. Bij een bedrag is deze
                    lijst de beloning: daar valt niets te kopen. -->
               <div class="subcard" data-disc-card="buys" data-pickset="buys">
+                <!-- Koop en beloning onder een eigen kop. Een lijst gerechten zonder
+                     kop laat de winkelier raden welke kant hij hem op moet lezen --
+                     en dat is precies de vraag waar hij op vastloopt, want bij een
+                     aantal koopt hij eruit en bij een bedrag krijgt hij eruit. -->
+                <h3 class="subcard__title subhead subhead--buys">Customer buys</h3>
+                <h3 class="subcard__title subhead subhead--spends">Customer spends</h3>
                 <div class="field-row">
                   <div class="field" data-when-buys="qty">
                     <label class="label" for="disc-buyqty">Quantity</label>
@@ -2069,6 +2073,10 @@
                     </select>
                   </div>
                 </div>
+                <!-- Bij een bedrag is deze lijst de beloning en staat de kaart
+                     eronder er niet; dan hoort de kop erbij hier te staan. -->
+                <h3 class="subcard__title subhead subhead--gets">Customer gets</h3>
+                <p class="subcard__lead subhead subhead--gets">One of these, free. The customer picks it in a pop-up in their cart.</p>
                 <div class="field" data-buys-pick>
                   <label class="label sr-only" for="disc-buysearch">Search products</label>
                   <div class="withbtn">
@@ -2091,11 +2099,16 @@
               <!-- Bij Spend X get Y staat deze kaart er niet: wie een bedrag
                    haalt krijgt zijn keuze gratis, en verder niets. Een
                    keuzelijst met "Half price" erin zou een afspraak
-                   aanbieden die deze korting niet kent. Wat eronder stond
-                   over het goedkoopste gerecht is daarom naar de uitleg
-                   bovenaan verhuisd. -->
+                   aanbieden die deze korting niet kent; de kop "Customer
+                   gets" staat daar dus boven de lijst zelf. -->
               <div class="subcard subcard--value">
-                <h3 class="subcard__title subcard__title--bxgy">At a discounted value</h3>
+                <h3 class="subcard__title subcard__title--bxgy">Customer gets</h3>
+                <!-- Een lijst, twee kanten: hieruit koopt de klant en hieruit
+                     krijgt hij zijn tweede. Dat stond eerst in een zin bovenaan,
+                     waar "these products" en "the products they can choose from"
+                     dezelfde lijst waren zonder dat het er stond. Hier staat het
+                     naast de keuze waar het over gaat. -->
+                <p class="subcard__lead subcard__lead--bxgy">One more item from the same list. The customer picks it in a pop-up in their cart.</p>
                 <div class="field-row" data-disc-valrow>
                   <div class="field" data-disc-kind>
                     <label class="label sr-only" for="disc-kind">Kind of discount</label>
@@ -9168,6 +9181,6 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
     </button>
   </div>
 
-  <script src="app.js?v=923"></script>
+  <script src="app.js?v=924"></script>
 </body>
 </html>

@@ -4047,12 +4047,6 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-when-buys] { display: none; }
 [data-disc-buys="qty"] [data-when-buys="qty"],
 [data-disc-buys="amount"] [data-when-buys="amount"] { display: flex; }
-/* Koopt de klant stuks of besteedt hij een bedrag? Dat ligt vast zodra je
-   de soort kiest, dus de woorden in de kop en in de uitleg volgen die
-   keuze. Inline, want ze staan midden in een zin. */
-[data-buys-woord] { display: none; }
-[data-disc-buys="qty"] [data-buys-woord="qty"],
-[data-disc-buys="amount"] [data-buys-woord="amount"] { display: inline; }
 /* De regel over het goedkoopste gerecht hoort alleen bij een weggevertje;
    bij de andere soorten valt er niets te kiezen. De woorden erin volgen
    gratis of percentage. */
@@ -4063,6 +4057,19 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Bij een bedrag is de beloning altijd gratis, dus valt er niets te
    kiezen en staat de kaart met die keuze er niet. */
 [data-disc-buys="amount"] .subcard--value { display: none; }
+
+/* Koopt de klant stuks of besteedt hij een bedrag? Dat ligt vast zodra je
+   de soort kiest. Bij stuks hoort de lijst bij wat hij koopt, bij een
+   bedrag is diezelfde lijst juist de beloning -- dus wisselt de kop mee. */
+.subhead { display: none; }
+[data-disc-buys="qty"] .subhead--buys,
+[data-disc-buys="amount"] .subhead--spends,
+[data-disc-buys="amount"] .subhead--gets { display: block; }
+/* Staat de beloning in hetzelfde stuk als het bedrag, dan hoort er een
+   streep tussen, net als tussen twee stukken. */
+[data-disc-buys="amount"] h3.subhead--gets {
+  margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border);
+}
 
 [data-val-woord] { display: none; }
 [data-disc-val="free"] [data-val-woord="free"],
@@ -5613,11 +5620,17 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 [data-disc-type]:not([data-disc-type="bxgy"]) [data-disc-card="value"] > .subcard {
   margin-top: 14px; padding-top: 0; border-top: 0;
 }
-/* "At a discounted value" zegt alleen iets als er een stuk boven staat. */
-.card__sub--bxgy { display: none; }
-[data-disc-type="bxgy"] .card__sub--bxgy { display: block; }
-.subcard__title--bxgy { display: none; }
-[data-disc-type="bxgy"] .subcard__title--bxgy { display: block; }
+/* "Customer gets" zegt alleen iets als er een stuk boven staat waar de
+   klant iets voor moet doen. Bij de andere soorten gaat er gewoon een
+   bedrag af en is er maar een stuk. */
+.subcard__title--bxgy, .subcard__lead--bxgy { display: none; }
+[data-disc-type="bxgy"] .subcard__title--bxgy,
+[data-disc-type="bxgy"] .subcard__lead--bxgy { display: block; }
+/* De kaart heet naar wat erin staat: een afspraak bij een weggevertje,
+   een waarde bij de rest. */
+[data-valttl] { display: none; }
+[data-disc-type="bxgy"] [data-valttl="bxgy"] { display: inline; }
+[data-disc-type]:not([data-disc-type="bxgy"]) [data-valttl="flat"] { display: inline; }
 
 /* Een Buy X get Y is de afspraak en verder niets: geen drempelbedrag en
    geen gebruikslimiet. Alleen wanneer hij loopt. */
