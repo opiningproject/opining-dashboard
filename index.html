@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Opining — Dashboard</title>
   <!-- ?v bumpen bij elke wijziging: Safari houdt styles.css anders dagen vast. -->
-  <link rel="stylesheet" href="styles.css?v=925" />
+  <link rel="stylesheet" href="styles.css?v=926" />
 </head>
 <body>
 
@@ -1891,7 +1891,7 @@
             <div class="panel">
               <div class="panel__head">
                 <div class="tabs" data-filter-name="Method">
-                  <button class="tab is-active" type="button">Automatic <span class="tab__count">5</span></button>
+                  <button class="tab is-active" type="button">Automatic <span class="tab__count">6</span></button>
                   <button class="tab" type="button">Code <span class="tab__count">2</span></button>
                 </div>
                 <button class="icon-btn panel__tool" type="button" aria-label="Search and filter discounts">
@@ -1945,8 +1945,14 @@
                     <tr data-kind="bxgy" data-method="auto" data-filter="Free gifts" data-items="Chicken Sandwich;Iced Latte" data-buyqty="1" data-val="" data-valkind="half" data-start="2026-08-18" data-starttime="16:00">
                       <td><span class="cell"><span class="cell__title">Buy 1 item, get 1 item at half price</span></span></td>
                       <td><span class="badge badge--active">Active</span></td>
-                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Free gift"><title>Free gift</title><use href="#i-gift"/></svg></span></td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Buy 1, get 1 free"><title>Buy 1, get 1 free</title><use href="#i-copy"/></svg></span></td>
                       <td class="num">71</td>
+                    </tr>
+                    <tr data-kind="gift" data-method="auto" data-filter="Free gifts" data-items="Mozarella Sandwich;Chicken Sandwich" data-gift="Cold Brew" data-buyqty="1" data-giftqty="1" data-buyscope="some" data-val="" data-valkind="free" data-start="2026-09-02" data-starttime="11:00">
+                      <td><span class="cell"><span class="cell__title">Buy 1 item, get a free Cold Brew</span></span></td>
+                      <td><span class="badge badge--active">Active</span></td>
+                      <td><span class="dtype"><svg class="icon" role="img" aria-label="Free gift"><title>Free gift</title><use href="#i-gift"/></svg></span></td>
+                      <td class="num">38</td>
                     </tr>
                     <tr data-kind="order" data-method="code" data-filter="Vouchers" data-code="WELCOME5" data-val="5" data-valkind="fix" data-start="2027-01-05" data-starttime="00:00">
                       <td><span class="cell"><span class="cell__title">&euro; 5,00 off subtotal</span></span></td>
@@ -2092,6 +2098,39 @@
                   <ul class="picked" id="disc-buypicked" hidden data-pick-picked></ul>
                   <p class="field__error" data-disc-error="buys" hidden>
                     <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span data-disc-error-text>Products in this campaign must be added</span>
+                  </p>
+                </div>
+              </div>
+
+              <!-- Bij Free gift komt het cadeau niet uit de lijst waar de klant
+                   uit koopt maar uit een eigen lijst. Dat is het hele verschil
+                   met 1+1, dus staat het als een eigen stuk onder het koopstuk
+                   en niet als een keuze erin: je ziet twee lijsten, en daarmee
+                   zie je meteen dat het er twee zijn. -->
+              <div class="subcard" data-disc-card="giftgets" data-pickset="gift">
+                <h3 class="subcard__title">Customer gets</h3>
+                <p class="subcard__lead">Always free, and from this list &mdash; not from what they ordered. Add more than one and the customer picks in a pop-up in their cart.</p>
+                <div class="field-row">
+                  <div class="field">
+                    <label class="label" for="disc-giftqty">Quantity</label>
+                    <input class="input" id="disc-giftqty" type="number" value="1" min="1" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="label sr-only" for="disc-giftsearch">Search products</label>
+                  <div class="withbtn">
+                    <span class="psearch__field">
+                      <svg class="icon psearch__icon" aria-hidden="true"><use href="#i-search"/></svg>
+                      <input id="disc-giftsearch" type="search" placeholder="Search products" data-pick-search />
+                    </span>
+                    <button class="btn btn--soft btn--sm" type="button" data-pick-browse>Browse</button>
+                  </div>
+                  <button class="btn btn--ghost pickadd" type="button" data-pick-browse data-pick-add-label>
+                    <svg class="icon" aria-hidden="true"><use href="#i-plus-circle"/></svg>Add products
+                  </button>
+                  <ul class="picked" id="disc-giftpicked" hidden data-pick-picked></ul>
+                  <p class="field__error" data-disc-error="gift" hidden>
+                    <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>Free products must be added
                   </p>
                 </div>
               </div>
@@ -7977,26 +8016,39 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
-        <!-- Twee regels, een formulier. De winkelier denkt in "1 pizza
-             gratis bij 1 pizza" of in "gratis toetje vanaf 20 euro", niet in
-             een kortingsregel met een drempel; achter een radio in een scherm
-             met een abstracte naam vond niemand die tweede. Beide knoppen
-             openen hetzelfde scherm, alleen met een andere voorwaarde.
+        <!-- Drie weggevertjes, en het verschil zit hem in waar het cadeau
+             vandaan komt. Bij 1+1 uit dezelfde lijst waar de klant uit
+             koopt, bij Free gift uit een eigen lijst, en bij Spend X get Y
+             hangt het aan een bedrag in plaats van aan een gerecht.
+
+             Ze deelden eerst alle drie het cadeauteken, en dan zegt het
+             teken niets meer: drie regels onder elkaar met hetzelfde
+             plaatje lees je als een vergissing. Nu heeft elke soort er
+             een eigen: twee van hetzelfde voor 1+1, munten voor een
+             bedrag, en het pakje blijft waar het echt een cadeau is.
 
              "Buy X get Y" is hoe het in een kassasysteem heet, niet hoe de
              winkelier het noemt. Hij kent 1+1 gratis. Dat de aantallen en
              het bedrag binnen verstelbaar zijn staat eronder, want de naam
              noemt het gewone geval en het scherm doet de rest. -->
         <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Buy 1, get 1 free" data-disc-type="bxgy" data-disc-buys="qty">
-          <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-copy"/></svg>
           <span class="row__text">
             <span class="row__title">Buy 1, get 1 free</span>
-            <span class="row__meta">Someone orders from a list and gets another item from it free. Buy 2, or half price, works too</span>
+            <span class="row__meta">Someone orders from a list and gets another item from that same list free. Buy 2, or half price, works too</span>
+          </span>
+          <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        </button>
+        <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Free gift" data-disc-type="gift" data-disc-buys="qty">
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
+          <span class="row__text">
+            <span class="row__title">Free gift</span>
+            <span class="row__meta">Someone orders from one list and gets something from another list free. A cola with every pizza</span>
           </span>
           <svg class="icon row__caret" aria-hidden="true"><use href="#i-chevron-right"/></svg>
         </button>
         <button class="row" type="button" data-dialog-close data-open-view="discount-new" data-view-title="Spend X get Y" data-disc-type="bxgy" data-disc-buys="amount">
-          <svg class="icon row__icon" aria-hidden="true"><use href="#i-gift"/></svg>
+          <svg class="icon row__icon" aria-hidden="true"><use href="#i-coins"/></svg>
           <span class="row__text">
             <span class="row__title">Spend X get Y</span>
             <span class="row__meta">Give something free or cheaper when someone spends enough</span>
@@ -9186,6 +9238,6 @@ Thanks for ordering with us. If it was any good, would you tell Google? It takes
     </button>
   </div>
 
-  <script src="app.js?v=925"></script>
+  <script src="app.js?v=926"></script>
 </body>
 </html>

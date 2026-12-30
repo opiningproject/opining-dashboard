@@ -4007,6 +4007,9 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 [data-disc-type="products"] [data-disc-card="value"],
 [data-disc-type="bxgy"] [data-disc-card="buys"],
 [data-disc-type="bxgy"] [data-disc-card="value"],
+[data-disc-type="gift"] [data-disc-card="buys"],
+[data-disc-type="gift"] [data-disc-card="giftgets"],
+[data-disc-type="gift"] [data-disc-card="value"],
 [data-disc-type="cart"] [data-disc-card="value"],
 [data-disc-type="order"] [data-disc-card="value"] { display: block; }
 /* Bepaalde dagen hoort bij een korting die vanzelf op de kaart staat: die
@@ -4015,6 +4018,7 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
    de kassa horen dat hun code vandaag niet telt. */
 [data-disc-type="products"] [data-disc-card="weekdays"],
 [data-disc-type="bxgy"] [data-disc-card="weekdays"],
+[data-disc-type="gift"] [data-disc-card="weekdays"],
 [data-disc-type="cart"] [data-disc-card="weekdays"] { display: block; }
 /* Kiezen waarop de korting slaat hoort bij losse gerechten; bij een hele
    bestelling of de bezorging valt er niets te kiezen, dus staat die kaart
@@ -4057,6 +4061,9 @@ textarea.input { height: auto; padding: 8px 10px; line-height: 1.5; resize: vert
 /* Bij een bedrag is de beloning altijd gratis, dus valt er niets te
    kiezen en staat de kaart met die keuze er niet. */
 [data-disc-buys="amount"] .subcard--value { display: none; }
+/* Een cadeau is gratis, anders is het geen cadeau. Een keuzelijst met
+   "Half price" erin zou iets aanbieden wat deze soort niet kent. */
+[data-disc-type="gift"] .subcard--value { display: none; }
 
 /* Koopt de klant stuks of besteedt hij een bedrag? Dat ligt vast zodra je
    de soort kiest. Bij stuks hoort de lijst bij wat hij koopt, bij een
@@ -5617,7 +5624,7 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 .card__sub + .subcard { margin-top: 14px; }
 .subcard + .subcard { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
 
-[data-disc-type]:not([data-disc-type="bxgy"]) [data-disc-card="value"] > .subcard {
+[data-disc-type]:not([data-disc-type="bxgy"]):not([data-disc-type="gift"]) [data-disc-card="value"] > .subcard {
   margin-top: 14px; padding-top: 0; border-top: 0;
 }
 /* "Customer gets" zegt alleen iets als er een stuk boven staat waar de
@@ -5629,13 +5636,16 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
 /* De kaart heet naar wat erin staat: een afspraak bij een weggevertje,
    een waarde bij de rest. */
 [data-valttl] { display: none; }
-[data-disc-type="bxgy"] [data-valttl="bxgy"] { display: inline; }
-[data-disc-type]:not([data-disc-type="bxgy"]) [data-valttl="flat"] { display: inline; }
+[data-disc-type="bxgy"] [data-valttl="bxgy"],
+[data-disc-type="gift"] [data-valttl="bxgy"] { display: inline; }
+[data-disc-type]:not([data-disc-type="bxgy"]):not([data-disc-type="gift"]) [data-valttl="flat"] { display: inline; }
 
-/* Een Buy X get Y is de afspraak en verder niets: geen drempelbedrag en
+/* Een weggevertje is de afspraak en verder niets: geen drempelbedrag en
    geen gebruikslimiet. Alleen wanneer hij loopt. */
 [data-disc-type="bxgy"] .disc-minimum,
-[data-disc-type="bxgy"] .disc-uses { display: none; }
+[data-disc-type="bxgy"] .disc-uses,
+[data-disc-type="gift"] .disc-minimum,
+[data-disc-type="gift"] .disc-uses { display: none; }
 
 /* Korting op de hele bestelling zonder code geldt voor iedereen die genoeg
    besteld heeft: een drempelbedrag hoort erbij, kiezen voor wie niet. En
@@ -5657,7 +5667,8 @@ symbol[viewBox="0 0 24 24"] { stroke-width: calc(var(--sw, 1.72) * 1.2); }
    bon, dus bij Buy X get Y valt die kaart weg. */
 .dtype { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
 .dtype .icon { width: 20px; height: 20px; color: var(--text); }
-[data-disc-type="bxgy"] .disc-elig { display: none; }
+[data-disc-type="bxgy"] .disc-elig,
+[data-disc-type="gift"] .disc-elig { display: none; }
 
 /* Een verwijzing naar het helpartikel hoort onder het blok waar hij over
    gaat, niet aan de linkerkant alsof er nog iets volgt. */

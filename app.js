@@ -1685,10 +1685,13 @@
          weggevertje, percentage en bedrag bij de andere soorten. Je ziet er
          altijd maar een paar; wat je erbij krijgt hoort niet thuis bij een
          korting op de kaart, en andersom. */
+      /* Een cadeau hoort bij dezelfde familie als 1+1: wat de klant krijgt
+         is gratis of half, nooit een percentage. */
+      var weggevertje = soort === "bxgy" || soort === "gift";
       discView.querySelectorAll("#disc-kind option").forEach(function (optie) {
-        optie.hidden = (optie.dataset.voor === "bxgy") !== (soort === "bxgy");
+        optie.hidden = (optie.dataset.voor === "bxgy") !== weggevertje;
       });
-      if (soort === "bxgy") zetWaardeSoort("free");
+      if (weggevertje) zetWaardeSoort("free");
       else if (zonderGetal()) zetWaardeSoort("pct");
       zetGratis();
       /* De keuzelijst staat er bij gerechten niet; dan moet de waarde er ook
@@ -1749,6 +1752,7 @@
       document.getElementById("disc-buyqty").value = "1";
       document.getElementById("disc-buyamount").value = "";
       document.getElementById("disc-buyscope").value = "some";
+      document.getElementById("disc-giftqty").value = "1";
       zetKoopSoort(keuze.dataset.discBuys || "qty");
       zetKoopBereik();
       discDagenLeeg();
@@ -2308,6 +2312,9 @@
           document.getElementById("disc-buyscope").value === "categories"
           ? "categories" : "products";
       }
+      /* Een cadeau is een gerecht, geen categorie: een gratis categorie
+         bestaat niet, en de keuze aanbieden zou beloven dat het kan. */
+      if (pickActief === PICKVAKKEN.gift) return "products";
       if (pickActief !== PICKVAKKEN.target) return "mixed";
       if (discView.dataset.discType !== "products") return "mixed";
       return discApplies.value === "categories" ? "categories" : "products";
@@ -3077,11 +3084,13 @@
     /* De afspraak bij Buy X get Y, uitgeschreven: hoeveel je koopt, hoeveel
        je krijgt en hoeveel daar vanaf gaat. Honderd procent is geen korting
        meer maar weggeven, dus dan staat er gewoon free. */
+    function discStuks(veld) {
+      var n = Math.max(1, Number(document.getElementById(veld).value) || 1);
+      return n + (n === 1 ? " item" : " items");
+    }
+
     function discRuil() {
-      function stuks(veld) {
-        var n = Math.max(1, Number(document.getElementById(veld).value) || 1);
-        return n + (n === 1 ? " item" : " items");
-      }
+      var stuks = discStuks;
       var getal = Number(document.getElementById("disc-value").value) || 0;
       var pct = document.getElementById("disc-kind").value === "pct";
       var eraf = gratis() || (pct && getal >= 100) ? "free"
@@ -3091,6 +3100,19 @@
         ? "Spend \u20AC " + (koopBedrag() || 0).toFixed(2).replace(".", ",")
         : "Buy " + stuks("disc-buyqty");
       return voorwaarde + ", get 1 item " + eraf;
+    }
+
+    /* De afspraak bij een cadeau. Is er maar een gerecht weg te geven en
+       maar een stuks, dan noemt de regel het bij naam: "a free Cold Brew"
+       zegt in de lijst meer dan "1 item free", en bij meer gerechten kan
+       het juist niet, want dan kiest de klant. */
+    function discGift() {
+      var namen = pickNamen(PICKVAKKEN.gift);
+      var hoeveel = Math.max(1, Number(document.getElementById("disc-giftqty").value) || 1);
+      var beloning = hoeveel === 1 && namen.length === 1
+        ? "a free " + namen[0]
+        : discStuks("disc-giftqty") + " free";
+      return "Buy " + discStuks("disc-buyqty") + ", get " + beloning;
     }
 
     /* Waar een korting vanaf gaat, in een paar woorden: de naam zelf als het
@@ -3131,7 +3153,12 @@
        woord waarop je erop kunt filteren. */
     var DISC_SOORTEN = {
       products: { teken: "i-menu-item", naam: "Products",     filter: "Products" },
-      bxgy:     { teken: "i-gift",      naam: "Free gift",    filter: "Free gifts" },
+      /* Drie soorten geven iets weg, dus drie tekens: twee van hetzelfde
+         voor 1+1, het pakje voor een echt cadeau, en munten als het aan
+         een bedrag hangt. Dat laatste deelt data-kind met 1+1, dus zet de
+         bewaartak dat teken er zelf overheen. */
+      bxgy:     { teken: "i-copy",      naam: "Buy 1, get 1 free", filter: "Free gifts" },
+      gift:     { teken: "i-gift",      naam: "Free gift",    filter: "Free gifts" },
       cart:     { teken: "i-orders",    naam: "Order total",  filter: "Order totals" },
       order:    { teken: "i-ticket",    naam: "Voucher code", filter: "Vouchers" }
     };
@@ -3255,6 +3282,7 @@
       value:  { veld: function () { return discWaardeVeld; } },
       target: { veld: function () { return document.getElementById("disc-search"); } },
       buys:   { veld: function () { return document.getElementById("disc-buysearch"); } },
+      gift:   { veld: function () { return document.getElementById("disc-giftsearch"); } },
       bedrag: { veld: function () { return document.getElementById("disc-buyamount"); } },
       dagen:  { veld: function () { return null; } }
     };
@@ -3307,6 +3335,21 @@
             tekst: (koopWoord() === "categories" ? "Categories" : "Products") +
                    " in this campaign must be added"
           });
+        }
+      }
+      /* Bij een cadeau twee lijsten, en allebei moeten ze gevuld zijn: een
+         voorwaarde zonder gerechten geldt nergens, een cadeau zonder
+         gerechten is niets. */
+      if (soort === "gift") {
+        if (!pickNamen(PICKVAKKEN.buys).length) {
+          mist.push({
+            sleutel: "buys",
+            tekst: (koopWoord() === "categories" ? "Categories" : "Products") +
+                   " in this campaign must be added"
+          });
+        }
+        if (!pickNamen(PICKVAKKEN.gift).length) {
+          mist.push({ sleutel: "gift", tekst: "Free products must be added" });
         }
       }
       /* Specifieke dagen zonder dagen is hetzelfde als geen korting: hij
@@ -3422,11 +3465,38 @@
         ruilrij.dataset.buysmode = discView.dataset.discBuys;
         ruilrij.dataset.buyamount = document.getElementById("disc-buyamount").value;
         ruilrij.dataset.buyscope = document.getElementById("disc-buyscope").value;
+        /* Twee regels in het keuzevenster, een soort in de code: het teken
+           in de kolom volgt dus wat je koos en niet alleen data-kind. Dit
+           moet voor bewaarDagen, want die hangt het dagmerkje in dezelfde
+           cel en deze regel schrijft hem helemaal opnieuw. */
+        ruilrij.cells[2].innerHTML = discView.dataset.discBuys === "amount"
+          ? discTeken("i-coins", "Spend X get Y")
+          : discTeken("i-copy", "Buy 1, get 1 free");
         bewaarWaarde(ruilrij);
         bewaarDagen(ruilrij);
         bewaarPlanning(ruilrij);
         zetDiscCel(ruilrij, afspraak, null);
         discBewaar.dataset.created = afspraak + (nieuwBxgy ? " created" : " updated");
+        naDiscBewaren();
+        return;
+      }
+      /* Een cadeau draagt twee lijsten: waar de klant uit koopt en wat hij
+         ervoor krijgt. Allebei op de rij, zodat je ze bij het openen weer
+         voor je hebt. */
+      if (discView.dataset.discType === "gift") {
+        var cadeau = discGift();
+        var nieuwGift = !discRij;
+        var giftrij = discDoelRij("gift");
+        giftrij.dataset.items = pickNamen(PICKVAKKEN.buys).join(";");
+        giftrij.dataset.gift = pickNamen(PICKVAKKEN.gift).join(";");
+        giftrij.dataset.buyqty = document.getElementById("disc-buyqty").value;
+        giftrij.dataset.giftqty = document.getElementById("disc-giftqty").value;
+        giftrij.dataset.buyscope = document.getElementById("disc-buyscope").value;
+        bewaarWaarde(giftrij);
+        bewaarDagen(giftrij);
+        bewaarPlanning(giftrij);
+        zetDiscCel(giftrij, cadeau, null);
+        discBewaar.dataset.created = cadeau + (nieuwGift ? " created" : " updated");
         naDiscBewaren();
         return;
       }
@@ -3515,6 +3585,18 @@
         document.getElementById("disc-buyscope").value =
           rij.dataset.buyscope === "categories" ? "categories" : "some";
         zetKoopSoort(rij.dataset.buysmode || "qty");
+        zetKoopBereik();
+      }
+      /* En bij een cadeau twee lijsten uit elkaar: de ene vult het koopstuk,
+         de andere het cadeaustuk. */
+      if (soort === "gift") {
+        vulVak(PICKVAKKEN.buys, rij.dataset.items);
+        vulVak(PICKVAKKEN.gift, rij.dataset.gift);
+        document.getElementById("disc-buyqty").value = rij.dataset.buyqty || 1;
+        document.getElementById("disc-giftqty").value = rij.dataset.giftqty || 1;
+        document.getElementById("disc-buyscope").value =
+          rij.dataset.buyscope === "categories" ? "categories" : "some";
+        zetKoopSoort("qty");
         zetKoopBereik();
       }
       if (soort === "cart") titel = "Amount off order";
